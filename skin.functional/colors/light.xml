@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  <summary>
+  The Light colour set (roadmap item 23): the same names as defaults.xml,
+  recoloured near black text on pale grey panels.
+  </summary>
+  <remarks>
+  Kodi loads defaults.xml first and lays this file over it, so only the
+  names given here change and every control in the skin is recoloured
+  without touching its XML. It is switched in through Kodi's own
+  lookandfeel.skincolors setting, which service.py:update_theme sets
+  from Skin.String(colour_theme) when no seasonal theme is in force, and
+  changing that setting makes Kodi reload the skin once.
+
+  The panels, dialogs, lists and settings pages go light. The "over"
+  names stay dark glass with light text because they sit on video,
+  pictures or fanart, which are dark whatever the panels do, and
+  bg_home keeps Home's canvas dark for the same reason: the wallpaper
+  sits on it and Home's clock, stats and captions are drawn over that
+  wallpaper in text_over. The accent fills come from $VAR[AccentColor]
+  and the text on them from $VAR[AccentTextColor], neither of which
+  reads this file. disabled, line and track turn from translucent white
+  to translucent black so they still show on a light panel.
+  </remarks>
+-->
+<colors>
+	<color name="grey">FF8A9099</color>
+	<color name="grey_dark">FFE4E7EB</color>
+	<color name="grey_mid">FFD5D9DF</color>
+	<color name="text">FF1B1F24</color>
+	<color name="text_dim">FF50575F</color>
+	<color name="bg">FFF1F3F6</color>
+	<color name="bg_panel">CCF8F9FB</color>
+	<color name="bg_dialog">FFF8F9FB</color>
+	<color name="disabled">70000000</color>
+	<color name="line">40000000</color>
+	<color name="track">20000000</color>
+	<color name="bg_menu">F2F1F3F6</color>
+	<color name="bg_osd">E0181C22</color>
+	<color name="bg_info">EE181C22</color>
+	<color name="bg_scrim">C0101418</color>
+	<color name="bg_home">FF101418</color>
+	<color name="text_over">FFE8E8E8</color>
+	<color name="text_over_dim">FFB0B0B0</color>
+	<color name="grey_over">FF3A3A3A</color>
+	<color name="disabled_over">66FFFFFF</color>
+	<color name="line_over">40FFFFFF</color>
+	<color name="track_over">20FFFFFF</color>
+	<color name="heading">FF1B1F24</color>
+	<color name="bg_glass">CC181C22</color>
+	<color name="bg_sheet">F4181C22</color>
+	<color name="mark">30000000</color>
+	<color name="hairline">14000000</color>
+</colors>

@@ -81,7 +81,7 @@
 				<width>820</width>
 				<height>10</height>
 				<info>System.Progressbar</info>
-				<texturebg colordiffuse="20FFFFFF">white.png</texturebg>
+				<texturebg colordiffuse="track">white.png</texturebg>
 				<midtexture colordiffuse="$VAR[AccentColor]">white.png</midtexture>
 				<overlaytexture>-</overlaytexture>
 			</control>

@@ -40,7 +40,7 @@
 			<top>0</top>
 			<width>1920</width>
 			<height>1080</height>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus />
 			<texturenofocus />
 			<onright>StepForward</onright>
@@ -74,7 +74,7 @@
 				<top>0</top>
 				<width>1400</width>
 				<height>540</height>
-				<texture colordiffuse="EE181C22">white.png</texture>
+				<texture colordiffuse="bg_info">white.png</texture>
 			</control>
 			<!-- Top accent stripe -->
 			<control type="image">
@@ -103,7 +103,7 @@
 				<top>0</top>
 				<width>1400</width>
 				<height>780</height>
-				<texture colordiffuse="EE181C22">white.png</texture>
+				<texture colordiffuse="bg_info">white.png</texture>
 			</control>
 			<!-- Top accent stripe -->
 			<control type="image">
@@ -122,7 +122,7 @@
 				<top>528</top>
 				<width>1340</width>
 				<height>1</height>
-				<texture colordiffuse="40FFFFFF">white.png</texture>
+				<texture colordiffuse="line_over">white.png</texture>
 			</control>
 
 			<include content="FsInfoCastStrip" />

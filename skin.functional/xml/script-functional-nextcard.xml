@@ -56,7 +56,7 @@
 				<width>280</width>
 				<height>40</height>
 				<font>font_reg</font>
-				<textcolor>white</textcolor>
+				<textcolor>heading</textcolor>
 				<label>$INFO[Window.Property(NextCard.Marker)]</label>
 			</control>
 			<control type="label">
@@ -74,7 +74,7 @@
 				<width>540</width>
 				<height>40</height>
 				<font>font_reg</font>
-				<textcolor>white</textcolor>
+				<textcolor>heading</textcolor>
 				<scroll>true</scroll>
 				<label>$INFO[Window.Property(NextCard.Title)]</label>
 			</control>

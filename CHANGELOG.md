@@ -11,6 +11,53 @@
 
 Newest first. Releases before 0.12.0 are described in their GitHub release notes.
 
+## 1.0.0 (03/12/2026)
+
+- New: Light and Dim colours. Colours, on the Overall page beside the
+  accent, Default until you choose: Light gives pale panels with dark
+  text across the library, dialogs and settings; Dim is a softer dark,
+  slate grey in place of near black. Video, pictures and the Home
+  wallpaper keep their dark glass and light text whichever is picked,
+  and a seasonal theme in force takes its own colours until it ends.
+  Changing it reloads the skin once, after anything playing has stopped.
+- New: Wallpaper, a new choice on the Accent Colour row: the accent follows
+  the background picture, sampled by the skin's helper each time the
+  slideshow moves or the static image changes. It needs the Pillow image
+  module from the Kodi repository, which the pick offers to install. The
+  focused title's backdrop and a folder slideshow without the step buttons
+  are drawn by the skin alone, so the accent keeps the last picture's colour
+  while they show.
+- New: the Guide, from Open the Guide on the Overall page: the skin
+  explained on the screen, with getting started, Home, the library and the
+  player, then every setting page by page in the words of the help panel,
+  and a Good to know page.
+- New: Export Log, under Diagnostics on the Overall page: a copy of Kodi's
+  log written to a folder you choose with addresses, hosts, home paths,
+  film and music file paths, names and keys taken out, headed by a count
+  of what was removed, for sending with a fault report. Saved where you
+  choose and sent nowhere else; a folder on a network share is asked
+  about first. When Kodi has kept the log of its previous run, which is
+  the one that matters after a crash, it asks which to copy. Read the
+  copy before you send it: patterns catch a great deal, not everything.
+- New: Type from a Phone, on the Add-ons page, Off by default: a code on
+  the keyboard dialog opens a small page on this box, and text typed on
+  the phone lands in the field on the TV, with a Send and finish that
+  presses OK as well. It is plain HTTP, reachable by anyone on the box's
+  own network who has the code, and the text is not encrypted, so it is
+  not for passwords or a shared network; the box never serves it on a
+  public address. The port is yours to set; the address shows under the
+  code for typing by hand.
+- Fixed: a sleep timer set to a number of episodes counted a song from
+  the music library or a slideshow picture ending as an episode, so
+  music between episodes could power the box down early.
+- Fixed: installed while another skin was on screen, the skin wrote its
+  two info bar clearance defaults into that skin's settings and kept none
+  of its own. They are now set once Functional is the live skin.
+- Fixed: switching to another skin left the lists service for JellyStat
+  running. It now stops, and starts again when Functional is back.
+- Fixed: a Radarr address that answered with a redirect was followed with
+  the API key attached. A redirect is now refused and reported.
+
 ## 0.23.41 (03/12/2026)
 
 - Fixed: the subtitle button on the video OSD went straight to the online

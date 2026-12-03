@@ -197,7 +197,7 @@
 			<sliderheight>20</sliderheight>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
-			<texturesliderbar colordiffuse="40FFFFFF">white.png</texturesliderbar>
+			<texturesliderbar colordiffuse="line">white.png</texturesliderbar>
 			<textureslidernib colordiffuse="white">slider_nib.png</textureslidernib>
 			<textureslidernibfocus colordiffuse="$VAR[AccentHiColor]">slider_nib.png</textureslidernibfocus>
 		</control>

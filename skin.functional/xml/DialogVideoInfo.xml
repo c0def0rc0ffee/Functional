@@ -8,6 +8,8 @@
   per item type, because Kodi reuses the season and episode fields as
   counts on a show or a season and reuses the button to open a folder.
   </summary>
+  COLOUR-THEMES: this dialog draws on its fanart under bg_scrim, dark
+  glass in every theme, so its text takes the over colours and stays light.
 -->
 <window>
 	<defaultcontrol always="true">8</defaultcontrol>
@@ -29,7 +31,7 @@
 			<top>0</top>
 			<width>1920</width>
 			<height>1080</height>
-			<texture colordiffuse="C0101418">white.png</texture>
+			<texture colordiffuse="bg_scrim">white.png</texture>
 		</control>
 
 		<!-- Top accent stripe -->
@@ -72,7 +74,7 @@
 			<right>300</right>
 			<height>60</height>
 			<font>font_huge</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>$INFO[ListItem.Title]</label>
 			<scroll>true</scroll>
 		</control>
@@ -138,7 +140,7 @@
 			<right>80</right>
 			<height>34</height>
 			<font>font_reg</font>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$VAR[InfoDateLabel]$INFO[ListItem.Genre,  ·  ,]$INFO[ListItem.Duration,  ·  ,]$INFO[ListItem.MPAA,  ·  ,]</label>
 		</control>
 
@@ -148,7 +150,7 @@
 			<right>80</right>
 			<height>34</height>
 			<font>font_reg</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>★ $INFO[ListItem.Rating]$INFO[ListItem.Votes,   (,)]$INFO[ListItem.UserRating,    $LOCALIZE[31055] ,]</label>
 			<visible>!String.IsEmpty(ListItem.Rating)</visible>
 		</control>
@@ -165,7 +167,7 @@
 			<height>34</height>
 			<font>font_reg</font>
 			<align>right</align>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$INFO[Window(home).Property(info_age_label)]</label>
 		</control>
 
@@ -190,7 +192,7 @@
 			<right>80</right>
 			<height>290</height>
 			<font>font_reg</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>$INFO[ListItem.Plot]</label>
 			<autoscroll delay="5000" repeat="7500" time="5000">true</autoscroll>
 			<visible>!Integer.IsGreater(Container(9360).NumItems,0) | !Control.IsVisible(9360)</visible>
@@ -201,7 +203,7 @@
 			<right>80</right>
 			<height>110</height>
 			<font>font_reg</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>$INFO[ListItem.Plot]</label>
 			<autoscroll delay="5000" repeat="7500" time="5000">true</autoscroll>
 			<visible>Integer.IsGreater(Container(9360).NumItems,0) + Control.IsVisible(9360)</visible>
@@ -258,7 +260,7 @@
 					<width>90</width>
 					<height>22</height>
 					<font>font_small</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>$INFO[ListItem.Label]</label>
 				</control>
 			</itemlayout>
@@ -300,7 +302,7 @@
 			<right>80</right>
 			<height>30</height>
 			<font>font_small</font>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$INFO[ListItem.Director,$LOCALIZE[31078] ,]</label>
 			<visible>!String.IsEmpty(ListItem.Director)</visible>
 		</control>
@@ -310,7 +312,7 @@
 			<right>80</right>
 			<height>30</height>
 			<font>font_small</font>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$INFO[ListItem.Writer,$LOCALIZE[31079] ,]</label>
 			<visible>!String.IsEmpty(ListItem.Writer)</visible>
 		</control>
@@ -366,7 +368,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>
@@ -381,7 +383,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>
@@ -397,7 +399,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>
@@ -417,7 +419,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>
@@ -433,7 +435,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>
@@ -448,7 +450,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>
@@ -464,7 +466,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>
@@ -495,7 +497,7 @@
 				<width>200</width>
 				<height>70</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 				<align>center</align>

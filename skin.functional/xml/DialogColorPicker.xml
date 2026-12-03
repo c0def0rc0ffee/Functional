@@ -29,7 +29,7 @@
 			<top>0</top>
 			<width>1220</width>
 			<height>790</height>
-			<texture colordiffuse="FF181C22">white.png</texture>
+			<texture colordiffuse="bg_dialog">white.png</texture>
 		</control>
 		<control type="image">
 			<left>0</left>

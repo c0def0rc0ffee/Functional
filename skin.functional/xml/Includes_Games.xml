@@ -28,7 +28,7 @@
 			<top>105</top>
 			<width>1820</width>
 			<height>870</height>
-			<texture colordiffuse="FF181C22">white.png</texture>
+			<texture colordiffuse="bg_dialog">white.png</texture>
 		</control>
 		<control type="image">
 			<left>50</left>
@@ -314,7 +314,7 @@
 			<top>125</top>
 			<width>1820</width>
 			<height>830</height>
-			<texture colordiffuse="FF181C22">white.png</texture>
+			<texture colordiffuse="bg_dialog">white.png</texture>
 		</control>
 		<control type="image">
 			<left>50</left>
@@ -494,7 +494,7 @@
 			<top>59</top>
 			<width>1820</width>
 			<height>962</height>
-			<texture colordiffuse="FF181C22">white.png</texture>
+			<texture colordiffuse="bg_dialog">white.png</texture>
 		</control>
 		<control type="image">
 			<left>50</left>

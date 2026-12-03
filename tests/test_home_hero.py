@@ -69,11 +69,11 @@ class NoFanartPlate(unittest.TestCase):
         self.assertEqual(text.strip(), "$EXP[hero_popup_focus] | $EXP[hero_rows_focus]")
 
     def test_plate_sits_under_the_fanart(self):
-        """<summary>The plate is a solid bg colour layer drawn just before the hero fanart.</summary>"""
+        """<summary>The plate is a solid layer in bg_home, Home's canvas colour, drawn just before the hero fanart.</summary>"""
         ctls = list(include("Includes.xml", "SkinBackground").iter("control"))
         fan = [i for i, c in enumerate(ctls) if (c.findtext("texture") or "") == "$VAR[HeroFanart]"][0]
         plate = ctls[fan - 1]
-        self.assertEqual(plate.find("texture").get("colordiffuse"), "bg")
+        self.assertEqual(plate.find("texture").get("colordiffuse"), "bg_home")
 
 
 class VideoStaysInFront(unittest.TestCase):

@@ -13,6 +13,7 @@
 	<include file="Includes_SettingsHelp.xml" />
 	<include file="Includes_Home.xml" />
 	<include file="Includes_SettingsPreview.xml" />
+	<include file="Includes_Guide.xml" />
 
 	<!-- Live video is showing through the GUI: the option is on, something is
 	     playing, and we're not in the picture slideshow (which owns the
@@ -541,7 +542,7 @@
 						<width>$PARAM[width]</width>
 						<height>2</height>
 						<info>ListItem.Property(pct)</info>
-						<texturebg colordiffuse="40FFFFFF">white.png</texturebg>
+						<texturebg colordiffuse="line_over">white.png</texturebg>
 						<midtexture colordiffuse="E6FFFFFF">white.png</midtexture>
 						<overlaytexture>-</overlaytexture>
 					</control>
@@ -553,7 +554,7 @@
 						<width>$PARAM[width]</width>
 						<height>2</height>
 						<info>ListItem.Property(pct)</info>
-						<texturebg colordiffuse="40FFFFFF">white.png</texturebg>
+						<texturebg colordiffuse="line_over">white.png</texturebg>
 						<midtexture colordiffuse="E6FFFFFF">white.png</midtexture>
 						<overlaytexture>-</overlaytexture>
 					</control>
@@ -1100,10 +1101,10 @@
 	     Kodi renders colordiffuse=00000000 as opaque white (alpha-0
 	     quirk seen elsewhere), which incidentally gives the cleanest
 	     icon look, so that's the default. The "hide" setting swaps
-	     in FF181C22 (the home-panel bg colour) which blends the disc
-	     into the background, leaving the focused-only reveal effect. -->
+	     in bg_home (Home's canvas colour) which blends the disc into the
+	     background, leaving the focused-only reveal effect. -->
 	<variable name="HomeRoundButtonIdleColor">
-		<value condition="Skin.HasSetting(hide_round_buttons)">FF181C22</value>
+		<value condition="Skin.HasSetting(hide_round_buttons)">bg_home</value>
 		<value>00000000</value>
 	</variable>
 
@@ -1722,6 +1723,8 @@
 		<!-- THEME-SEASON: a Halloween theme wins over any accent picked. -->
 		<value condition="$EXP[theme_halloween]">FFA3101B</value>
 		<value condition="$EXP[theme_christmas]">FFC62828</value>
+		<!-- WALLPAPER-ACCENT (item 24): the colour service.py samples from the picture on show. -->
+		<value condition="String.IsEqual(Skin.String(accent_color),wallpaper) + !String.IsEmpty(Window(home).Property(accent_wallpaper))">$INFO[Window(home).Property(accent_wallpaper)]</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),custom) + !String.IsEmpty(Skin.String(accent_custom))">$INFO[Skin.String(accent_custom)]</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),red)">FFE53935</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),green)">FF43A047</value>
@@ -1746,9 +1749,22 @@
 		<value condition="String.IsEqual(Skin.String(theme),christmaseve)">$LOCALIZE[31644]</value>
 		<value>$LOCALIZE[31638]</value>
 	</variable>
+	<!-- COLOUR-THEMES (roadmap item 23): the Colours row's value, from
+	     Skin.String(colour_theme): Default, Light or Dim. -->
+	<variable name="ColourThemeLabel">
+		<value condition="String.IsEqual(Skin.String(colour_theme),light)">$LOCALIZE[31997]</value>
+		<value condition="String.IsEqual(Skin.String(colour_theme),dim)">$LOCALIZE[31998]</value>
+		<value>$LOCALIZE[31996]</value>
+	</variable>
+	<!-- PHONE-KEYBOARD (item 25): the port row's value, 8766 until set. -->
+	<variable name="PhonePortLabel">
+		<value condition="!String.IsEmpty(Skin.String(phone_port))">$INFO[Skin.String(phone_port)]</value>
+		<value>8766</value>
+	</variable>
 	<variable name="AccentHiColor">
 		<value condition="$EXP[theme_halloween]">FFD32F2F</value>
 		<value condition="$EXP[theme_christmas]">FFE8B84A</value>
+		<value condition="String.IsEqual(Skin.String(accent_color),wallpaper) + !String.IsEmpty(Window(home).Property(accent_wallpaper_hi))">$INFO[Window(home).Property(accent_wallpaper_hi)]</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),custom) + !String.IsEmpty(Skin.String(accent_custom_hi))">$INFO[Skin.String(accent_custom_hi)]</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),red)">FFEF5350</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),green)">FF66BB6A</value>
@@ -1769,7 +1785,7 @@
 	     accent in AccentColor and are dark, so they stay white here too.
 	     Text on the skin's dark panels, over video or over fanart never
 	     reads this variable and stays white. -->
-	<expression name="accent_light">!$EXP[theme_halloween] + !$EXP[theme_christmas] + [String.IsEqual(Skin.String(accent_color),amber) | String.IsEqual(Skin.String(accent_color),orange) | [String.IsEqual(Skin.String(accent_color),custom) + !String.IsEmpty(Skin.String(accent_custom)) + String.IsEqual(Skin.String(accent_custom_text),dark)]]</expression>
+	<expression name="accent_light">!$EXP[theme_halloween] + !$EXP[theme_christmas] + [String.IsEqual(Skin.String(accent_color),amber) | String.IsEqual(Skin.String(accent_color),orange) | [String.IsEqual(Skin.String(accent_color),custom) + !String.IsEmpty(Skin.String(accent_custom)) + String.IsEqual(Skin.String(accent_custom_text),dark)] | [String.IsEqual(Skin.String(accent_color),wallpaper) + String.IsEqual(Window(home).Property(accent_wallpaper_text),dark)]]</expression>
 	<variable name="AccentTextColor">
 		<value condition="String.IsEqual(Skin.String(accent_text),auto) + $EXP[accent_light]">FF101418</value>
 		<value>FFFFFFFF</value>
@@ -1796,6 +1812,7 @@
 	</variable>
 
 	<variable name="AccentColorLabel">
+		<value condition="String.IsEqual(Skin.String(accent_color),wallpaper)">$LOCALIZE[32001]</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),custom) + !String.IsEmpty(Skin.String(accent_custom))">$LOCALIZE[31489]</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),red)">$LOCALIZE[31162]</value>
 		<value condition="String.IsEqual(Skin.String(accent_color),green)">$LOCALIZE[31163]</value>
@@ -2065,12 +2082,17 @@
 	     renders SkinBackground itself when the setting is off, so the block
 	     is drawn exactly once either way. -->
 	<include name="WindowBackground">
+		<!-- COLOUR-THEMES: Home passes bg_home, the canvas its wallpaper
+		     sits on, which every colour file keeps dark; the other windows
+		     take the themed bg. -->
+		<param name="base" default="bg"/>
+		<definition>
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
 			<width>1920</width>
 			<height>1080</height>
-			<texture colordiffuse="bg">white.png</texture>
+			<texture colordiffuse="$PARAM[base]">white.png</texture>
 		</control>
 		<include content="SkinBackground">
 			<param name="visible" value="$EXP[bg_windows_active]"/>
@@ -2087,6 +2109,7 @@
 			<param name="visible" value="!$EXP[bg_windows_active] + !Window.IsActive(home)"/>
 			<param name="picture" value="false"/>
 		</include>
+		</definition>
 	</include>
 
 	<!-- The configurable background (slideshow / static image / folder
@@ -2182,7 +2205,7 @@
 					<top>0</top>
 					<width>1920</width>
 					<height>1080</height>
-					<texture colordiffuse="bg">white.png</texture>
+					<texture colordiffuse="bg_home">white.png</texture>
 					<visible>$EXP[hero_showing] + !$EXP[bg_video_showing]</visible>
 					<animation effect="fade" time="400" condition="!Skin.HasSetting(reduce_motion)">VisibleChange</animation>
 				</control>
@@ -2762,6 +2785,8 @@
 	     <param name="font">Label font, smaller on the narrowest width.</param>
 	     <param name="when">Condition picking this width, ANDed with the slot
 	     being in use, so only one of a slot's buttons ever shows.</param> -->
+	<!-- COLOUR-THEMES: an unfocused tile has no fill, so its label sits on
+	     the wallpaper and takes the over colours, light in every theme. -->
 	<include name="HomeTile">
 		<param name="n" />
 		<param name="id" />
@@ -2774,8 +2799,8 @@
 				<width>$PARAM[width]</width>
 				<height>120</height>
 				<font>$PARAM[font]</font>
-				<textcolor>text</textcolor>
-				<disabledcolor>disabled</disabledcolor>
+				<textcolor>text_over</textcolor>
+				<disabledcolor>disabled_over</disabledcolor>
 				<focusedcolor>white</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
@@ -3507,6 +3532,7 @@
 		<value condition="!String.IsEmpty(Player.Duration)">$INFO[Player.Time(hh:mm:ss)] / $INFO[Player.Duration(hh:mm:ss)]  ·  $INFO[Player.Progress]%</value>
 		<value>$INFO[Player.Time(hh:mm:ss)]</value>
 	</variable>
+	<!-- COLOUR-THEMES: drawn over video or scrimmed fanart, so the over colours. -->
 	<include name="FsInfoCardBody">
 		<definition>
 			<!-- Poster art (left column, 30 padding all round) -->
@@ -3554,7 +3580,7 @@
 				<width>990</width>
 				<height>50</height>
 				<font>font_big</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<scroll>true</scroll>
 				<!-- The prefix is " (" with no space after the bracket: text
 				     between the commas is kept verbatim, and " ( " read
@@ -3604,7 +3630,7 @@
 				<width>990</width>
 				<height>50</height>
 				<font>font_big</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<scroll>true</scroll>
 				<label>$INFO[VideoPlayer.Title]</label>
 				<visible>!String.IsEmpty(VideoPlayer.TVShowTitle)</visible>
@@ -3617,7 +3643,7 @@
 				<width>990</width>
 				<height>30</height>
 				<font>font_reg</font>
-				<textcolor>text_dim</textcolor>
+				<textcolor>text_over_dim</textcolor>
 				<label>$INFO[VideoPlayer.Genre]$VAR[FsInfoDurationLabel]$VAR[FsInfoRatingLabel]$VAR[FsInfoMpaaLabel]</label>
 			</control>
 
@@ -3649,7 +3675,7 @@
 				<height>30</height>
 				<font>font_small</font>
 				<aligny>center</aligny>
-				<textcolor>text_dim</textcolor>
+				<textcolor>text_over_dim</textcolor>
 				<label>$INFO[VideoPlayer.AudioCodec]$INFO[VideoPlayer.AudioChannels, · , $LOCALIZE[31069]]$INFO[VideoPlayer.AudioLanguage, · ,]</label>
 			</control>
 
@@ -3665,7 +3691,7 @@
 				<font>font_small</font>
 				<align>right</align>
 				<aligny>center</aligny>
-				<textcolor>text_dim</textcolor>
+				<textcolor>text_over_dim</textcolor>
 				<label>$INFO[Window(home).Property(playing_age_label)]</label>
 			</control>
 
@@ -3676,7 +3702,7 @@
 				<width>990</width>
 				<height>230</height>
 				<font>font_reg</font>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<label>$INFO[VideoPlayer.Plot]</label>
 				<autoscroll time="3000" delay="3000" repeat="5000">true</autoscroll>
 			</control>
@@ -3845,6 +3871,7 @@
 	</include>
 
 	<!-- Eight cast slots in the video info dialog, window-absolute. -->
+	<!-- COLOUR-THEMES: drawn over video or scrimmed fanart, so the over colours. -->
 	<include name="InfoCastStrip">
 		<definition>
 			<include content="InfoCastSlot"><param name="n" value="1"/><param name="id" value="8001"/><param name="x" value="620"/><param name="onleft" value="8001"/><param name="onright" value="8002"/></include>
@@ -3861,7 +3888,7 @@
 				<width>1220</width>
 				<height>30</height>
 				<font>font_small</font>
-				<textcolor>text_dim</textcolor>
+				<textcolor>text_over_dim</textcolor>
 				<label>31099</label>
 				<!-- Count=="0" means the service finished looking and found
 				     nothing; while the lookup is still running the property
@@ -4090,7 +4117,7 @@
 						<top>0</top>
 						<width>660</width>
 						<height>70</height>
-						<texture colordiffuse="40FFFFFF">white.png</texture>
+						<texture colordiffuse="line">white.png</texture>
 						<visible>!Control.HasFocus(9505)</visible>
 					</control>
 					<control type="label">
@@ -4188,7 +4215,7 @@
 						<top>0</top>
 						<width>660</width>
 						<height>70</height>
-						<texture colordiffuse="40FFFFFF">white.png</texture>
+						<texture colordiffuse="line">white.png</texture>
 						<visible>!Control.HasFocus($PARAM[id])</visible>
 					</control>
 					<control type="label">
@@ -4360,7 +4387,7 @@
 					<top>53</top>
 					<width>860</width>
 					<height>1</height>
-					<texture colordiffuse="14FFFFFF">white.png</texture>
+					<texture colordiffuse="hairline">white.png</texture>
 				</control>
 
 				<control type="label">
@@ -4395,6 +4422,7 @@
 	  because there the readout has to travel with the bar.
 	  </remarks>
 	-->
+	<!-- COLOUR-THEMES: drawn over video or scrimmed fanart, so the over colours. -->
 	<include name="SleepCountdownReadout">
 		<definition>
 			<control type="image">
@@ -4412,7 +4440,7 @@
 				<height>30</height>
 				<font>font_small</font>
 				<aligny>center</aligny>
-				<textcolor>text_dim</textcolor>
+				<textcolor>text_over_dim</textcolor>
 				<label>$INFO[Window(home).Property(sleep_remaining)]</label>
 			</control>
 		</definition>

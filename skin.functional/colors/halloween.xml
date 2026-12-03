@@ -25,7 +25,15 @@
 	<color name="text">FFEDE3D3</color>
 	<color name="text_dim">FFB5A493</color>
 	<color name="bg">FF080506</color>
+	<!-- COLOUR-THEMES: Home's canvas, the same as bg here. -->
+	<color name="bg_home">FF080506</color>
 	<color name="bg_panel">CC160A0C</color>
 	<color name="bg_dialog">FF160A0C</color>
 	<color name="selected">FFA3101B</color>
+	<!-- COLOUR-THEMES: the over names equal this set's own text and greys,
+	     so the OSDs and Home text keep the seasonal look they had. -->
+	<color name="text_over">FFEDE3D3</color>
+	<color name="text_over_dim">FFB5A493</color>
+	<color name="grey_over">FF2E1517</color>
+	<color name="bg_glass">CC160A0C</color>
 </colors>

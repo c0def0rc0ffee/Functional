@@ -4,6 +4,18 @@
   The skin's named colours. Every colour a control references by name
   resolves here; the greys form the panel scale the skin is built on.
   </summary>
+  <remarks>
+  COLOUR-THEMES (roadmap item 23). Two kinds of name live here. The
+  themed names (text, bg, grey_mid, disabled, line and the rest) are
+  what light.xml and dim.xml recolour when Kodi lays one of them over
+  this file. The "over" names (text_over, grey_over, bg_osd, bg_info,
+  bg_scrim, bg_home and their kin) are for anything drawn over video,
+  pictures or fanart: the OSDs, the seek bar, the fullscreen info, the
+  start badge and Home's own canvas. Those stay light text on dark glass
+  in every theme, because the picture behind them is dark whatever the
+  panels do, so a colour file leaves them as they are. In this file each
+  over name equals its themed twin, so the default look is unchanged.
+  </remarks>
 -->
 <colors>
 	<color name="white">FFFFFFFF</color>
@@ -22,4 +34,32 @@
 	<color name="bg_dialog">FF181C22</color>
 	<color name="selected">FF1E88E5</color>
 	<color name="disabled">66FFFFFF</color>
+	<!-- Faint lines and tracks: separators, and the empty part of a
+	     progress bar. -->
+	<color name="line">40FFFFFF</color>
+	<color name="track">20FFFFFF</color>
+	<!-- The library's slide out menu, bg at 95%. -->
+	<color name="bg_menu">F2101418</color>
+	<!-- Dark glass over video and pictures, and the Home canvas. These
+	     keep their values in every colour file: see the remarks above. -->
+	<color name="bg_osd">E0181C22</color>
+	<color name="bg_info">EE181C22</color>
+	<color name="bg_scrim">C0101418</color>
+	<color name="bg_home">FF101418</color>
+	<color name="text_over">FFE8E8E8</color>
+	<color name="text_over_dim">FFB0B0B0</color>
+	<color name="grey_over">FF3A3A3A</color>
+	<color name="disabled_over">66FFFFFF</color>
+	<color name="line_over">40FFFFFF</color>
+	<color name="track_over">20FFFFFF</color>
+	<!-- Names that keep an exact pre theme value so the default set draws
+	     the same pixels: heading, the white of a window's title line on a
+	     panel; bg_glass, the fullscreen player's glass (bg_panel's value);
+	     bg_sheet, the bookmarks sheet; mark, an unticked picker dot;
+	     hairline, the faint rule between About rows. -->
+	<color name="heading">FFFFFFFF</color>
+	<color name="bg_glass">CC181C22</color>
+	<color name="bg_sheet">F4181C22</color>
+	<color name="mark">30FFFFFF</color>
+	<color name="hairline">14FFFFFF</color>
 </colors>

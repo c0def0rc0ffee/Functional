@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  <summary>
+  The Guide (custom window 1157, roadmap item 26): the skin explained on
+  the screen, a list of sections down the left and the section's text on
+  the right.
+  </summary>
+  <remarks>
+  Opened from Open the Guide on the Overall page of Skin Settings. The
+  sections are four of prose (getting started, Home, the library and the
+  player, and the rest), then one per page of Skin Settings, each opened
+  by the page list's own summary, and Good to know. The text is $VAR[GuideText] from Includes_Guide.xml, which
+  build_guide.py writes from the help panel strings and the settings rows,
+  so the guide says exactly what the help panel says and cannot drift from
+  it. The list carries each section as a property, which the variable
+  switches on; Kodi resets a textbox to its top when its text changes. A
+  textbox cannot take focus, so Right from the list lands on the hidden
+  button 1000, whose Up and Down page the textbox through its scrollbar,
+  the DialogTextViewer pattern; Left returns to the list and Back closes.
+  </remarks>
+-->
+<window id="1157" type="window">
+	<defaultcontrol always="true">9000</defaultcontrol>
+	<!-- Always opens on the first section, not where it was left. -->
+	<onload>SetFocus(9000,0,absolute)</onload>
+	<animation effect="fade" time="200" condition="!Skin.HasSetting(reduce_motion)">WindowOpen</animation>
+	<animation effect="fade" time="200" condition="!Skin.HasSetting(reduce_motion)">WindowClose</animation>
+	<controls>
+		<include content="WindowBackground"/>
+		<include content="HeaderBar">
+			<param name="title" value="     $LOCALIZE[32005]"/>
+		</include>
+		<control type="image">
+			<left>20</left>
+			<top>5</top>
+			<width>80</width>
+			<height>80</height>
+			<aspectratio>keep</aspectratio>
+			<texture>logo.png</texture>
+		</control>
+
+		<!-- The sections, one per list item; the section property picks the text. -->
+		<control type="list" id="9000">
+			<left>40</left>
+			<top>120</top>
+			<width>360</width>
+			<height>952</height>
+			<onleft>9000</onleft>
+			<onright>1000</onright>
+			<orientation>vertical</orientation>
+			<itemlayout height="68" width="360">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>360</width>
+					<height>64</height>
+					<texture colordiffuse="grey_mid">white.png</texture>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>320</width>
+					<height>64</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</itemlayout>
+			<!-- The chosen section: accent while the list has focus, a quieter
+			     plate while the text has it, so the focus is seen to move. -->
+			<focusedlayout height="68" width="360">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>360</width>
+					<height>64</height>
+					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+					<visible>Control.HasFocus(9000)</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>360</width>
+					<height>64</height>
+					<texture colordiffuse="grey">white.png</texture>
+					<visible>!Control.HasFocus(9000)</visible>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>320</width>
+					<height>64</height>
+					<font>font_reg</font>
+					<textcolor>$VAR[AccentTextColor]</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus(9000)</visible>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>320</width>
+					<height>64</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!Control.HasFocus(9000)</visible>
+				</control>
+			</focusedlayout>
+			<content>
+				<item><label>$LOCALIZE[32008]</label><property name="section">start</property></item>
+				<item><label>$LOCALIZE[32009]</label><property name="section">homescreen</property></item>
+				<item><label>$LOCALIZE[32010]</label><property name="section">library</property></item>
+				<item><label>$LOCALIZE[32024]</label><property name="section">also</property></item>
+				<item><label>$LOCALIZE[31235]</label><property name="section">overall</property></item>
+				<item><label>$LOCALIZE[31437]</label><property name="section">mainmenu</property></item>
+				<item><label>$LOCALIZE[31237]</label><property name="section">home</property></item>
+				<item><label>$LOCALIZE[31236]</label><property name="section">background</property></item>
+				<item><label>$LOCALIZE[31238]</label><property name="section">media</property></item>
+				<item><label>$LOCALIZE[31438]</label><property name="section">lists</property></item>
+				<item><label>$LOCALIZE[31239]</label><property name="section">video</property></item>
+				<item><label>$LOCALIZE[31580]</label><property name="section">radarr</property></item>
+				<item><label>$LOCALIZE[31687]</label><property name="section">addons</property></item>
+				<item><label>$LOCALIZE[32011]</label><property name="section">know</property></item>
+			</content>
+		</control>
+
+		<!-- The section's text: 25 lines of font_reg at 35 px, so no line is cut in half. -->
+		<control type="textbox" id="5">
+			<left>460</left>
+			<top>130</top>
+			<width>1360</width>
+			<height>875</height>
+			<font>font_reg</font>
+			<textcolor>text</textcolor>
+			<label>$VAR[GuideText]</label>
+			<pagecontrol>60</pagecontrol>
+		</control>
+		<control type="scrollbar" id="60">
+			<left>1850</left>
+			<top>130</top>
+			<width>16</width>
+			<height>875</height>
+			<orientation>vertical</orientation>
+			<showonepage>false</showonepage>
+			<onleft>9000</onleft>
+			<onright>60</onright>
+			<onup>60</onup>
+			<ondown>60</ondown>
+			<texturesliderbackground colordiffuse="grey_mid">white.png</texturesliderbackground>
+			<texturesliderbar colordiffuse="$VAR[AccentColor]">white.png</texturesliderbar>
+			<texturesliderbarfocus colordiffuse="$VAR[AccentHiColor]">white.png</texturesliderbarfocus>
+		</control>
+		<!-- Hidden focus holder: a textbox cannot take focus, so this button
+		     receives Up and Down and pages the textbox through its scrollbar. -->
+		<control type="button" id="1000">
+			<left>-1000</left>
+			<top>-1000</top>
+			<width>1</width>
+			<height>1</height>
+			<label></label>
+			<disabledcolor>disabled</disabledcolor>
+			<texturefocus>-</texturefocus>
+			<texturenofocus>-</texturenofocus>
+			<onclick>noop</onclick>
+			<onleft>9000</onleft>
+			<onright>1000</onright>
+			<onup>PageUp(60)</onup>
+			<ondown>PageDown(60)</ondown>
+		</control>
+		<!-- A mark on the text's edge while it has the focus, so the hidden
+		     button's whereabouts are visible. -->
+		<control type="image">
+			<left>440</left>
+			<top>130</top>
+			<width>4</width>
+			<height>875</height>
+			<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+			<visible>Control.HasFocus(1000)</visible>
+		</control>
+	</controls>
+</window>

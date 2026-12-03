@@ -29,7 +29,7 @@
 			<top>0</top>
 			<width>1920</width>
 			<height>1080</height>
-			<texture colordiffuse="FF181C22">white.png</texture>
+			<texture colordiffuse="bg_dialog">white.png</texture>
 		</control>
 		<control type="image">
 			<left>0</left>
@@ -144,7 +144,7 @@
 					<width>140</width>
 					<height>26</height>
 					<font>font_small</font>
-					<textcolor>white</textcolor>
+					<textcolor>heading</textcolor>
 					<scroll>true</scroll>
 					<label>$INFO[ListItem.Label]</label>
 				</control>
@@ -249,7 +249,7 @@
 					<width>140</width>
 					<height>26</height>
 					<font>font_small</font>
-					<textcolor>white</textcolor>
+					<textcolor>heading</textcolor>
 					<scroll>true</scroll>
 					<label>$INFO[ListItem.Label]</label>
 				</control>

@@ -32,7 +32,7 @@
 			<bottom>0</bottom>
 			<width>1920</width>
 			<height>190</height>
-			<texture colordiffuse="E0181C22">white.png</texture>
+			<texture colordiffuse="bg_osd">white.png</texture>
 		</control>
 
 		<!-- Top accent stripe, drawn BEFORE poster so the poster covers it where they cross -->
@@ -96,8 +96,8 @@
 				<width>1640</width>
 				<height>6</height>
 				<info>Player.ProgressCache</info>
-				<texturebg colordiffuse="20FFFFFF">white.png</texturebg>
-				<midtexture colordiffuse="40FFFFFF">white.png</midtexture>
+				<texturebg colordiffuse="track_over">white.png</texturebg>
+				<midtexture colordiffuse="line_over">white.png</midtexture>
 				<overlaytexture>-</overlaytexture>
 			</control>
 			<control type="progress">
@@ -130,7 +130,7 @@
 			<right>620</right>
 			<height>40</height>
 			<font>font_big</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<scroll>true</scroll>
 			<!-- Prefix " (" with no space after the bracket: the text between
 			     the commas is kept verbatim, and " ( " read "Title ( 2003)". -->
@@ -144,7 +144,7 @@
 			<right>620</right>
 			<height>40</height>
 			<font>font_big</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<scroll>true</scroll>
 			<label>$INFO[VideoPlayer.TVShowTitle]</label>
 			<visible>!String.IsEmpty(VideoPlayer.TVShowTitle)</visible>
@@ -166,7 +166,7 @@
 			<right>620</right>
 			<height>40</height>
 			<font>font_big</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<scroll>true</scroll>
 			<label>$INFO[Player.FileName]</label>
 			<visible>String.IsEmpty(VideoPlayer.Title) + String.IsEmpty(VideoPlayer.TVShowTitle)</visible>
@@ -179,7 +179,7 @@
 			<width>480</width>
 			<height>30</height>
 			<font>font_med</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<align>right</align>
 			<label>$INFO[System.Time]</label>
 		</control>
@@ -217,7 +217,7 @@
 			<width>480</width>
 			<height>30</height>
 			<font>font_reg</font>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<align>right</align>
 			<label>31075</label>
 			<visible>Player.Paused</visible>
@@ -232,7 +232,7 @@
 			<width>420</width>
 			<height>24</height>
 			<font>font_reg</font>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$INFO[Player.Time(hh:mm:ss)]$INFO[Player.Duration(hh:mm:ss), / ,]</label>
 		</control>
 
@@ -288,7 +288,7 @@
 			<font>font_reg</font>
 			<align>right</align>
 			<aligny>center</aligny>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$VAR[BufferReadout]</label>
 			<visible>!Skin.HasSetting(hide_osd_buffer) + !String.IsEmpty(Player.CacheLevel) + [!String.IsEqual(Player.CacheLevel,0) | Player.Caching | Player.Paused | !String.IsEmpty(Window(home).Property(buffer_detail))]</visible>
 		</control>
@@ -324,9 +324,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>SetProperty(sleep_menu_only,true,home)</onclick>
 			<onclick>ActivateWindow(shutdownmenu)</onclick>
 			<onleft>215</onleft>
@@ -349,9 +349,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Previous)</onclick>
 			<onleft>215</onleft>
 			<onright>202</onright>
@@ -372,9 +372,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Rewind)</onclick>
 			<onleft>200</onleft>
 			<onright>222</onright>
@@ -395,9 +395,9 @@
 			<width>112</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Play)</onclick>
 			<onleft>202</onleft>
 			<onright>223</onright>
@@ -428,9 +428,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Stop)</onclick>
 			<onleft>222</onleft>
 			<onright>203</onright>
@@ -451,9 +451,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Forward)</onclick>
 			<onleft>223</onleft>
 			<onright>201</onright>
@@ -474,9 +474,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Next)</onclick>
 			<onleft>203</onleft>
 			<onright>211</onright>
@@ -497,9 +497,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>ActivateWindow(OSDAudioSettings)</onclick>
 			<onleft>201</onleft>
 			<onright>212</onright>
@@ -524,9 +524,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>ActivateWindow(OSDSubtitleSettings)</onclick>
 			<onleft>211</onleft>
 			<onright>213</onright>
@@ -547,9 +547,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>ActivateWindow(OSDVideoSettings)</onclick>
 			<onleft>212</onleft>
 			<onright>214</onright>
@@ -587,14 +587,14 @@
 			<width>200</width>
 			<height>56</height>
 			<font>font_small</font>
-			<textcolor>text</textcolor>
-			<disabledcolor>disabled</disabledcolor>
+			<textcolor>text_over</textcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<label>$VAR[OsdFullBufferLabel]</label>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick condition="String.IsEmpty(Window(home).Property(buffer_fullfile))">Skin.SetString(cache_command,fullfile)</onclick>
 			<onclick condition="!String.IsEmpty(Window(home).Property(buffer_fullfile))">Skin.SetString(cache_command,normalbuffer)</onclick>
 			<onleft>213</onleft>

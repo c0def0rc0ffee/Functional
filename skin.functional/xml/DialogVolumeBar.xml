@@ -67,7 +67,7 @@
 			<font>font60</font>
 			<align>center</align>
 			<aligny>center</aligny>
-			<textcolor>white</textcolor>
+			<textcolor>heading</textcolor>
 			<label>$VAR[VolumePercent]%</label>
 			<visible>!Player.Muted</visible>
 		</control>

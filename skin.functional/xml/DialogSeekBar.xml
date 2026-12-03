@@ -34,7 +34,7 @@
 			<bottom>0</bottom>
 			<width>1920</width>
 			<height>140</height>
-			<texture colordiffuse="E0181C22">white.png</texture>
+			<texture colordiffuse="bg_osd">white.png</texture>
 		</control>
 		<!-- Accent stripe on the top edge (nearest the video above) -->
 		<control type="image">
@@ -52,7 +52,7 @@
 			<height>140</height>
 			<font>font_reg</font>
 			<aligny>center</aligny>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>$INFO[Player.Time]</label>
 		</control>
 
@@ -62,8 +62,8 @@
 			<width>1400</width>
 			<height>6</height>
 			<info>Player.ProgressCache</info>
-			<texturebg colordiffuse="20FFFFFF">white.png</texturebg>
-			<midtexture colordiffuse="40FFFFFF">white.png</midtexture>
+			<texturebg colordiffuse="track_over">white.png</texturebg>
+			<midtexture colordiffuse="line_over">white.png</midtexture>
 			<overlaytexture>-</overlaytexture>
 		</control>
 		<control type="progress" id="23">
@@ -126,7 +126,7 @@
 			<height>30</height>
 			<font>font_small</font>
 			<align>center</align>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$INFO[Player.ChapterName]</label>
 			<visible>!String.IsEmpty(Player.ChapterName)</visible>
 		</control>
@@ -166,7 +166,7 @@
 			<font>font_reg</font>
 			<align>right</align>
 			<aligny>center</aligny>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>$INFO[Player.Duration]</label>
 		</control>
 
@@ -181,7 +181,7 @@
 			<font>font_small</font>
 			<align>right</align>
 			<aligny>center</aligny>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$VAR[BufferReadout]</label>
 			<visible>!Skin.HasSetting(hide_osd_buffer) + !String.IsEmpty(Player.CacheLevel) + [!String.IsEqual(Player.CacheLevel,0) | Player.Caching | Player.Paused | !String.IsEmpty(Window(home).Property(buffer_detail))]</visible>
 		</control>
@@ -196,7 +196,7 @@
 			<top>0</top>
 			<width>1920</width>
 			<height>140</height>
-			<texture colordiffuse="E0181C22">white.png</texture>
+			<texture colordiffuse="bg_osd">white.png</texture>
 		</control>
 		<!-- Accent stripe on the bottom edge (nearest the video below) -->
 		<control type="image">
@@ -214,7 +214,7 @@
 			<height>140</height>
 			<font>font_reg</font>
 			<aligny>center</aligny>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>$INFO[Player.Time]</label>
 		</control>
 
@@ -224,8 +224,8 @@
 			<width>1400</width>
 			<height>6</height>
 			<info>Player.ProgressCache</info>
-			<texturebg colordiffuse="20FFFFFF">white.png</texturebg>
-			<midtexture colordiffuse="40FFFFFF">white.png</midtexture>
+			<texturebg colordiffuse="track_over">white.png</texturebg>
+			<midtexture colordiffuse="line_over">white.png</midtexture>
 			<overlaytexture>-</overlaytexture>
 		</control>
 		<control type="progress" id="23">
@@ -288,7 +288,7 @@
 			<height>30</height>
 			<font>font_small</font>
 			<align>center</align>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$INFO[Player.ChapterName]</label>
 			<visible>!String.IsEmpty(Player.ChapterName)</visible>
 		</control>
@@ -324,7 +324,7 @@
 			<font>font_reg</font>
 			<align>right</align>
 			<aligny>center</aligny>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<label>$INFO[Player.Duration]</label>
 		</control>
 
@@ -337,7 +337,7 @@
 			<font>font_small</font>
 			<align>right</align>
 			<aligny>center</aligny>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$VAR[BufferReadout]</label>
 			<visible>!Skin.HasSetting(hide_osd_buffer) + !String.IsEmpty(Player.CacheLevel) + [!String.IsEqual(Player.CacheLevel,0) | Player.Caching | Player.Paused | !String.IsEmpty(Window(home).Property(buffer_detail))]</visible>
 		</control>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  <summary>
+  The Dim colour set (roadmap item 23): the same names as defaults.xml,
+  a softer dark, slate grey panels a few shades up from the default's
+  near black, with the text eased off pure white to match.
+  </summary>
+  <remarks>
+  Laid over defaults.xml by Kodi when lookandfeel.skincolors is "dim",
+  which service.py:update_theme sets from Skin.String(colour_theme)
+  when no seasonal theme is in force, exactly as light.xml is handled.
+  Unlike light.xml, which leaves the "over" names at their default
+  values, this file retints them to the same slate so the OSDs match the
+  panels; they are still dark glass. disabled sits at 70
+  alpha and text_dim a shade up so both keep the default set's contrast
+  class on the lighter grey_mid. The accent fills
+  come from $VAR[AccentColor] and do not read this file.
+  </remarks>
+-->
+<colors>
+	<color name="grey">FF8B929C</color>
+	<color name="grey_dark">FF2F353E</color>
+	<color name="grey_mid">FF3F4650</color>
+	<color name="text">FFDCDFE4</color>
+	<color name="text_dim">FFAEB4BC</color>
+	<color name="bg">FF1E232A</color>
+	<color name="bg_panel">CC272D35</color>
+	<color name="bg_dialog">FF272D35</color>
+	<color name="disabled">70FFFFFF</color>
+	<color name="line">40FFFFFF</color>
+	<color name="track">20FFFFFF</color>
+	<color name="bg_menu">F21E232A</color>
+	<color name="bg_osd">E0272D35</color>
+	<color name="bg_info">EE272D35</color>
+	<color name="bg_scrim">C01E232A</color>
+	<color name="bg_home">FF1E232A</color>
+	<color name="text_over">FFDCDFE4</color>
+	<color name="text_over_dim">FFAEB4BC</color>
+	<color name="grey_over">FF3F4650</color>
+	<color name="disabled_over">66FFFFFF</color>
+	<color name="line_over">40FFFFFF</color>
+	<color name="track_over">20FFFFFF</color>
+	<color name="heading">FFFFFFFF</color>
+	<color name="bg_glass">CC272D35</color>
+	<color name="bg_sheet">F4272D35</color>
+	<color name="mark">30FFFFFF</color>
+	<color name="hairline">14FFFFFF</color>
+</colors>

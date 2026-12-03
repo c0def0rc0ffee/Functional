@@ -3,7 +3,7 @@
 <p align="center"><a href="#quick-start">Quick start</a> · <a href="#highlights">Highlights</a> · <a href="INSTALL.md">Install guide</a> · <a href="docs/FEATURES.md">Every feature</a> · <a href="docs/SETTINGS.md">Settings</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.23.41-blue" alt="Version 0.23.41">
+  <img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version 1.0.0">
   <img src="https://img.shields.io/badge/licence-GPL--2.0--or--later-green" alt="GPL 2.0 or later licence">
   <img src="https://img.shields.io/badge/python-3-3776AB?logo=python&logoColor=white" alt="Python 3 helper service">
   <img src="https://img.shields.io/badge/Kodi-21%20Omega-17B2E7?logo=kodi&logoColor=white" alt="Kodi 21 Omega">
@@ -70,7 +70,11 @@ Nine pages of skin settings, a line under the page list on what the focused sett
 - **Favourites** sorted into Movies, TV, Music, Apps and Other, with counts
 - **Sleep timer** at a set time, at the end of the current video, or after a number of episodes
 - **Weather** window with hourly and five day forecasts, plus a widget beside the clock
-- **Accent colours**: eight presets or any colour you pick, and Halloween and Christmas themes
+- **Accent colours**: eight presets, any colour you pick or one taken from the wallpaper, and Halloween and Christmas themes
+- **Light and Dim colours**: pale panels with dark text, or a softer dark, beside the default
+- **The Guide**: the skin explained on the screen, setting by setting
+- **Export Log**: a copy of Kodi's log with addresses, hosts, paths, names and keys taken out, for a fault report
+- **Type from a Phone**: a code on the keyboard opens a page on the box, and what you type on the phone lands in the field (off by default)
 - **Skip Intro pill** for intros and recaps your Jellyfin server has marked (needs the Intro Skipper or TheIntroDB server plugin; off by default)
 - **Your own main menu**: eight slots, each any skin screen or any Favourite, at the top, centre or bottom
 - **Optional extras**, each off until you switch it on: Hide from Continue Watching, a Watchlist tab, Home rows, a studio or network logo, More like this, an actor page, the focused title as the Home backdrop, lyrics on the music screen, a Home that fades to its background when idle, and a Decade filter with several genres at once

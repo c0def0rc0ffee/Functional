@@ -532,7 +532,7 @@
 				<bottom>0</bottom>
 				<width>1920</width>
 				<height>120</height>
-				<texture colordiffuse="FF0F1217">white.png</texture>
+				<texture colordiffuse="bg">white.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -612,7 +612,7 @@
 				<top>0</top>
 				<width>1920</width>
 				<height>120</height>
-				<texture colordiffuse="FF0F1217">white.png</texture>
+				<texture colordiffuse="bg">white.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -698,7 +698,7 @@
 				<top>0</top>
 				<width>440</width>
 				<height>1080</height>
-				<texture colordiffuse="F2101418">white.png</texture>
+				<texture colordiffuse="bg_menu">white.png</texture>
 			</control>
 
 			<!-- Right edge accent -->
@@ -1652,7 +1652,7 @@
 				<top>130</top>
 				<width>760</width>
 				<height>820</height>
-				<texture colordiffuse="FF141820">white.png</texture>
+				<texture colordiffuse="bg_dialog">white.png</texture>
 			</control>
 			<control type="label">
 				<left>610</left>

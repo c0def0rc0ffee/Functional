@@ -1035,5 +1035,62 @@
 
 		<!-- ===== /key grid ===== -->
 
+		<!-- PHONE-KEYBOARD (roadmap item 25): a card beside the panel with
+		     the code that opens the phone page, while the switch is on and
+		     the helper has a server up. The code is a PNG the helper wrote;
+		     the address under it is for typing by hand. -->
+		<control type="group">
+			<left>1200</left>
+			<top>0</top>
+			<visible>!String.IsEmpty(Window(home).Property(phone_keyboard_address))</visible>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>300</width>
+				<height>400</height>
+				<texture colordiffuse="bg_dialog">white.png</texture>
+			</control>
+			<control type="label">
+				<left>20</left>
+				<top>16</top>
+				<width>260</width>
+				<height>40</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<align>center</align>
+				<label>32036</label>
+			</control>
+			<control type="image">
+				<left>30</left>
+				<top>64</top>
+				<width>240</width>
+				<height>240</height>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[Window(home).Property(phone_keyboard_qr)]</texture>
+				<visible>!String.IsEmpty(Window(home).Property(phone_keyboard_qr))</visible>
+			</control>
+			<control type="label">
+				<left>20</left>
+				<top>312</top>
+				<width>260</width>
+				<height>30</height>
+				<font>font_small</font>
+				<textcolor>text_dim</textcolor>
+				<align>center</align>
+				<label>32037</label>
+				<visible>!String.IsEmpty(Window(home).Property(phone_keyboard_qr))</visible>
+			</control>
+			<control type="label">
+				<left>20</left>
+				<top>344</top>
+				<width>260</width>
+				<height>30</height>
+				<font>font_small</font>
+				<textcolor>text_dim</textcolor>
+				<align>center</align>
+				<label>http://$INFO[Window(home).Property(phone_keyboard_address)]</label>
+			</control>
+		</control>
+
 	</controls>
 </window>

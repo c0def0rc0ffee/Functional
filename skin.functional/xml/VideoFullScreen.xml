@@ -78,7 +78,7 @@
 				<top>0</top>
 				<width>360</width>
 				<height>110</height>
-				<texture colordiffuse="bg_panel">white.png</texture>
+				<texture colordiffuse="bg_glass">white.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -94,7 +94,7 @@
 				<height>40</height>
 				<font>font_reg</font>
 				<align>center</align>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<label>$LOCALIZE[31327] $INFO[Player.CacheLevel]%</label>
 				<visible>Integer.IsGreater(Player.CacheLevel,0)</visible>
 			</control>
@@ -105,7 +105,7 @@
 				<height>40</height>
 				<font>font_reg</font>
 				<align>center</align>
-				<textcolor>text</textcolor>
+				<textcolor>text_over</textcolor>
 				<label>$LOCALIZE[31327]</label>
 				<visible>!Integer.IsGreater(Player.CacheLevel,0)</visible>
 			</control>
@@ -116,7 +116,7 @@
 				<width>280</width>
 				<height>6</height>
 				<info>Player.CacheLevel</info>
-				<texturebg colordiffuse="grey_mid">white.png</texturebg>
+				<texturebg colordiffuse="grey_over">white.png</texturebg>
 				<midtexture colordiffuse="$VAR[AccentColor]">white.png</midtexture>
 				<overlaytexture>-</overlaytexture>
 			</control>

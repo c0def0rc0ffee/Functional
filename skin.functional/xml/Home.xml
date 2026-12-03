@@ -13,7 +13,9 @@
 	<onload>Skin.Reset(home_panel)</onload>
 	<controls>
 
-		<include content="WindowBackground"/>
+		<include content="WindowBackground">
+			<param name="base" value="bg_home"/>
+		</include>
 
 		<!-- Home always shows the configurable background. When
 		     bg_all_windows is on, WindowBackground has already drawn it for
@@ -339,7 +341,7 @@
 					<top>356</top>
 					<width>1920</width>
 					<height>368</height>
-					<texture colordiffuse="FF181C22">white.png</texture>
+					<texture colordiffuse="bg_dialog">white.png</texture>
 				</control>
 				<control type="image">
 					<visible>$EXP[panel_tall]</visible>
@@ -347,7 +349,7 @@
 					<top>724</top>
 					<width>1920</width>
 					<height>320</height>
-					<texture colordiffuse="FF181C22">white.png</texture>
+					<texture colordiffuse="bg_dialog">white.png</texture>
 				</control>
 
 				<!-- Page 1: Continue Watching and Next Up. The two pages share

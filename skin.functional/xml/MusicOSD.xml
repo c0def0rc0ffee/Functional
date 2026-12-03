@@ -17,7 +17,7 @@
 			<bottom>0</bottom>
 			<width>1920</width>
 			<height>200</height>
-			<texture colordiffuse="E0181C22">white.png</texture>
+			<texture colordiffuse="bg_osd">white.png</texture>
 		</control>
 		<!-- Top accent stripe -->
 		<control type="image">
@@ -45,7 +45,7 @@
 			<width>900</width>
 			<height>40</height>
 			<font>font_big</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<scroll>true</scroll>
 			<label>$INFO[MusicPlayer.Title]</label>
 		</control>
@@ -67,7 +67,7 @@
 			<width>140</width>
 			<height>24</height>
 			<font>font_reg</font>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<label>$INFO[MusicPlayer.Time]</label>
 		</control>
 		<control type="image">
@@ -75,7 +75,7 @@
 			<bottom>86</bottom>
 			<width>1240</width>
 			<height>6</height>
-			<texture colordiffuse="40FFFFFF">white.png</texture>
+			<texture colordiffuse="line_over">white.png</texture>
 		</control>
 		<control type="progress">
 			<left>360</left>
@@ -93,7 +93,7 @@
 			<width>140</width>
 			<height>24</height>
 			<font>font_reg</font>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<align>right</align>
 			<label>$INFO[MusicPlayer.Duration]</label>
 		</control>
@@ -105,7 +105,7 @@
 			<width>480</width>
 			<height>30</height>
 			<font>font_med</font>
-			<textcolor>text</textcolor>
+			<textcolor>text_over</textcolor>
 			<align>right</align>
 			<label>$INFO[System.Time]</label>
 		</control>
@@ -132,9 +132,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Previous)</onclick>
 			<onleft>200</onleft>
 			<onright>222</onright>
@@ -155,9 +155,9 @@
 			<width>112</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Play)</onclick>
 			<onleft>200</onleft>
 			<onright>223</onright>
@@ -188,9 +188,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Stop)</onclick>
 			<onleft>222</onleft>
 			<onright>201</onright>
@@ -211,9 +211,9 @@
 			<width>80</width>
 			<height>56</height>
 			<label></label>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Next)</onclick>
 			<onleft>223</onleft>
 			<onright>606</onright>
@@ -237,14 +237,14 @@
 			<label>$LOCALIZE[486]</label>
 			<onclick>PlayerControl(Repeat)</onclick>
 			<font>font_small</font>
-			<textcolor>text</textcolor>
-			<disabledcolor>disabled</disabledcolor>
+			<textcolor>text_over</textcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<textoffsetx>0</textoffsetx>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onleft>201</onleft>
 			<onright>607</onright>
 		</control>
@@ -258,14 +258,14 @@
 			<label>$LOCALIZE[590]</label>
 			<onclick>PlayerControl(Random)</onclick>
 			<font>font_small</font>
-			<textcolor>text</textcolor>
-			<disabledcolor>disabled</disabledcolor>
+			<textcolor>text_over</textcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<textoffsetx>0</textoffsetx>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onleft>606</onleft>
 			<onright>600</onright>
 		</control>
@@ -282,14 +282,14 @@
 			     restarts its info timer on these). -->
 			<onclick>Action(increaserating)</onclick>
 			<font>font_reg</font>
-			<textcolor>text</textcolor>
-			<disabledcolor>disabled</disabledcolor>
+			<textcolor>text_over</textcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<textoffsetx>0</textoffsetx>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onleft>607</onleft>
 			<onright>601</onright>
 		</control>
@@ -303,14 +303,14 @@
 			<label>★-</label>
 			<onclick>Action(decreaserating)</onclick>
 			<font>font_reg</font>
-			<textcolor>text</textcolor>
-			<disabledcolor>disabled</disabledcolor>
+			<textcolor>text_over</textcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<textoffsetx>0</textoffsetx>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onleft>600</onleft>
 			<onright>601</onright>
 		</control>

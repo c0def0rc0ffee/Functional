@@ -305,10 +305,11 @@ def check_strings():
         for m in re.finditer(r"Skin\.SetColor\([^,)]+,(\d+)", text):
             used[int(m.group(1))].add(base)
     service = _read(SERVICE)
-    for m in re.finditer(r"\b(31\d{3})\b", service):
+    # the skin's ids crossed 32000 with item 24 (03/12/2026), so both blocks count
+    for m in re.finditer(r"\b(3[12]\d{3})\b", service):
         used[int(m.group(1))].add("service.py")
     for number in sorted(used):
-        if 31000 <= number <= 31999 and number not in ids:
+        if 31000 <= number <= 32999 and number not in ids:
             findings.append("string {0} is used in {1} but missing from strings.po".format(
                 number, sorted(used[number])))
     for number in sorted(ids):

@@ -305,7 +305,7 @@
 		<control type="sliderex" id="13">
 			<sliderwidth>360</sliderwidth>
 			<sliderheight>20</sliderheight>
-			<texturesliderbar colordiffuse="40FFFFFF">white.png</texturesliderbar>
+			<texturesliderbar colordiffuse="line">white.png</texturesliderbar>
 			<textureslidernib colordiffuse="white">slider_nib.png</textureslidernib>
 			<textureslidernibfocus colordiffuse="$VAR[AccentHiColor]">slider_nib.png</textureslidernibfocus>
 			<width>1080</width>

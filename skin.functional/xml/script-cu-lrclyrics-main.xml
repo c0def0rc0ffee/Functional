@@ -100,7 +100,7 @@
 					<font>font_med</font>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<shadowcolor>FF000000</shadowcolor>
 					<label>$INFO[ListItem.Label]</label>
 				</control>
@@ -146,7 +146,7 @@
 			<font>font_small</font>
 			<align>center</align>
 			<aligny>center</aligny>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<shadowcolor>FF000000</shadowcolor>
 			<label>31964</label>
 			<visible>!String.IsEmpty(Window(Home).Property(culrc.haslist)) + ![Window.IsActive(musicosd) | Player.ShowInfo]</visible>
@@ -162,7 +162,7 @@
 			<font>font_small</font>
 			<align>center</align>
 			<aligny>center</aligny>
-			<textcolor>text_dim</textcolor>
+			<textcolor>text_over_dim</textcolor>
 			<shadowcolor>FF000000</shadowcolor>
 			<label>$LOCALIZE[21870]: $INFO[Control.GetLabel(200)]</label>
 			<visible>!String.IsEmpty(Control.GetLabel(200)) + [Window.IsActive(musicosd) | Player.ShowInfo]</visible>

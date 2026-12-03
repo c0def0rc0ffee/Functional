@@ -188,7 +188,7 @@
 					<top>0</top>
 					<width>1400</width>
 					<height>90</height>
-					<texture colordiffuse="40FFFFFF">white.png</texture>
+					<texture colordiffuse="line">white.png</texture>
 					<visible>!Control.HasFocus(50)</visible>
 				</control>
 				<control type="image">

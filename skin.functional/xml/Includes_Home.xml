@@ -72,7 +72,7 @@
 					<width>160</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31088</label>
 				</control>
 				<control type="label">
@@ -81,7 +81,7 @@
 					<width>130</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
+					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_movies_total)]</label>
 				</control>
 
@@ -91,7 +91,7 @@
 					<width>160</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31089</label>
 				</control>
 				<control type="label">
@@ -110,7 +110,7 @@
 					<width>160</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31080</label>
 				</control>
 				<control type="label">
@@ -119,7 +119,7 @@
 					<width>130</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
+					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_movies_watched)]</label>
 				</control>
 				</control>
@@ -155,7 +155,7 @@
 					<width>160</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31091</label>
 				</control>
 				<control type="label">
@@ -164,7 +164,7 @@
 					<width>130</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
+					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_tvshows_total)]</label>
 				</control>
 
@@ -174,7 +174,7 @@
 					<width>160</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31092</label>
 				</control>
 				<control type="label">
@@ -183,7 +183,7 @@
 					<width>130</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
+					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_episodes_total)]</label>
 				</control>
 
@@ -193,7 +193,7 @@
 					<width>160</width>
 					<height>34</height>
 					<font>font_reg</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31089</label>
 				</control>
 				<control type="label">
@@ -243,7 +243,7 @@
 						<width>160</width>
 						<height>34</height>
 						<font>font_reg</font>
-						<textcolor>text_dim</textcolor>
+						<textcolor>text_over_dim</textcolor>
 						<label>31401</label>
 					</control>
 					<control type="label">
@@ -252,7 +252,7 @@
 						<width>150</width>
 						<height>34</height>
 						<font>font_reg</font>
-						<textcolor>text</textcolor>
+						<textcolor>text_over</textcolor>
 						<align>right</align>
 						<label>$INFO[Window(home).Property(JellyStat.Month.Hours)]</label>
 					</control>
@@ -262,7 +262,7 @@
 						<width>160</width>
 						<height>34</height>
 						<font>font_reg</font>
-						<textcolor>text_dim</textcolor>
+						<textcolor>text_over_dim</textcolor>
 						<label>31403</label>
 					</control>
 					<control type="label">
@@ -271,7 +271,7 @@
 						<width>150</width>
 						<height>34</height>
 						<font>font_reg</font>
-						<textcolor>text</textcolor>
+						<textcolor>text_over</textcolor>
 						<align>right</align>
 						<label>$INFO[Window(home).Property(JellyStat.Month.Titles)]</label>
 					</control>
@@ -281,7 +281,7 @@
 						<width>160</width>
 						<height>34</height>
 						<font>font_reg</font>
-						<textcolor>text_dim</textcolor>
+						<textcolor>text_over_dim</textcolor>
 						<label>31402</label>
 					</control>
 					<control type="label">
@@ -326,7 +326,7 @@
 						<height>138</height>
 						<texturefocus colordiffuse="33FFFFFF">white.png</texturefocus>
 						<texturenofocus>-</texturenofocus>
-						<disabledcolor>disabled</disabledcolor>
+						<disabledcolor>disabled_over</disabledcolor>
 						<label></label>
 						<visible>[[$EXP[engage_block_shown] + !$PARAM[flip_engage]] | [!$EXP[engage_block_shown] + $PARAM[flip_engage]]]</visible>
 						<onclick>RunScript(service.engage)</onclick>
@@ -357,7 +357,7 @@
 						<width>310</width>
 						<height>34</height>
 						<font>font_reg</font>
-						<textcolor>text</textcolor>
+						<textcolor>text_over</textcolor>
 						<scroll>true</scroll>
 						<label>$INFO[Window(home).Property(Engage.Next.Label)]</label>
 					</control>
@@ -367,7 +367,7 @@
 						<width>310</width>
 						<height>34</height>
 						<font>font_reg</font>
-						<textcolor>text</textcolor>
+						<textcolor>text_over</textcolor>
 						<label>$INFO[Window(home).Property(Engage.Next.When)]</label>
 					</control>
 				</control>
@@ -412,7 +412,7 @@
 					<width>700</width>
 					<height>32</height>
 					<font>font_small</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$INFO[Weather.Temperature], $INFO[Weather.Conditions]</label>
@@ -422,8 +422,8 @@
 					<top>118</top>
 					<width>720</width>
 					<height>32</height>
-					<disabledcolor>disabled</disabledcolor>
-					<texturefocus colordiffuse="40FFFFFF">white.png</texturefocus>
+					<disabledcolor>disabled_over</disabledcolor>
+					<texturefocus colordiffuse="line_over">white.png</texturefocus>
 					<texturenofocus>-</texturenofocus>
 					<onclick>ActivateWindow(Weather)</onclick>
 					<!-- The widget is one stop in the column of things on the top
@@ -462,7 +462,7 @@
 					<width>900</width>
 					<height>40</height>
 					<font>font_med</font>
-					<textcolor>text</textcolor>
+					<textcolor>text_over</textcolor>
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$VAR[HomeClockLine]</label>
@@ -476,7 +476,7 @@
 					<width>900</width>
 					<height>40</height>
 					<font>font_med</font>
-					<textcolor>text</textcolor>
+					<textcolor>text_over</textcolor>
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$VAR[HomeClockLineFlipped]</label>
@@ -488,7 +488,7 @@
 					<width>600</width>
 					<height>32</height>
 					<font>font_small</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$INFO[System.Date]</label>
@@ -508,7 +508,7 @@
 				<width>1000</width>
 				<height>40</height>
 				<font>font_small</font>
-				<textcolor>text_dim</textcolor>
+				<textcolor>text_over_dim</textcolor>
 				<label>$LOCALIZE[31097]$INFO[System.AddonVersion(skin.functional)]</label>
 				<visible>[[!Skin.HasSetting(hide_version) + !$PARAM[flip_version]] | [Skin.HasSetting(hide_version) + $PARAM[flip_version]]]</visible>
 				<!-- Bottom left is the one corner placement that lands on this
@@ -885,8 +885,8 @@
 					<width>230</width>
 					<height>40</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
+					<textcolor>text_over</textcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -1250,7 +1250,7 @@
 					<visible>$EXP[sleep_countdown_shown]</visible>
 					<width>70</width>
 					<height>70</height>
-					<disabledcolor>disabled</disabledcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="white">icons/home_power.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[AccentColor]">icons/home_power.png</texturenofocus>
 					<!-- OSD-SLEEP-BUTTON, item 41 (07/11/2026): <summary>Opened from here the power menu is always whole, even if a sleep only opening from the OSD never reached the menu to clear its form.</summary> -->
@@ -1264,7 +1264,7 @@
 					<width>130</width>
 					<height>70</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
+					<textcolor>text_over</textcolor>
 					<aligny>center</aligny>
 					<label>$INFO[Window(home).Property(sleep_remaining)]</label>
 					<animation effect="fade" time="200" condition="!Skin.HasSetting(reduce_motion)">VisibleChange</animation>
@@ -1276,8 +1276,8 @@
 					<width>520</width>
 					<height>70</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
+					<textcolor>text_over</textcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
@@ -1296,8 +1296,8 @@
 					<width>140</width>
 					<height>70</height>
 					<font>font_small</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
+					<textcolor>text_over</textcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -1325,7 +1325,7 @@
 					<visible>System.HasAddon(script.jellystat) + [[Skin.HasSetting(show_stats_icon) + !$PARAM[flip_stats]] | [!Skin.HasSetting(show_stats_icon) + $PARAM[flip_stats]]]</visible>
 					<width>70</width>
 					<height>70</height>
-					<disabledcolor>disabled</disabledcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_stats.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_stats.png</texturenofocus>
 					<onclick>ActivateWindow(1153)</onclick>
@@ -1339,7 +1339,7 @@
 					<visible>[[Skin.HasSetting(show_lists_icon) + !$PARAM[flip_lists]] | [!Skin.HasSetting(show_lists_icon) + $PARAM[flip_lists]]]</visible>
 					<width>70</width>
 					<height>70</height>
-					<disabledcolor>disabled</disabledcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_lists.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_lists.png</texturenofocus>
 					<onclick>ActivateWindow(1151)</onclick>
@@ -1350,7 +1350,7 @@
 					<visible>[[!Skin.HasSetting(hide_favourites) + !$PARAM[flip_fav]] | [Skin.HasSetting(hide_favourites) + $PARAM[flip_fav]]]</visible>
 					<width>70</width>
 					<height>70</height>
-					<disabledcolor>disabled</disabledcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_favourites.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_favourites.png</texturenofocus>
 					<onclick>ActivateWindow(1150)</onclick>
@@ -1361,7 +1361,7 @@
 					<visible>[[!Skin.HasSetting(hide_addons) + !$PARAM[flip_addons]] | [Skin.HasSetting(hide_addons) + $PARAM[flip_addons]]]</visible>
 					<width>70</width>
 					<height>70</height>
-					<disabledcolor>disabled</disabledcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_addons.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_addons.png</texturenofocus>
 					<onclick>ActivateWindow(AddonBrowser)</onclick>
@@ -1371,7 +1371,7 @@
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
 					<width>70</width>
 					<height>70</height>
-					<disabledcolor>disabled</disabledcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_settings.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_settings.png</texturenofocus>
 					<onclick>ActivateWindow(Settings)</onclick>
@@ -1382,7 +1382,7 @@
 					<visible>[[!Skin.HasSetting(hide_power) + !$PARAM[flip_power]] | [Skin.HasSetting(hide_power) + $PARAM[flip_power]]]</visible>
 					<width>70</width>
 					<height>70</height>
-					<disabledcolor>disabled</disabledcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_power.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_power.png</texturenofocus>
 					<!-- OSD-SLEEP-BUTTON, item 41 (07/11/2026): <summary>Opened from here the power menu is always whole, even if a sleep only opening from the OSD never reached the menu to clear its form.</summary> -->
@@ -1596,7 +1596,7 @@
 					<width>960</width>
 					<height>40</height>
 					<font>font_small</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31921</label>
 					<visible>[!String.IsEmpty(Skin.String(widget1)) + !String.IsEqual(Skin.String(widget1),list) + ![Control.IsVisible(9252) + Integer.IsGreater(Container(9252).NumItems,0)] + ![Control.IsVisible(9262) + Integer.IsGreater(Container(9262).NumItems,0)]] | [String.IsEqual(Skin.String(widget1),list) + !Integer.IsGreater(Window(home).Property(Widget.1.Count),0)]</visible>
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
@@ -1656,7 +1656,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -1752,7 +1752,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -1850,7 +1850,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -1946,7 +1946,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2012,7 +2012,7 @@
 					<width>960</width>
 					<height>40</height>
 					<font>font_small</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31921</label>
 					<visible>[!String.IsEmpty(Skin.String(widget2)) + !String.IsEqual(Skin.String(widget2),list) + ![Control.IsVisible(9254) + Integer.IsGreater(Container(9254).NumItems,0)] + ![Control.IsVisible(9264) + Integer.IsGreater(Container(9264).NumItems,0)]] | [String.IsEqual(Skin.String(widget2),list) + !Integer.IsGreater(Window(home).Property(Widget.2.Count),0)]</visible>
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
@@ -2072,7 +2072,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2168,7 +2168,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2266,7 +2266,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2362,7 +2362,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2428,7 +2428,7 @@
 					<width>960</width>
 					<height>40</height>
 					<font>font_small</font>
-					<textcolor>text_dim</textcolor>
+					<textcolor>text_over_dim</textcolor>
 					<label>31921</label>
 					<visible>[!String.IsEmpty(Skin.String(widget3)) + !String.IsEqual(Skin.String(widget3),list) + ![Control.IsVisible(9256) + Integer.IsGreater(Container(9256).NumItems,0)] + ![Control.IsVisible(9266) + Integer.IsGreater(Container(9266).NumItems,0)]] | [String.IsEqual(Skin.String(widget3),list) + !Integer.IsGreater(Window(home).Property(Widget.3.Count),0)]</visible>
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
@@ -2488,7 +2488,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2584,7 +2584,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2682,7 +2682,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>
@@ -2778,7 +2778,7 @@
 							<width>110</width>
 							<height>24</height>
 							<font>font_small</font>
-							<textcolor>text</textcolor>
+							<textcolor>text_over</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</itemlayout>

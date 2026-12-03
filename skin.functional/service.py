@@ -218,7 +218,11 @@ Future handlers
 </remarks>
 """
 
+import colorsys
 import datetime
+import hashlib
+import io
+import ipaddress
 import json
 import math
 from collections import deque
@@ -228,6 +232,8 @@ import urllib.parse
 import urllib.request
 import random
 import re
+import socket
+import sys
 import threading
 import time
 import traceback
@@ -240,6 +246,7 @@ import xbmcvfs
 # The add-on API JellyStat's dashboard manages the lists through (LISTS-API).
 # Kodi puts the add-on's own folder on sys.path, so it imports beside this file.
 import lists_api
+import phone_keyboard
 
 HOME_WINDOW_ID = 10000
 
@@ -248,6 +255,17 @@ HOME_WINDOW_ID = 10000
 # service can be translated along with the rest of the skin. Kodi's own
 # strings stay with Kodi: xbmc.getLocalizedString() for those.
 _ADDON = xbmcaddon.Addon()
+
+
+def _wall_short(path):
+    """
+    <summary>A short tag for a picture in the log, never any part of its address.</summary>
+    <param name="path">A URL or path.</param>
+    <returns>The first eight hex digits of its SHA-1, enough to tell two
+    pictures apart in the log without naming a host, a file, a title or a
+    token (gold rule 1).</returns>
+    """
+    return hashlib.sha1((path or "").encode("utf-8", "replace")).hexdigest()[:8]
 
 
 def _L(string_id):
@@ -266,11 +284,20 @@ def _L(string_id):
     Returning the id rather than "" on a miss matters: several of these
     strings are format templates, and "" % (1,) raises TypeError, which
     turns a missing translation into a broken feature.
+
+    A third lookup, since 03/12/2026: the skin's ids crossed into the
+    thirty two thousands, which xbmc.getLocalizedString sends to the
+    running script's own table, not the skin's, while the thirty three
+    thousands upward are Kodi's own. The XML's
+    $LOCALIZE reads the skin's table whatever the id, so the same text is
+    asked for as an info label; a miss there gives the id back as text,
+    which is the fallback anyway.
     </remarks>
     """
-    return (_ADDON.getLocalizedString(string_id)
-            or xbmc.getLocalizedString(string_id)
-            or str(string_id))
+    text = _ADDON.getLocalizedString(string_id) or xbmc.getLocalizedString(string_id)
+    if not text:
+        text = xbmc.getInfoLabel("$LOCALIZE[{0}]".format(string_id))
+    return text or str(string_id)
 
 # ---- Debug logging --------------------------------------------------------
 # When Skin.HasSetting(debug_logging) is on, _dlog() appends timestamped
@@ -402,6 +429,317 @@ def accent_text_shade(value):
         return ""
     red, green, blue = (int(value[i:i + 2], 16) for i in (2, 4, 6))
     return "dark" if 299 * red + 587 * green + 114 * blue >= 128000 else "light"
+
+
+WALL_HUE_BANDS = 24   # WALLPAPER-ACCENT: hue bands of fifteen degrees
+
+
+def wallpaper_accent(pixels):
+    """
+    <summary>
+    WALLPAPER-ACCENT (roadmap item 24): the accent colour a picture asks
+    for, from its pixels.
+    </summary>
+    <param name="pixels">An iterable of (red, green, blue) tuples, 0 to 255,
+    from a small copy of the picture (about 48 by 48).</param>
+    <returns>Eight hex digits AARRGGBB with alpha FF, or "" when the picture
+    has no pixels.</returns>
+    <remarks>
+    Every pixel with some colour in it (saturation over 0.2 and not near
+    black) is put in one of WALL_HUE_BANDS bands by hue, and the band whose
+    pixels carry the most saturation between them wins: a large golden
+    glow beats a few vivid purple posters, and a vivid patch still beats
+    any amount of grey, because grey pixels count for nothing. A picture
+    with no such pixel (grey, black, white, or near black noise) answers
+    with its mean colour, left at its own faint saturation so noise never
+    turns into a vivid hue. The winner's mean is then eased into an accent
+    that reads over a dimmed wallpaper as a heading or a figure: saturation
+    at least 0.6 and value between 0.66 and 0.84 in HSV, so a dark picture
+    does not give a murky accent and a pale one does not give white. Pure
+    Python on a few thousand pixels, a couple of milliseconds per picture.
+    </remarks>
+    """
+    bands = {}
+    total = [0, 0, 0, 0]
+    for red, green, blue in pixels:
+        total[0] += 1
+        total[1] += red
+        total[2] += green
+        total[3] += blue
+        top, low = max(red, green, blue), min(red, green, blue)
+        if top < 40:
+            continue
+        sat = (top - low) / top
+        if sat <= 0.2:
+            continue
+        hue = colorsys.rgb_to_hsv(red / 255.0, green / 255.0, blue / 255.0)[0]
+        entry = bands.setdefault(int(hue * WALL_HUE_BANDS) % WALL_HUE_BANDS, [0, 0.0, 0, 0, 0])
+        entry[0] += 1
+        entry[1] += sat
+        entry[2] += red
+        entry[3] += green
+        entry[4] += blue
+    if not total[0]:
+        return ""
+    if bands:
+        best = max(bands.values(), key=lambda e: e[1])
+        count = best[0]
+        red, green, blue = best[2] / count, best[3] / count, best[4] / count
+    else:
+        red, green, blue = total[1] / total[0], total[2] / total[0], total[3] / total[0]
+    hue, sat, val = colorsys.rgb_to_hsv(red / 255.0, green / 255.0, blue / 255.0)
+    if bands:
+        sat = max(sat, 0.6)
+    # a hair inside the stated bounds, so rounding to whole channels stays within them
+    val = min(max(val, 0.66), 0.84)
+    red, green, blue = colorsys.hsv_to_rgb(hue, sat, val)
+    return "FF{0:02X}{1:02X}{2:02X}".format(int(round(red * 255)), int(round(green * 255)), int(round(blue * 255)))
+
+
+def accent_highlight(value):
+    """
+    <summary>The highlight shade that goes with an accent: a third of the way to white.</summary>
+    <param name="value">Eight hex digits AARRGGBB.</param>
+    <returns>Eight hex digits, the alpha kept; "" for a value that is not
+    eight hex digits.</returns>
+    <remarks>Used by update_accent for a custom accent and by the wallpaper
+    accent, so the two agree.</remarks>
+    """
+    value = (value or "").strip().upper()
+    if not re.fullmatch(r"[0-9A-F]{8}", value):
+        return ""
+    channels = [int(value[i:i + 2], 16) for i in (2, 4, 6)]
+    return value[:2] + "".join("{0:02X}".format(c + (255 - c) // 3) for c in channels)
+
+
+# LOG-EXPORT (roadmap item 27). What the sanitised copy of kodi.log takes
+# out, each with the placeholder it leaves and the count it adds to.
+LOG_PLACEHOLDERS = {
+    "address": "<address>", "host": "<host>", "path": "<path>", "name": "<name>",
+    "key": "<key>", "id": "<id>",
+}
+# a line longer than this is cut before anything is matched: no pattern
+# below can then spend long on one line, and a line that long is a blob
+# that helps nobody reading the log
+LOG_LINE_MAX = 4000
+LOG_CUT = "<cut>"
+# IPv4 that stay: loopback, unspecified, the documentation ranges and the
+# 123.123.123.x placeholder, none of which names a real machine
+LOG_IP_KEEP = re.compile(r"^(?:127\.|0\.0\.0\.0$|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|123\.123\.123\.)")
+# a full stop may follow (the end of a sentence), a fifth number may not
+LOG_IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\w)")
+# IPv6 candidates: hex and colons with at least two colons; each is then put
+# to ipaddress, so a clock time such as 18:03:34 or a MAC never passes. A
+# full stop or a colon may follow, as in "address: up"
+LOG_IPV6 = re.compile(r"(?<![\w:.])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,8}(?!\w|\.\w)")
+LOG_SCHEMES = r"smb|nfs|ftp|ftps|sftp|ssh|afp|dav|davs|webdav|webdavs"
+LOG_MEDIA_EXT = (r"mkv|mp4|m4v|avi|mov|wmv|ts|m2ts|mts|mpg|mpeg|webm|flv|iso|img|vob|ifo|bdmv|divx|ogm|3gp|"
+                 r"mp3|flac|m4a|aac|ogg|opus|wav|wma|ape|wv|cue|m3u8?|pls|srt|sub|idx|ass|ssa|vtt|nfo|strm|"
+                 r"rar|zip|jpe?g|png|tbn|webp|gif|"
+                 r"m2v|mka|mpls|rmvb|rm|asf|f4v|3g2|aiff?|dsf|dff|dts|ac3|sup|smi|lrc|bmp|heic|avif|pdf|epub|cb[zr]")
+# a path that ends in a film, music or subtitle file: the folders and the
+# file name are titles, so the whole of it goes, spaces included. It starts
+# at a share or file scheme, a drive letter, a UNC prefix or a root slash
+# that is not part of a longer word or of Kodi's own special:// and
+# plugin:// paths. An apostrophe or a question mark may be part of a title,
+# so only a double quote, an angle bracket or a bar ends it early.
+LOG_MEDIA = re.compile(r"(?i)(?:\b(" + LOG_SCHEMES + r"|file|rar|zip|stack)://|(?<![\w:/\\>])(?:[A-Za-z]:[\\/]|\\\\|//?))"
+                       r"(?!<)[^\r\n\"<>|]{1,400}?\.(?:" + LOG_MEDIA_EXT + r")(?![\w.])")
+LOG_URL = re.compile(r"\b(https?://|wss?://|rtsps?://|rtmpe?://|mms://|upnp://|hdhomerun://)"
+                     r"(?:[^/\s@\"']*@)?(?!<)(\[[^\]\s]*\]|[^/\s\"'?#:]+)(:\d+)?", re.I)
+# the path of a web address that ends in a media file, once its host has
+# gone: a media server names the film in it as a share does. It runs again
+# after the encoded addresses, whose hosts go later, and it alone handles a
+# slash that follows a placeholder, so a second pass finds nothing new.
+LOG_URL_MEDIA = re.compile(r"(?i)(<host>(?::\d+)?)/(?![<\s])[^\r\n\"<>|]{1,400}?\.(?:" + LOG_MEDIA_EXT + r")(?![\w.])")
+# a URL percent encoded once or more, inside an image:// name as Kodi writes
+# artwork from a media server or inside a query value: the encoded host and
+# what follows it go, the scheme stays
+LOG_ENC_URL = re.compile(r"(?i)\b((?:https?|" + LOG_SCHEMES + r")%(?:25)*3a(?:%(?:25)*2f){2})(?!<)[^/\s\"'&]*")
+# a path and an e-mail address percent encoded the same way: a path opens
+# with an encoded slash, an encoded pair of backslashes or a drive letter
+# and encoded colon, and is not the tail of an encoded URL handled above
+LOG_ENC_PATH = re.compile(r"(?i)(?<!3a)(?<!2f)(?:%(?:25)*2f|%(?:25)*5c%(?:25)*5c|(?<![A-Za-z0-9])[A-Za-z]%(?:25)*3a%(?:25)*(?:5c|2f))"
+                          r"(?!<)[^/\s\"'&<]+")
+LOG_ENC_EMAIL = re.compile(r"(?i)(?<![\w.+-])[\w.+-]{1,64}%(?:25)*40[\w-]+(?:\.[\w-]+)*")
+# UNC paths, in either slash, and the mount points that carry a share or a person's name
+LOG_MOUNT = re.compile(r"(\\{2,}[^\\\s\"']+(?:\\[^\s\"'<>]*)?|(?<![\w:/])//(?!<)[^/\s\"'<>]+(?:/[^\s\"'<>]*)?|"
+                       r"(?<![\w:/])/(?:mnt|media|run/media|Volumes|srv|storage|net)/(?!<)[^\s\"'<>]+)")
+# quoted pairs in JSON and in MediaBrowser style headers whose values name a
+# machine, a person, a device or a secret, whatever the key is called
+LOG_PAIR = re.compile(r"(?i)([\"']?(?:servername|localaddress|remoteaddress|wanaddress|externaladdress|hostname|machinename|"
+                      r"displayname|friendlyname|name|username|user|deviceid|devicename|device|client|ssid|serial\w*|"
+                      r"accesstoken|token|identifier|client-?identifier)[\"']?\s{0,4}[=:]\s{0,4}\")(?!<)([^\"]*)(\")")
+# the same kind of pair with no quotes round the value; server only with an
+# equals sign, since "Server: starting" is an ordinary log line
+LOG_HOSTPAIR = re.compile(r"(?i)\b((?:(?:host|hostname|friendlyname|machinename|devicename)[\"']?\s{0,4}[=:]|"
+                          r"server(?:name)?[\"']?\s{0,4}=)\s{0,4})(?!<)(?![a-z]+://)[A-Za-z0-9][\w.-]+")
+LOG_COOKIE = re.compile(r"(?i)\b(cookie|set-cookie)(\s{0,4}:\s{0,4})(?!\s*<)[^\r\n]+")
+LOG_SHARE = re.compile(r"\b(" + LOG_SCHEMES + r")://(?!<)[^\s\"']+", re.I)
+# the user segment of a home or profile folder, and the first folder under
+# the places a phone or a root login keeps a person's files; not Kodi's
+# own special://home
+LOG_HOME = re.compile(r"(?i)(?:(?<![\w:/])|(?<=file://))(/home/|/data/data/|/data/user/\d+/|/root/|/sdcard/|/storage/emulated/\d+/)"
+                      r"(?!<)([^/\\\s\"']+)")
+# a Windows or macOS profile, whose name may hold spaces: everything up to
+# the next slash goes, or up to the end of the line when no slash follows
+LOG_PROFILE = re.compile(r"(?i)(?:(?<![\w:/])|(?<=file://)|(?<=file:///))((?:[A-Za-z]:)?[\\/](?:Users|Documents and Settings)[\\/])(?!<)[^/\\\r\n\"<>|:*?]+")
+# the local part is bounded and may not start inside a longer run, so a long
+# line of dots and dashes costs one pass, not one pass per character
+LOG_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)*(?![\w-])")
+LOG_MAC = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b|\b[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\b")
+# twelve hex digits with no separators are a MAC only when the line says so
+LOG_MAC_BARE = re.compile(r"(?i)(\bmac(?:\s?address)?[\"']?\s{0,4}[=:]?\s{0,4})(?!<)[0-9a-f]{12}\b")
+# three base64url parts, the first opening as a JSON object does: a web token
+LOG_JWT = re.compile(r"\beyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]{5,}")
+LOG_KEY_WORDS = (r"(?:\b|(?<=[._]))(?:api_?key|access_?token|refresh_?token|auth_?token|token|[\w.]{0,60}password|"
+                 r"[\w.]{0,60}passwd|passphrase|passcode|pass|pwd|pw|secret|key|identifier|client-?identifier|"
+                 r"serial\w*|ssid|authorization|auth|x-emby-token|x-mediabrowser-token|x-plex-token|apikey|"
+                 r"session_?id|session|sid|cookie)")
+LOG_KEY_SCHEMES = r"(?:bearer|basic|digest|token|mediabrowser|ntlm|negotiate)"
+LOG_KEY_SCHEME = r"(?:" + LOG_KEY_SCHEMES + r"\s{1,4})?"
+# a key word, the separator, then the value. A quoted value goes whole up
+# to its own closing quote, spaces and the other kind of quote included;
+# after an equals sign or a colon an unquoted value runs to the next space
+# or ampersand, whatever else is in it; after a bare space only a value of
+# three characters or more counts, as it always did, and not at all after
+# session, sid or cookie, which are ordinary words in a log line.
+LOG_KEY = re.compile(
+    r"(?i)(" + LOG_KEY_WORDS + r")(?:"
+    r"([\"']?\s{0,4}[=:]\s{0,4})(?:([\"'])(?!<)(?:(?!\3)[^\r\n])+\3|"
+    r"(" + LOG_KEY_SCHEME + r")(?![\"'<])(?!" + LOG_KEY_SCHEMES + r"\s{1,4}<)[^\s&]+)|"
+    r"(?<!\bsession)(?<!\bsid)(?<!\bcookie)([\"']?\s{1,4}[\"']?" + LOG_KEY_SCHEME + r")(?!<)[^\s\"'&;,=:]{3,}(?![\w=]))")
+LOG_USER = re.compile(r"(?i)(\b(?:user(?:name)?|login|account|owner)|\b[\w.]{1,60}username)([\"']?\s{0,4}[=:]\s{0,4})"
+                      r"(?!<)(\"[^\"]+\"|'[^']+'|[A-Za-z0-9_.@-]{2,})")
+LOG_HEX = re.compile(r"\b[0-9A-Fa-f]{32,}\b|\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
+
+
+def scrub_log(text, names=()):
+    """
+    <summary>
+    LOG-EXPORT (roadmap item 27): a copy of a log with addresses, hosts,
+    home paths, shares, names and keys taken out.
+    </summary>
+    <param name="text">The log as text.</param>
+    <param name="names">Words to remove wherever they stand apart from
+    other letters and digits, such as the machine's host name and the login
+    name; empty ones and ones under three characters are ignored.</param>
+    <returns>(text, counts): the scrubbed text and a dict keyed as
+    LOG_PLACEHOLDERS of how many replacements each placeholder stands for.</returns>
+    <remarks>
+    Gold rule 1 in code, as far as patterns can carry it. Taken out: IPv4
+    that is not loopback, unspecified, a documentation range or the
+    123.123.123.x placeholder, at the end of a sentence too; IPv6 that
+    is not ::1, bracketed in a URL included; the host of every URL, a
+    host percent encoded inside an image:// name or a query value, and
+    the whole of every share path, UNC path and mount under /mnt, /media,
+    /srv and their kin; a path that ends in a film, music, subtitle,
+    playlist or picture file, since its folders and name are titles; the
+    same paths percent encoded; the value of
+    any pair whose key names a server, device, person or secret (every
+    quoted "Name" too, which costs some titles in Jellyfin's output and
+    is the safe side); whole cookie lines; the user segment of a home
+    folder on Linux, macOS, Windows and Android; e-mail addresses, MAC
+    addresses and web tokens; the value after a key, token, password,
+    session or authorisation word; the value after a user, login or
+    account word; 32 or more hex digits and UUIDs, which are tokens and
+    server ids; and the given names. Kodi's own special://, image://,
+    plugin:// and database paths name no machine and stay, so the copy
+    still shows what Kodi was doing.
+
+    It is a best effort and not a guarantee. Known to stay: a name or a
+    host written with no key in front of it, a title outside a file path
+    (a scanner's "adding film" line, a folder with no file after it, a
+    path with no leading slash), a secret under a key word not listed
+    here, and an address in a form nobody writes by hand. That is why the
+    copy is a file for its owner to read before sharing and never an
+    upload. Over
+    scrubbing is accepted: a four part version number reads as an address
+    and goes, which costs nothing, while a missed host would cost a great
+    deal.
+
+    Lines over LOG_LINE_MAX are cut first and marked with LOG_CUT, so no
+    line can hold the helper up. Order matters after that: URL hosts,
+    media paths and shares first, so a user and password in front of a
+    host go with it, then keys and users, then the rest. IPv6 is judged by
+    ipaddress, not by a pattern, after a loose match. Each pattern
+    steps over a placeholder already in place, so a second pass over the
+    result is meant to change nothing, which the tests hold it to for
+    every case they carry.
+    </remarks>
+    """
+    counts = {key: 0 for key in LOG_PLACEHOLDERS}
+
+    def swap(kind):
+        """<summary>Counts one replacement and returns its placeholder.</summary>"""
+        counts[kind] += 1
+        return LOG_PLACEHOLDERS[kind]
+
+    def cut(line):
+        """<summary>A line no longer than LOG_LINE_MAX, marked when it was cut; a trailing carriage return is kept.</summary>"""
+        end = "\r" if line.endswith("\r") else ""
+        body = line[:-1] if end else line
+        if len(body) <= LOG_LINE_MAX:
+            return line
+        if body.endswith(LOG_CUT) and len(body) <= LOG_LINE_MAX + len(LOG_CUT):
+            return line   # cut on an earlier pass, and no longer than a cut line can be
+        return body[:LOG_LINE_MAX] + LOG_CUT + end
+
+    def ipv6(m):
+        """<summary>The placeholder for a real IPv6 address, the match itself for anything else.</summary>"""
+        found, tail = m.group(0), ""
+        if found.endswith(":") and not found.endswith("::"):
+            # the colon of "address: up" belongs to the sentence
+            found, tail = found[:-1], ":"
+        try:
+            address = ipaddress.IPv6Address(found)
+        except ValueError:
+            return m.group(0)
+        if address.is_loopback or address.is_unspecified:
+            return m.group(0)
+        return swap("address") + tail
+
+    def key(m):
+        """<summary>A key word and its separator kept, the value after them replaced, its quotes kept when it had them.</summary>"""
+        if m.group(5) is not None:
+            return m.group(1) + m.group(5) + swap("key")
+        if m.group(3):
+            return m.group(1) + m.group(2) + m.group(3) + swap("key") + m.group(3)
+        return m.group(1) + m.group(2) + (m.group(4) or "") + swap("key")
+
+    text = "\n".join(cut(line) for line in text.split("\n"))
+    text = LOG_URL.sub(lambda m: m.group(1) + swap("host") + (m.group(3) or ""), text)
+    text = LOG_URL_MEDIA.sub(lambda m: m.group(1) + "/" + swap("path"), text)
+    text = LOG_MEDIA.sub(lambda m: (m.group(1) + "://" if m.group(1) else "") + swap("path"), text)
+    text = LOG_SHARE.sub(lambda m: m.group(1) + "://" + swap("path"), text)
+    text = LOG_ENC_URL.sub(lambda m: m.group(1) + swap("host"), text)
+    text = LOG_URL_MEDIA.sub(lambda m: m.group(1) + "/" + swap("path"), text)
+    text = LOG_ENC_PATH.sub(lambda m: swap("path"), text)
+    text = LOG_ENC_EMAIL.sub(lambda m: swap("name"), text)
+    text = LOG_MOUNT.sub(lambda m: swap("path"), text)
+    text = LOG_COOKIE.sub(lambda m: m.group(1) + m.group(2) + swap("key"), text)
+    text = LOG_PAIR.sub(lambda m: m.group(1) + swap("name") + m.group(3), text)
+    text = LOG_JWT.sub(lambda m: swap("key"), text)
+    text = LOG_KEY.sub(key, text)
+    text = LOG_USER.sub(lambda m: m.group(1) + m.group(2) + swap("name"), text)
+    text = LOG_HOSTPAIR.sub(lambda m: m.group(1) + swap("name"), text)
+    text = LOG_EMAIL.sub(lambda m: swap("name"), text)
+    text = LOG_MAC.sub(lambda m: swap("address"), text)
+    text = LOG_MAC_BARE.sub(lambda m: m.group(1) + swap("address"), text)
+    text = LOG_IPV4.sub(lambda m: m.group(0) if LOG_IP_KEEP.match(m.group(0)) else swap("address"), text)
+    text = LOG_IPV6.sub(ipv6, text)
+    text = LOG_PROFILE.sub(lambda m: m.group(1) + swap("path"), text)
+    text = LOG_HOME.sub(lambda m: m.group(1) + swap("path"), text)
+    text = LOG_HEX.sub(lambda m: swap("id"), text)
+    for name in names:
+        name = (name or "").strip()
+        if len(name) < 3:
+            continue
+        text = re.sub(r"(?i)(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9])", lambda m: swap("name"), text)
+    # a placeholder can be longer than what it replaced: hold the limit on
+    # the way out as well, so a second pass has nothing left to cut
+    text = "\n".join(cut(line) for line in text.split("\n"))
+    return text, counts
 
 
 def greeting_part(hour):
@@ -2169,6 +2507,17 @@ class FunctionalHelper(xbmc.Monitor):
         self._lib_event_first = 0.0  # first event of the burst, 0 = none pending
         self._lib_event_last = 0.0   # most recent event of the burst
         self._dialog_thread = None  # blocking pickers (genre/time), off the main loop
+        # PHONE-KEYBOARD (item 25): see update_phone_keyboard
+        self._phone_server = None        # the running PhoneServer, or None
+        self._phone_url = ""             # the address last announced
+        self._phone_retry_at = 0.0       # monotonic time a failed start may be tried again
+        self._phone_said = ""            # the last start trouble logged, said once per kind
+        # WALLPAPER-ACCENT (item 24): see update_wallpaper_accent
+        self._wall_pick = None           # Skin.String(accent_color) last seen
+        self._wall_source = None         # the picture last sampled, or asked for
+        self._wall_thread = None         # the sampling thread, one at a time
+        self._wall_cache = {}            # picture -> accent, at most WALL_CACHE_MAX
+        self._wall_failed = {}           # picture -> monotonic time of a failed read
         # Scheduled-background state (see update_bg_schedule)
         self._sched_applied = 0      # slot currently copied into the live keys (0 = none)
         self._sched_edit_last = None  # bg_edit_slot value we last synced with
@@ -2378,8 +2727,12 @@ class FunctionalHelper(xbmc.Monitor):
         # Santa's sleigh (THEME-CHRISTMAS, see _theme_sleigh)
         self._sleigh = ("", 0.0)         # (state, monotonic time it ends)
         self._sleigh_next = 0.0          # next crossing due; 0 = not scheduled yet
-        self._bootstrap_layout_defaults()
-        self._migrate_bg_mode()
+        # both write Skin.Strings, which land in whichever skin is on screen:
+        # under another skin they wait for the first live tick (_seed_bg_default)
+        self._layout_seed_pending = xbmc.getSkinDir() != "skin.functional"
+        if not self._layout_seed_pending:
+            self._bootstrap_layout_defaults()
+            self._migrate_bg_mode()
         _dlog("helper ready")
 
     def _migrate_bg_mode(self):
@@ -2417,7 +2770,10 @@ class FunctionalHelper(xbmc.Monitor):
         store, which nothing has bootstrapped, is read here instead. An
         existing setup keeps whatever it had, Off included, because Off
         and never set are the same empty string. The legacy migration in
-        _migrate_bg_mode ran first and wins if it set anything.
+        _migrate_bg_mode ran first and wins if it set anything. When
+        __init__ ran under another skin it held the clearance bootstrap and
+        that migration back, so neither wrote into the other skin's
+        strings, and both run here instead, on this skin's store.
         </remarks>
         """
         if not self._bg_seed_pending:
@@ -2428,6 +2784,13 @@ class FunctionalHelper(xbmc.Monitor):
         fresh = self._bg_seed_fresh
         if self._bg_seed_skin != "skin.functional":
             fresh = not xbmc.getInfoLabel("Skin.String(infobar_clearance_top)")
+        if getattr(self, "_layout_seed_pending", False):
+            # __init__ ran under another skin and held these back; the read
+            # of fresh above had to come first, since the bootstrap fills
+            # the string it tests
+            self._layout_seed_pending = False
+            self._bootstrap_layout_defaults()
+            self._migrate_bg_mode()
         if not fresh or xbmc.getInfoLabel("Skin.String(bg_mode)"):
             return
         _set_skin_string("bg_mode", "recent")
@@ -8408,9 +8771,11 @@ class FunctionalHelper(xbmc.Monitor):
         <returns>The decoded JSON reply, or None for an empty body.</returns>
         <exception cref="RuntimeError">
         Anything other than a clean answer: no connection, a timeout, an
-        HTTP error, a reply that is not JSON (a proxy's login page). The
-        message is safe to show and to log; the key travels in a header
-        and is in neither the address nor the message.
+        HTTP error (a redirect included, which is refused so the key
+        header is never sent on to another host), a reply that is not JSON
+        (a proxy's login page). The message is safe to show and to log;
+        the key travels in a header and is in neither the address nor the
+        message.
         </exception>
         <remarks>
         This is transport only and knows nothing about intent. Callers
@@ -8426,11 +8791,16 @@ class FunctionalHelper(xbmc.Monitor):
             url, method=method,
             headers={"X-Api-Key": cfg["key"], "Accept": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=self.RADARR_TIMEOUT) as resp:
+            # no redirects: urllib would carry the key header to the new host
+            with _JELLYFIN_OPENER.open(req, timeout=self.RADARR_TIMEOUT) as resp:
                 body = resp.read()
         except urllib.error.HTTPError as exc:
-            raise RuntimeError("HTTP %d%s" % (
-                exc.code, ", API key refused" if exc.code == 401 else ""))
+            hint = ""
+            if exc.code == 401:
+                hint = ", API key refused"
+            elif exc.code in (301, 302, 303, 307, 308):
+                hint = ", the address redirects: enter the address it leads to"
+            raise RuntimeError("HTTP %d%s" % (exc.code, hint))
         except Exception as exc:  # noqa: BLE001
             raise RuntimeError(
                 str(getattr(exc, "reason", "") or exc) or exc.__class__.__name__)
@@ -9022,6 +9392,9 @@ class FunctionalHelper(xbmc.Monitor):
     # the full-buffer restore strings, which describe a playback that ended
     # long ago and would have the service "restore" stale cache settings.
     BACKUP_SKIP_KEYS = frozenset((
+        # PHONE-KEYBOARD: the page token, made afresh when the switch goes on,
+        # never carried into a snapshot or put back by a restore
+        "phone_token",
         "settings_reload", "settings_category",
         "settings_backup_when",  # describes the snapshot, not the settings
         "filter_menu_open", "genre_menu_open", "sort_menu_open",
@@ -9082,7 +9455,8 @@ class FunctionalHelper(xbmc.Monitor):
     def update_settings_command(self):
         """
         <summary>
-        Watch Skin.String(settings_command): "backup" / "restore".
+        Watch Skin.String(settings_command): "backup", "restore" or
+        "exportlog" (LOG-EXPORT, item 27).
         </summary>
         <remarks>
         Both run on a daemon thread: restore puts a confirmation dialog up
@@ -9097,6 +9471,8 @@ class FunctionalHelper(xbmc.Monitor):
             self._start_backup(announce=True)
         elif cmd == "restore":
             self._spawn_dialog(self._restore_worker)
+        elif cmd == "exportlog":
+            self._spawn_dialog(self._export_log_worker)
 
     def _start_backup(self, announce):
         """
@@ -9320,6 +9696,147 @@ class FunctionalHelper(xbmc.Monitor):
             out.append((key, (node.get("type") or "string").strip(),
                         node.text or ""))
         return out
+
+    # LOG-EXPORT (roadmap item 27)
+    LOG_SOURCE = "special://logpath/kodi.log"
+    LOG_SOURCE_OLD = "special://logpath/kodi.old.log"
+    LOG_EXPORT_NAME = "kodi-sanitised-{0}.log"
+    # host or login names that are ordinary words in a Kodi log
+    LOG_COMMON_NAMES = frozenset(("kodi", "root", "user", "admin", "media", "home", "tv", "box", "pi", "server",
+                                  "local", "localhost", "linux", "android", "osmc", "libreelec", "coreelec",
+                                  "htpc", "player", "lounge", "living", "room"))
+    LOG_EXPORT_MAX = 64 * 1024 * 1024
+
+    def _export_log_worker(self, folder=""):
+        """
+        <summary>
+        Dialog slot: write a sanitised copy of kodi.log to a folder the
+        viewer picks, and say what was taken out.
+        </summary>
+        <param name="folder">Destination; empty asks with Kodi's writable folder browser.</param>
+        <remarks>
+        A file where the viewer chose, never an upload (gold rule 1): a
+        destination with a scheme other than special:// is a share or a
+        server, so it is asked about first. The log is
+        read through xbmcvfs from special://logpath, scrubbed by scrub_log
+        with the machine's host name and login name added to the words to
+        remove (unless either is an ordinary word such as kodi), and written
+        through xbmcvfs, a False from the write counted as a failure, so any share Kodi can write to
+        is a valid destination. The copy opens with a header saying when it
+        was made and how many of each kind of thing were removed, so the
+        reader knows the file was treated. The counts go to a toast under
+        its own heading and to the skin log too; the folder is named in the toast only, never in
+        the log. Any failure is a toast and a log line, never raised.
+
+        When the viewer is asked for the folder and Kodi kept the log of
+        its previous run, they are asked which of the two to copy. A toast
+        says the work has started, since a large log takes a while on a
+        small box. A log longer than LOG_EXPORT_MAX gives its newest part,
+        see _export_read.
+        </remarks>
+        """
+        asked = not folder
+        if asked:
+            folder = xbmcgui.Dialog().browse(3, _L(32030), "files")
+        if not folder:
+            return
+        if not folder.endswith(("/", "\\")):
+            folder += "/"
+        if re.match(r"(?i)(?!special://)[a-z][a-z0-9+.-]*://", folder):
+            # a network share or a server: the copy would leave this box
+            if not xbmcgui.Dialog().yesno(_L(32029), _L(32034)):
+                return
+        source = self.LOG_SOURCE
+        if asked and xbmcvfs.exists(self.LOG_SOURCE_OLD):
+            # after a crash the log worth sending is the one before this start
+            pick = xbmcgui.Dialog().select(_L(32029), ["kodi.log", "kodi.old.log"])
+            if pick < 0:
+                return
+            if pick == 1:
+                source = self.LOG_SOURCE_OLD
+        # a large log takes a while on a small box: say so before the wait
+        self._export_started()
+        try:
+            with xbmcvfs.File(source) as fh:
+                raw = self._export_read(fh)
+        except Exception:  # noqa: BLE001
+            _dlog("log export: the log could not be read:\n{0}".format(traceback.format_exc()), xbmc.LOGWARNING)
+            self._export_notify(_L(32032), error=True)
+            return
+        # the host name and the login, whole; a box called kodi or run as
+        # kodi keeps the word, or the copy would be useless (LOG_COMMON_NAMES)
+        names = []
+        try:
+            names.append(socket.gethostname())
+        except OSError:
+            pass
+        for key in ("USER", "USERNAME", "LOGNAME"):
+            names.append(os.environ.get(key, ""))
+        names = [n for n in names if n and n.lower() not in self.LOG_COMMON_NAMES]
+        text, counts = scrub_log(raw.decode("utf-8", "replace"), names)
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        head = (_L(32033).format(time.strftime("%d/%m/%Y %H:%M"), counts["address"], counts["host"],
+                                 counts["path"], counts["name"], counts["key"], counts["id"]) + "\n\n")
+        dest = folder + self.LOG_EXPORT_NAME.format(stamp)
+        try:
+            with xbmcvfs.File(dest, "w") as fh:
+                written = fh.write((head + text).encode("utf-8"))
+            if written is False:
+                raise OSError("short write")
+        except Exception:  # noqa: BLE001
+            # the class only: a failure message could name the destination
+            _dlog("log export: the copy could not be written ({0})".format(sys.exc_info()[0].__name__), xbmc.LOGWARNING)
+            self._export_notify(_L(32032), error=True)
+            return
+        removed = sum(counts.values())
+        _dlog("log export: {0} lines written, {1} things removed ({2})".format(
+            text.count("\n"), removed, ", ".join("{0} {1}".format(v, k) for k, v in counts.items() if v)))
+        self._export_notify(_L(32031).format(removed))
+
+    @staticmethod
+    def _export_started():
+        """
+        <summary>A toast saying the export is under way, in Kodi's own "Please wait" words.</summary>
+        <remarks>Apart from _export_notify, which carries the one outcome
+        of an export: this is not an outcome. Kodi's string 20186, so no
+        skin string is spent on it.</remarks>
+        """
+        xbmcgui.Dialog().notification(_L(32029), xbmc.getLocalizedString(20186), xbmcgui.NOTIFICATION_INFO, 2000)
+
+    @classmethod
+    def _export_read(cls, fh):
+        """
+        <summary>The bytes of an open log to scrub: all of it, or its newest LOG_EXPORT_MAX bytes.</summary>
+        <param name="fh">The log, open for reading through xbmcvfs.</param>
+        <returns>The bytes read. When the log is longer than LOG_EXPORT_MAX
+        the read starts that far from the end, at the next whole line, and
+        the bytes open with a line saying the older part was left out.</returns>
+        <remarks>The newest lines are the ones a fault report needs, so
+        they are the ones kept. A file object that cannot report a size or
+        seek is read from its start, as before.</remarks>
+        """
+        try:
+            size = int(fh.size())
+        except (AttributeError, TypeError, ValueError):
+            size = 0
+        if size <= cls.LOG_EXPORT_MAX:
+            return bytes(fh.readBytes(cls.LOG_EXPORT_MAX))
+        fh.seek(size - cls.LOG_EXPORT_MAX, 0)
+        raw = bytes(fh.readBytes(cls.LOG_EXPORT_MAX))
+        start = raw.find(b"\n") + 1
+        return LOG_CUT.encode("ascii") + b" " + str(size - cls.LOG_EXPORT_MAX + start).encode("ascii") + b" bytes\n" + raw[start:]
+
+    @staticmethod
+    def _export_notify(text, error=False):
+        """
+        <summary>A short toast from Export Log, under its own heading.</summary>
+        <param name="text">Message.</param>
+        <param name="error">True for the error icon, otherwise the info icon.</param>
+        """
+        xbmcgui.Dialog().notification(
+            _L(32029), text,
+            xbmcgui.NOTIFICATION_ERROR if error else xbmcgui.NOTIFICATION_INFO,
+            3500)
 
     def _restore_worker(self):
         """
@@ -10781,6 +11298,10 @@ class FunctionalHelper(xbmc.Monitor):
         _dlog("sleep timer: armed for {0}".format(self._fmt_hhmm(minutes)))
         self._sleep_notify(_L(31427).format(self._fmt_hhmm(minutes)))
 
+    # Player.OnStop item types that never count towards "after N episodes".
+    # "unknown" is a video played from a file and does count.
+    SLEEP_NOT_EPISODES = frozenset(("song", "picture"))
+
     def _sleep_on_stop(self, data):
         """
         <summary>
@@ -10796,6 +11317,8 @@ class FunctionalHelper(xbmc.Monitor):
         counts (_sleep_queue_on_last, kept by the loop): its natural end
         starts the warning, a stop by hand calls the timer off, and an end
         between items is ignored, however long the next one takes to start.
+        A song or a picture ending is ignored in both modes (SLEEP_NOT_EPISODES):
+        music played between episodes must not power the box down.
 
         Everything is read and written under _sleep_lock, so a Cancel or a
         new arm on another thread cannot land between the check and the
@@ -10803,9 +11326,15 @@ class FunctionalHelper(xbmc.Monitor):
         </remarks>
         """
         try:
-            ended = bool((json.loads(data or "{}") or {}).get("end"))
-        except (TypeError, ValueError):
-            ended = False
+            payload = json.loads(data or "{}") or {}
+            ended = bool(payload.get("end"))
+            item = payload.get("item")
+            kind = item.get("type") if isinstance(item, dict) else ""
+        except (TypeError, ValueError, AttributeError):
+            ended, kind = False, ""
+        if kind in self.SLEEP_NOT_EPISODES:
+            # a song or a slideshow picture ending is not an episode ending
+            return
         with self._sleep_lock:
             if self._sleep_queue:
                 if not self._sleep_queue_on_last:
@@ -11748,14 +12277,402 @@ class FunctionalHelper(xbmc.Monitor):
             _set_skin_string("accent_custom_hi", "")
             _set_skin_string("accent_custom_text", "")
             return
-        channels = [int(value[i:i + 2], 16) for i in (2, 4, 6)]
-        lighter = "".join("{0:02X}".format(c + (255 - c) // 3) for c in channels)
-        _set_skin_string("accent_custom_hi", value[:2] + lighter)
+        lighter = accent_highlight(value)
+        _set_skin_string("accent_custom_hi", lighter)
         # ACCENT-TEXT: the XML's accent_light expression reads this for a
         # custom accent; the presets are judged in the XML itself.
         shade = accent_text_shade(value)
         _set_skin_string("accent_custom_text", shade)
-        _dlog("accent: custom {0} -> highlight {1}, text {2}".format(value, value[:2] + lighter, shade))
+        _dlog("accent: custom {0} -> highlight {1}, text {2}".format(value, lighter, shade))
+
+    # PHONE-KEYBOARD (roadmap item 25). Type into Kodi's keyboard from a
+    # phone: a page the helper serves on the LAN address, reached through
+    # a QR code on the keyboard dialog, with the text sent on by Kodi's
+    # own Input.SendText.
+    PHONE_RETRY_SECS = 30.0
+    PHONE_CODE_DIR = "special://profile/addon_data/skin.functional/"
+    PHONE_PROPS = ("phone_keyboard_qr", "phone_keyboard_address")
+
+    def update_phone_keyboard(self):
+        """
+        <summary>
+        Slow ticker: run the phone page while Skin.HasSetting(phone_keyboard)
+        is on, on the port in Skin.String(phone_port), and publish its code.
+        </summary>
+        <remarks>
+        The token lives in Skin.String(phone_token), made when the switch
+        goes on and dropped when it goes off, so the code is the same across
+        restarts and changes only when the switch is used or the address or
+        port change; BACKUP_SKIP_KEYS keeps it out of the settings snapshot.
+        A public address is never served: the page is for the box's own
+        network, and the LAN address is judged by ipaddress before any bind.
+        A start that fails (port in use, no network yet, a public address)
+        is logged once per kind and tried again after PHONE_RETRY_SECS; nothing is
+        published until the bind succeeds, so the dialog never shows a code
+        that leads nowhere. A port outside 1024 to 65535 is not used and its
+        string is cleared, so the settings row shows the port in use. While
+        the server runs its two properties are put back every tick, since a
+        skin reload drops them. The code is written once per address as a PNG
+        under PHONE_CODE_DIR, named by phone_keyboard.code_name, and its
+        path and the bare address go out as Home properties, which
+        DialogKeyboard.xml shows. Off, the server stops, the properties
+        clear and the token is dropped; the files stay (nothing is deleted).
+        </remarks>
+        """
+        on = xbmc.getCondVisibility("Skin.HasSetting(phone_keyboard)")
+        if not on:
+            if self._phone_server is not None or self._phone_url:
+                self._phone_stop()
+            if xbmc.getInfoLabel("Skin.String(phone_token)").strip():
+                # off means no token, whether or not a server ever came up
+                _set_skin_string("phone_token", "")
+            self._phone_retry_at = 0.0
+            self._phone_said = ""
+            return
+        stored = xbmc.getInfoLabel("Skin.String(phone_port)").strip()
+        port = self._safe_int(stored, 0)
+        if not 1024 <= port <= 65535:
+            port = phone_keyboard.DEFAULT_PORT
+            if stored:
+                # the row shows the string: one the server will not use goes
+                _set_skin_string("phone_port", "")
+                _dlog("phone keyboard: port {0!r} is out of range, back to {1}".format(stored, port))
+        token = xbmc.getInfoLabel("Skin.String(phone_token)").strip()
+        if not token:
+            token = phone_keyboard.new_token()
+            _set_skin_string("phone_token", token)
+        address = phone_keyboard.lan_address()
+        if address and not self._phone_address_ok(address):
+            if self._phone_server is not None:
+                self._phone_stop()
+            self._phone_retry_at = time.monotonic() + self.PHONE_RETRY_SECS
+            self._phone_trouble("the box's address is public, not serving", xbmc.LOGWARNING)
+            return
+        server = self._phone_server
+        if server is not None and (server.port != port or server.token != token or server.address != address):
+            self._phone_stop()
+            server = None
+        if server is None:
+            if time.monotonic() < self._phone_retry_at:
+                return
+            if not address:
+                self._phone_retry_at = time.monotonic() + self.PHONE_RETRY_SECS
+                self._phone_trouble("no network address yet, trying again shortly")
+                return
+            try:
+                server = phone_keyboard.PhoneServer(address, port, token, self._phone_field_open, self._phone_deliver)
+            except OSError as exc:
+                self._phone_retry_at = time.monotonic() + self.PHONE_RETRY_SECS
+                self._phone_trouble("could not listen on port {0} ({1}), trying again shortly".format(
+                    port, type(exc).__name__), xbmc.LOGWARNING)
+                return
+            self._phone_server = server
+            self._phone_said = ""
+            _dlog("phone keyboard: listening on port {0}".format(port))
+        if server.url != self._phone_url:
+            self._phone_announce(server)
+        else:
+            # a skin reload drops Home properties; _theme_prop writes only on a change
+            self._theme_prop("phone_keyboard_qr", getattr(self, "_phone_code", ""))
+            self._theme_prop("phone_keyboard_address", "{0}:{1}".format(server.address, server.port))
+
+    def _phone_trouble(self, text, level=xbmc.LOGINFO):
+        """
+        <summary>Log a start trouble once per kind, not every retry.</summary>
+        <param name="text">The message, after the feature's prefix.</param>
+        <param name="level">Kodi log level.</param>
+        """
+        if text != self._phone_said:
+            self._phone_said = text
+            _dlog("phone keyboard: " + text, level)
+
+    def _phone_announce(self, server):
+        """
+        <summary>Write the code for a running server and publish its path and address.</summary>
+        <param name="server">The PhoneServer.</param>
+        <remarks>The PNG is written only when its file is not there yet.
+        A failure to write it is logged and the address is still published
+        without a code, so the dialog shows the address to type by hand.</remarks>
+        """
+        folder = xbmcvfs.translatePath(self.PHONE_CODE_DIR)
+        if not xbmcvfs.exists(folder):
+            xbmcvfs.mkdirs(folder)
+        path = xbmcvfs.translatePath(self.PHONE_CODE_DIR + phone_keyboard.code_name(server.url))
+        code = ""
+        try:
+            if not xbmcvfs.exists(path):
+                with xbmcvfs.File(path, "w") as fh:
+                    if fh.write(phone_keyboard.png_bytes(phone_keyboard.qr_matrix(server.url))) is False:
+                        raise OSError("short write")
+            code = path
+        except Exception:  # noqa: BLE001
+            _dlog("phone keyboard: the code could not be written ({0})".format(sys.exc_info()[0].__name__), xbmc.LOGWARNING)
+        self._theme_prop("phone_keyboard_qr", code)
+        self._theme_prop("phone_keyboard_address", "{0}:{1}".format(server.address, server.port))
+        self._phone_code = code
+        self._phone_url = server.url
+
+    def _phone_stop(self):
+        """<summary>Stop the page server and clear what the dialog shows.</summary>"""
+        server, self._phone_server = self._phone_server, None
+        if server is not None:
+            try:
+                server.stop()
+            except Exception:  # noqa: BLE001
+                _dlog("phone keyboard: stop failed:\n{0}".format(traceback.format_exc()), xbmc.LOGWARNING)
+            _dlog("phone keyboard: stopped")
+        self._phone_url = ""
+        for key in self.PHONE_PROPS:
+            self._theme_prop(key, "")
+
+    @staticmethod
+    def _phone_address_ok(address):
+        """
+        <summary>Whether an address is one the page may be served on: private, link local or carrier grade NAT, never public.</summary>
+        <param name="address">Dotted IPv4.</param>
+        <returns>True for a network of the box's own.</returns>
+        """
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            return False
+        return not ip.is_global and not ip.is_loopback and not ip.is_unspecified
+
+    @staticmethod
+    def _phone_field_open():
+        """
+        <summary>Whether Kodi's keyboard dialog is up, so typed text has somewhere to go.</summary>
+        <returns>True while the keyboard dialog is active.</returns>
+        """
+        return bool(xbmc.getCondVisibility("Window.IsActive(virtualkeyboard)"))
+
+    @staticmethod
+    def _phone_deliver(text, done):
+        """
+        <summary>Type text into the open keyboard through Kodi's own call.</summary>
+        <param name="text">What was typed on the phone.</param>
+        <param name="done">True to press the keyboard's OK as well.</param>
+        <remarks>Input.SendText replaces the field's contents with the text
+        and, with done, closes the dialog as OK would. Called on the
+        server's thread; Kodi's JSON-RPC is safe from any thread.</remarks>
+        """
+        _jsonrpc("Input.SendText", {"text": text, "done": bool(done)})
+
+    # WALLPAPER-ACCENT (roadmap item 24). The accent that follows the
+    # background: Skin.String(accent_color) is "wallpaper", the service
+    # samples the picture on show and publishes the colour as Home
+    # properties that AccentColor, AccentHiColor and accent_light read.
+    WALL_ADDON = "script.module.pil"
+    WALL_CACHE_MAX = 64
+    WALL_SIZE = (48, 48)
+    WALL_PROPS = ("accent_wallpaper", "accent_wallpaper_hi", "accent_wallpaper_text")
+    WALL_RETRY_SECS = 120.0          # a picture that could not be read is tried again after this
+    WALL_PIXELS_MAX = 16 * 1000 * 1000   # a picture that is not a JPEG and has more pixels than this is not decoded
+
+    def update_wallpaper_accent(self):
+        """
+        <summary>
+        Slow ticker: while the accent is set to follow the wallpaper, keep
+        the Home properties accent_wallpaper, accent_wallpaper_hi and
+        accent_wallpaper_text in step with the picture on show.
+        </summary>
+        <remarks>
+        The picture is Window(home).Property(home_bg_fanart), which the
+        slideshow modes publish, else the static image in
+        Skin.String(home_background). The folder slideshow without the step
+        buttons and the focused title's fanart are drawn by the XML alone,
+        so the service cannot see them and the accent stays on the last
+        picture it could. Decoding needs the Pillow module add-on
+        (WALL_ADDON), declared optional in addon.xml: the first tick after
+        the pick with it missing offers to install it in the dialog slot,
+        and until it lands the properties stay empty, so AccentColor falls
+        through to its default. Sampling runs on its own thread, one
+        picture at a time, with the colours kept per picture so a
+        slideshow that comes round again costs nothing; a picture that
+        could not be read is tried again after WALL_RETRY_SECS and keeps
+        the last colour meanwhile. The properties are written again on
+        every tick they differ, which puts them back after a skin reload.
+        Any other pick clears the properties once. The offer is made on a
+        pick taken during this run, not on every start, so a declined
+        install is not asked about again until Wallpaper is picked afresh.
+        </remarks>
+        """
+        pick = xbmc.getInfoLabel("Skin.String(accent_color)").strip()
+        # a pick made before this start is not fresh: no second offer on every launch
+        fresh_pick = self._wall_pick is not None and pick != self._wall_pick
+        was_wallpaper = self._wall_pick == "wallpaper"
+        self._wall_pick = pick
+        if pick != "wallpaper":
+            if was_wallpaper:
+                self._wall_source = None
+                for key in self.WALL_PROPS:
+                    self._theme_prop(key, "")
+            return
+        if self._wall_thread is not None and self._wall_thread.is_alive():
+            return
+        try:
+            from PIL import Image  # noqa: F401  (the optional dependency)
+        except ImportError:
+            if fresh_pick:
+                _dlog("wallpaper accent: {0} is not installed, offering it".format(self.WALL_ADDON))
+                self._spawn_dialog(self._wall_offer)
+            return
+        source = xbmcgui.Window(HOME_WINDOW_ID).getProperty("home_bg_fanart").strip()
+        if not source and xbmc.getInfoLabel("Skin.String(bg_mode)") == "image":
+            source = xbmc.getInfoLabel("Skin.String(home_background)").strip()
+        colour = self._wall_cache.get(source) if source else ""
+        if source != self._wall_source:
+            self._wall_source = source
+            if not source:
+                for key in self.WALL_PROPS:
+                    self._theme_prop(key, "")
+                return
+        if not source:
+            return
+        if colour:
+            # every tick: a skin reload drops Home properties; _theme_prop writes only on a change
+            self._wall_publish(colour)
+            return
+        # no colour yet: a first sample, or one that failed and is due again.
+        # The same picture staying on show must not shut the retry out.
+        if time.monotonic() - self._wall_failed.get(source, -self.WALL_RETRY_SECS) < self.WALL_RETRY_SECS:
+            return
+        self._wall_thread = threading.Thread(
+            target=self._wall_worker, args=(source,), name="functional-wallpaper", daemon=True)
+        self._wall_thread.start()
+
+    def _wall_offer(self):
+        """
+        <summary>Runs in the dialog slot: offer to install the Pillow module add-on.</summary>
+        <remarks>
+        Kodi's InstallAddon asks again in its own words and installs in the
+        background; this waits up to a minute for it to land, then adds the
+        module's lib folder to sys.path, since Kodi built this service's
+        path at start without it. The next tick then samples. A declined
+        offer, or one that never lands, leaves the pick where it is with the
+        default accent and says so once.
+        </remarks>
+        """
+        dialog = xbmcgui.Dialog()
+        if not dialog.yesno(_L(32002), _L(32003)):
+            dialog.notification(_L(32002), _L(32004), xbmcgui.NOTIFICATION_INFO)
+            return
+        xbmc.executebuiltin("InstallAddon({0})".format(self.WALL_ADDON))
+        monitor = xbmc.Monitor()
+        for _ in range(60):
+            if xbmc.getCondVisibility("System.HasAddon({0})".format(self.WALL_ADDON)):
+                break
+            if monitor.waitForAbort(1):
+                return
+        else:
+            _dlog("wallpaper accent: {0} not installed after a minute".format(self.WALL_ADDON))
+            dialog.notification(_L(32002), _L(32004), xbmcgui.NOTIFICATION_INFO)
+            return
+        # Kodi built this service's import path at start, before the module
+        # existed, so its lib folder is added by hand for the rest of the run.
+        try:
+            lib = os.path.join(xbmcaddon.Addon(self.WALL_ADDON).getAddonInfo("path"), "lib")
+            if lib not in sys.path:
+                sys.path.append(lib)
+            _dlog("wallpaper accent: {0} installed, its lib folder added to the path".format(self.WALL_ADDON))
+        except RuntimeError:
+            _dlog("wallpaper accent: {0} installed but its path could not be read".format(self.WALL_ADDON), xbmc.LOGWARNING)
+
+    def _wall_publish(self, colour):
+        """
+        <summary>Write the three wallpaper accent properties for one colour.</summary>
+        <param name="colour">Eight hex digits, or "" to clear them.</param>
+        """
+        self._theme_prop("accent_wallpaper", colour)
+        self._theme_prop("accent_wallpaper_hi", accent_highlight(colour))
+        self._theme_prop("accent_wallpaper_text", accent_text_shade(colour))
+
+    def _wall_worker(self, source):
+        """
+        <summary>Thread body: read, decode and sample one picture, then publish.</summary>
+        <param name="source">The picture as the skin names it: an image://
+        wrapped URL from the slideshow or a plain path from the static image.</param>
+        <remarks>
+        A picture that cannot be read or decoded is logged and noted in
+        _wall_failed so it is not tried again for WALL_RETRY_SECS; the
+        properties are left as they were, which keeps the last good colour
+        on screen. The colour is published only while the pick is still
+        Wallpaper and the picture is still the one on show, so a sample
+        that finishes after either moved on changes nothing. A failure of
+        any kind is logged, never raised.
+        </remarks>
+        """
+        try:
+            colour = ""
+            data = self._wall_read(source)
+            if data:
+                from PIL import Image
+                with Image.open(io.BytesIO(data)) as img:
+                    if img.format != "JPEG" and img.size[0] * img.size[1] > self.WALL_PIXELS_MAX:
+                        # only a JPEG decodes small (draft); anything else this
+                        # large would be held in memory whole
+                        raise ValueError("picture too large to sample")
+                    img.draft("RGB", (self.WALL_SIZE[0] * 4, self.WALL_SIZE[1] * 4))
+                    small = img.convert("RGB")
+                    small.thumbnail(self.WALL_SIZE)
+                    raw = small.tobytes()
+                    colour = wallpaper_accent(zip(raw[0::3], raw[1::3], raw[2::3]))
+            if not colour:
+                self._wall_failed[source] = time.monotonic()
+                _dlog("wallpaper accent: nothing usable from picture {0}".format(_wall_short(source)), xbmc.LOGWARNING)
+                return
+            if len(self._wall_cache) >= self.WALL_CACHE_MAX:
+                self._wall_cache.clear()
+            self._wall_cache[source] = colour
+            self._wall_failed.pop(source, None)
+            _dlog("wallpaper accent: {0} from picture {1}".format(colour, _wall_short(source)))
+            if self._wall_pick == "wallpaper" and self._wall_source == source:
+                self._wall_publish(colour)
+        except Exception:  # noqa: BLE001
+            # noted as a failure too, or the ticker would try it every second
+            self._wall_failed[source] = time.monotonic()
+            _dlog("wallpaper accent failed:\n{0}".format(traceback.format_exc()), xbmc.LOGWARNING)
+
+    def _wall_read(self, source):
+        """
+        <summary>The bytes of a picture the skin shows, from Kodi's own cache when it has one.</summary>
+        <param name="source">An image:// wrapped URL or a plain path.</param>
+        <returns>The file's bytes, or b"" when nothing could be read.</returns>
+        <remarks>
+        An image:// name is unwrapped to the URL inside it. Kodi keeps a
+        cached copy of every picture it has drawn under special://thumbnails,
+        found through Textures.GetTextures by URL, and that copy is read
+        first: it is local, small and already decoded once. Failing that the
+        URL or path itself is read through xbmcvfs, which covers http,
+        smb, nfs and local files alike, capped at WALL_READ_MAX bytes.
+        </remarks>
+        """
+        url = source
+        if url.startswith("image://"):
+            url = urllib.parse.unquote(url[len("image://"):].rstrip("/"))
+        reply = _jsonrpc("Textures.GetTextures", {
+            "properties": ["cachedurl"],
+            "filter": {"field": "url", "operator": "is", "value": url}})
+        textures = ((reply or {}).get("result") or {}).get("textures") or []
+        candidates = []
+        for tex in textures:
+            cached = (tex or {}).get("cachedurl") or ""
+            if cached:
+                if not cached.startswith("special://"):
+                    cached = "special://thumbnails/" + cached
+                candidates.append(xbmcvfs.translatePath(cached))
+        candidates.append(url)
+        for path in candidates:
+            try:
+                with xbmcvfs.File(path) as fh:
+                    data = fh.readBytes(self.WALL_READ_MAX)
+                if data:
+                    return bytes(data)
+            except Exception:  # noqa: BLE001
+                _dlog("wallpaper accent: could not read picture {0}".format(_wall_short(path)))
+        return b""
+
+    WALL_READ_MAX = 12 * 1024 * 1024
 
     # THEME-SEASON. Seasonal themes: see update_theme.
     THEME_NAMES = ("halloween", "devilsnight", "christmas", "christmaseve")
@@ -11765,6 +12682,9 @@ class FunctionalHelper(xbmc.Monitor):
     THEME_COLOURS = {"halloween": "halloween", "devilsnight": "halloween",
                      "christmas": "christmas", "christmaseve": "christmas"}
     THEME_COLOURS_DEFAULT = "SKINDEFAULT"
+    # COLOUR-THEMES (roadmap item 23): the Colours row's values, each a
+    # colors/<name>.xml of its own, in force when no seasonal theme is.
+    COLOUR_THEMES = ("light", "dim")
     SLEIGH_SECS = 16.5                 # XmasSleigh's crossing is 16 s
     SLEIGH_LAND_SECS = 20.5            # and the landing 20 s
     THEME_LOOK_EVERY = 30.0            # seconds between reads of Kodi's colour setting
@@ -11862,12 +12782,20 @@ class FunctionalHelper(xbmc.Monitor):
             theme_bats      see _theme_motion
             theme_sleigh    see _theme_sleigh
         The colours are Kodi's own lookandfeel.skincolors setting, see
-        _theme_colours. Everything else is the XML reading theme_name.
+        _theme_colours. With no theme in force they follow the Colours row
+        instead, Skin.String(colour_theme): light or dim for its colour
+        file, anything else for the skin default (COLOUR-THEMES, item 23).
+        A colour set is not a theme: theme_name stays empty for it, so no
+        seasonal scenery, accent or font follows. Everything else is the
+        XML reading theme_name.
         </remarks>
         """
         manual = xbmc.getInfoLabel("Skin.String(theme)").strip()
         if manual not in self.THEME_NAMES:
             manual = ""
+        colour_pick = xbmc.getInfoLabel("Skin.String(colour_theme)").strip()
+        if colour_pick not in self.COLOUR_THEMES:
+            colour_pick = ""
         seasonal = self._season_theme(
             time.localtime(),
             halloween=not xbmc.getCondVisibility("Skin.HasSetting(theme_seasonal_off)"),
@@ -11884,7 +12812,11 @@ class FunctionalHelper(xbmc.Monitor):
         if seasonal:
             season = "halloween" if seasonal in self.HALLOWEEN_THEMES else "christmas"
         self._theme_prop("theme_seasonal", season)
-        self._theme_colours(self.THEME_COLOURS.get(want, self.THEME_COLOURS_DEFAULT))
+        if want:
+            colours = self.THEME_COLOURS.get(want, self.THEME_COLOURS_DEFAULT)
+        else:
+            colours = colour_pick or self.THEME_COLOURS_DEFAULT
+        self._theme_colours(colours)
         self._theme_motion(want)
 
     def _theme_intro_check(self, seasonal, manual):
@@ -11931,7 +12863,7 @@ class FunctionalHelper(xbmc.Monitor):
         Bring Kodi's skin colour setting to the given colour set when it is
         safe to reload the skin.
         </summary>
-        <param name="colours">A value of THEME_COLOURS, or THEME_COLOURS_DEFAULT.</param>
+        <param name="colours">A value of THEME_COLOURS or COLOUR_THEMES, or THEME_COLOURS_DEFAULT.</param>
         <remarks>
         Changing lookandfeel.skincolors makes Kodi reload the skin, which
         flashes the screen and drops focus to the window's default, so the
@@ -11951,7 +12883,7 @@ class FunctionalHelper(xbmc.Monitor):
         if current is None:
             self._theme_colours_at = now
             return
-        ours = set(self.THEME_COLOURS.values())
+        ours = set(self.THEME_COLOURS.values()) | set(self.COLOUR_THEMES)
         if current == colours or (colours == self.THEME_COLOURS_DEFAULT and current not in ours):
             self._theme_colours_ok = colours
             self._theme_colours_at = now
@@ -13292,6 +14224,10 @@ def run():
         # Once a second is plenty: the date, a reload of the skin colours
         # held back until nothing is playing, and the crow's next move.
         helper.update_theme,
+        # WALLPAPER-ACCENT: once a second, a sample only when the picture changes.
+        helper.update_wallpaper_accent,
+        # PHONE-KEYBOARD: once a second, the page server follows its switch.
+        helper.update_phone_keyboard,
         # Once a second: the greeting's part of day, published on the change.
         helper.update_greeting,
         helper.maybe_refresh_stats,
@@ -13317,6 +14253,13 @@ def run():
             live = is_live
             _dlog("live skin is {0}: publishers {1}".format(
                 xbmc.getSkinDir(), "running" if is_live else "paused"))
+            if not is_live:
+                # the handlers that would stop these no longer run: another
+                # skin on screen must not leave the lists API and the phone
+                # page listening. Both come back from their own tickers
+                # when this skin is live again.
+                lists_api.stop()
+                helper._phone_stop()
         if not is_live:
             if helper.waitForAbort(FunctionalHelper.POLL_SECS * 4):
                 break
@@ -13330,6 +14273,7 @@ def run():
     # The discovery property goes first inside stop(), so JellyStat stops
     # sending before the socket closes.
     lists_api.stop()
+    helper._phone_stop()
     _dlog("service shutting down")
 
 

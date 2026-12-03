@@ -27,7 +27,7 @@
 			<height>600</height>
 			<texturefocus>-</texturefocus>
 			<texturenofocus>-</texturenofocus>
-			<disabledcolor>disabled</disabledcolor>
+			<disabledcolor>disabled_over</disabledcolor>
 			<onclick>Action(close)</onclick>
 		</control>
 
@@ -39,7 +39,7 @@
 				<top>0</top>
 				<width>1920</width>
 				<height>480</height>
-				<texture colordiffuse="F4181C22">white.png</texture>
+				<texture colordiffuse="bg_sheet">white.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -71,42 +71,42 @@
 					<width>320</width>
 					<height>60</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
+					<textcolor>text_over</textcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textoffsetx>0</textoffsetx>
 					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 					<label>$LOCALIZE[294]</label>
 				</control>
 				<control type="button" id="3">
 					<width>320</width>
 					<height>60</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
+					<textcolor>text_over</textcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textoffsetx>0</textoffsetx>
 					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 					<label>$LOCALIZE[296]</label>
 				</control>
 				<control type="button" id="4">
 					<width>360</width>
 					<height>60</height>
 					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
+					<textcolor>text_over</textcolor>
+					<disabledcolor>disabled_over</disabledcolor>
 					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textoffsetx>0</textoffsetx>
 					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
-					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 					<label>$LOCALIZE[20406]</label>
 					<visible>Control.IsEnabled(4)</visible>
 				</control>
@@ -120,7 +120,7 @@
 				<font>font_reg</font>
 				<align>center</align>
 				<aligny>center</aligny>
-				<textcolor>text_dim</textcolor>
+				<textcolor>text_over_dim</textcolor>
 				<label>31477</label>
 				<visible>Integer.IsEqual(Container(11).NumItems,0)</visible>
 			</control>
@@ -146,7 +146,7 @@
 						<top>4</top>
 						<width>280</width>
 						<height>158</height>
-						<texture colordiffuse="grey_mid">white.png</texture>
+						<texture colordiffuse="grey_over">white.png</texture>
 					</control>
 					<control type="image">
 						<left>4</left>
@@ -162,7 +162,7 @@
 						<width>280</width>
 						<height>30</height>
 						<font>font_reg</font>
-						<textcolor>text</textcolor>
+						<textcolor>text_over</textcolor>
 						<label>$INFO[ListItem.Label]</label>
 					</control>
 					<control type="label">
@@ -171,7 +171,7 @@
 						<width>280</width>
 						<height>26</height>
 						<font>font_small</font>
-						<textcolor>text_dim</textcolor>
+						<textcolor>text_over_dim</textcolor>
 						<label>$INFO[ListItem.Label2]</label>
 					</control>
 				</itemlayout>
@@ -189,7 +189,7 @@
 						<top>4</top>
 						<width>280</width>
 						<height>158</height>
-						<texture colordiffuse="grey_mid">white.png</texture>
+						<texture colordiffuse="grey_over">white.png</texture>
 					</control>
 					<control type="image">
 						<left>4</left>
@@ -214,7 +214,7 @@
 						<width>280</width>
 						<height>26</height>
 						<font>font_small</font>
-						<textcolor>text</textcolor>
+						<textcolor>text_over</textcolor>
 						<label>$INFO[ListItem.Label2]</label>
 					</control>
 				</focusedlayout>

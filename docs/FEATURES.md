@@ -18,6 +18,12 @@ Everything the skin does, screen by screen. Every setting named here lives in **
 - **Declutter when idle** (optional): after a set time with no key pressed (30 seconds to 10 minutes, 1 minute until you choose), Home fades to its background so it rests like a screensaver. The clock, date and weather and the stats stay unless you untick them; the Coming up list, background captions, corner bar and logo stay only if you tick them; the menu, Home rows, focused title logo, Continue Watching tabs, greeting and round buttons always go, so a kept corner bar shows only what is playing, the queue and the sleep countdown. A kept Coming up list can be cut to the next 1, 2, 3 or 5 slots, and the background can take its own dim level while Home rests. Any key or mouse movement brings it all back at once, and that first press still does its usual job. Kodi's own screensaver needs a longer delay than this, or it starts first (off by default)
 - Optional logo, version footer, loading splash, and date/time, all toggleable
 
+## Colours and themes
+
+- **Accent colour**: eight presets, Wallpaper (the accent follows the background picture, sampled by the helper; needs the Pillow module, offered on the pick) or any colour from a picker, with the highlight shade following it, and dark text on a light accent when Text on Accent is Auto
+- **Colours** (optional): Light, pale panels with dark text across the library, dialogs and settings, or Dim, a softer slate dark; video, pictures and the Home wallpaper keep dark glass and light text whichever is picked, and a seasonal theme in force takes its own colours until it ends. Default until you choose
+- **Seasonal themes**: Halloween, Devil's Night, Christmas and Christmas Eve, on by the calendar unless switched off, or picked by hand
+
 ## Backgrounds
 
 One unified **Background** selector so the modes can never conflict:
@@ -129,6 +135,18 @@ Custom-styled to match the skin: File Manager, Event Log, System Info, Add-on In
 - **Lyrics** (optional): with CU LRC Lyrics installed, the song's lyrics on the music screen in the skin's own look, the line being sung large and the lines around it dim; the switch on the Add-ons page offers to install and set it up
 - Video and music playlist views with header showing item count, total time, and current-item finish time
 - Playlist controls: Play All, Shuffle, Repeat, Save, Clear
+
+## Guide
+
+- **Open the Guide**, on the Overall page: the skin explained on the screen, getting started, Home, the library and the player, then every setting page by page in the words of the help panel, with a section list down the left and paged text on the right
+
+## Typing
+
+- **Type from a Phone** (optional): a code on the keyboard dialog opens a small page the skin serves on this box; text typed on the phone lands in the field on the TV, and Send and finish presses OK as well. Plain HTTP, reachable by anyone on the box's own network who has the code, the text not encrypted, so not for passwords or a shared network; never served on a public address. The port is yours to set and the address shows under the code
+
+## Diagnostics
+
+- **Export Log**, on the Overall page: a copy of Kodi's log written to a folder you choose with addresses, hosts, home paths, film and music file paths, names and keys taken out and a count of what went at the top, for sending with a fault report; saved where you choose and sent nowhere else, with a question first if that folder is on a network share. It asks which log to copy when Kodi has kept the one from its previous run. Read the copy before you send it, since patterns cannot catch everything
 
 ## Helper Service
 

@@ -182,7 +182,7 @@
 					<width>560</width>
 					<height>96</height>
 					<font>font_huge</font>
-					<textcolor>white</textcolor>
+					<textcolor>heading</textcolor>
 					<aligny>center</aligny>
 					<label>Rob Ford</label>
 				</control>

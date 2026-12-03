@@ -2715,7 +2715,7 @@ msgid "Draws no disc behind the round icons until one has focus. They still sit 
 msgstr ""
 
 msgctxt "#31737"
-msgid "Cycles the accent colour used for focus highlights, headings and rules.[CR]Where: every screen of the skin."
+msgid "The accent for focus, headings and rules: eight presets, Wallpaper (follows the background picture) or your own.[CR]Where: every screen."
 msgstr ""
 
 msgctxt "#31738"
@@ -3753,4 +3753,197 @@ msgstr ""
 
 msgctxt "#31994"
 msgid "Before 1950"
+msgstr ""
+
+# Light and Dim themes, item 23. 03/12/2026. (31991 to 31994: decade and several genres.)
+msgctxt "#31995"
+msgid "Colours:"
+msgstr ""
+
+msgctxt "#31996"
+msgid "Default"
+msgstr ""
+
+msgctxt "#31997"
+msgid "Light"
+msgstr ""
+
+msgctxt "#31998"
+msgid "Dim"
+msgstr ""
+
+msgctxt "#31999"
+msgid "Default, the dark set; Light, pale panels and dark text; Dim, a softer dark. Video keeps its dark glass.[CR]Where: every panel and dialog."
+msgstr ""
+
+# Accent from the wallpaper, item 24. 03/12/2026. (31995 to 31999: Light and Dim.)
+msgctxt "#32001"
+msgid "Wallpaper"
+msgstr ""
+
+msgctxt "#32002"
+msgid "Wallpaper accent"
+msgstr ""
+
+msgctxt "#32003"
+msgid "Following the wallpaper needs the Pillow image module (script.module.pil), which is not installed. Install it now from the Kodi repository?"
+msgstr ""
+
+msgctxt "#32004"
+msgid "The accent follows the wallpaper once Pillow is installed"
+msgstr ""
+
+# The Guide window, item 26. 03/12/2026. (32001 to 32004: wallpaper accent.)
+msgctxt "#32005"
+msgid "Guide"
+msgstr ""
+
+msgctxt "#32006"
+msgid "Open the Guide"
+msgstr ""
+
+msgctxt "#32007"
+msgid "A guide to the skin on the screen: getting around, Home, the library and the player, then every setting page by page.[CR]Where: its own window."
+msgstr ""
+
+msgctxt "#32008"
+msgid "Getting started"
+msgstr ""
+
+msgctxt "#32009"
+msgid "Home at a glance"
+msgstr ""
+
+msgctxt "#32010"
+msgid "Library and playing"
+msgstr ""
+
+msgctxt "#32011"
+msgid "Good to know"
+msgstr ""
+
+msgctxt "#32012"
+msgid "Functional is a skin for Kodi 21. It updates itself through its own repository, like anything from the official Kodi repository. Its extras are off until you switch them on, so a fresh install stays plain and gains features as you choose them."
+msgstr ""
+
+msgctxt "#32013"
+msgid "Settings live under Settings, then Skin Settings. The pages are listed down the left; a line under the list says what the focused setting does, and with Preview Settings on, a small picture of the screen it changes shows under that. Every setting is backed up as you go and can be restored in one step from the Overall page."
+msgstr ""
+
+msgctxt "#32014"
+msgid "On a remote: Up, Down, Left and Right move, Select presses, Back goes back or closes. Hold Select on a title for its actions. Press Left at the edge of a library view for its options. In this guide, Right moves to the text and Up and Down page it."
+msgstr ""
+
+msgctxt "#32015"
+msgid "Home shows a menu of up to eight tiles, each any screen of the skin or one of your Favourites, at the top, centre or bottom. Behind it a backdrop: fanart from what you recently watched, a random pick, one genre, a folder of pictures or one image, on a time of day schedule if you like."
+msgstr ""
+
+msgctxt "#32016"
+msgid "A tab at the edge opens Continue Watching: films and episodes part way through, and a Next Up row with the next episode of every show you are following. Recently Added sits beside it, and a Watchlist tab can join them. Hold Select on a title to resume it or mark it watched or unwatched, and, with Hide switched on, to hide it until it is played again."
+msgstr ""
+
+msgctxt "#32017"
+msgid "The right hand column shows your library's counts and, with JellyStat installed, your viewing time. The corner buttons open Favourites, Add-ons, Settings and the power menu, which holds the sleep timer. With Declutter When Idle switched on, Home fades to its backdrop like a screensaver when left alone."
+msgstr ""
+
+msgctxt "#32018"
+msgid "The library shows posters in a gallery. Press Left at its edge and Library Options slides out: view, sort and direction, the watched filter, genre, search and layout, each applied as you go, with a Decade row and several genres at once when that option is on. Collections, when switched on, group a series of films."
+msgstr ""
+
+msgctxt "#32019"
+msgid "Select on a film plays it; on a show it opens the seasons, or plays the next episode if you choose so. Hold Select for the actions menu: play, queue, information, mark watched, add to a List or to Favourites."
+msgstr ""
+
+msgctxt "#32020"
+msgid "While playing, the OSD shows the title, elapsed and total time, when the video ends and a resolution badge, with a buffer readout and a Full Buffer button if you want them. Near the end of an episode a card can offer the next one, and a Skip Intro pill can skip what your server has marked. Both are off until switched on."
+msgstr ""
+
+msgctxt "#32021"
+msgid "Kodi 21 only. PVR, Live TV and Games are not skinned: switch to Estuary for those."
+msgstr ""
+
+msgctxt "#32022"
+msgid "Found a problem, or have an idea? Issues are welcome at github.com/c0def0rc0ffee/Functional, where the README, the full feature list and every setting page by page are kept."
+msgstr ""
+
+msgctxt "#32023"
+msgid "GUIDE"
+msgstr ""
+
+msgctxt "#32024"
+msgid "And also"
+msgstr ""
+
+msgctxt "#32025"
+msgid "Lists: named lists of anything playable, sent to the queue in order or shuffled, kept under Lists and shared between boxes if you wish. Favourites: Kodi's favourites sorted into Movies, TV, Music, Apps and Other, with counts. Weather: hourly and five day forecasts in their own window, and a widget beside the clock. Stats: with JellyStat installed, your viewing figures as a page."
+msgstr ""
+
+msgctxt "#32026"
+msgid "Each of these is off until you switch it on, on its settings page: Hide from Continue Watching, a Watchlist tab, Home rows, a studio or network logo, More like this and an actor page on the information screen, the focused title as the Home backdrop, lyrics on the music screen, Home fading to its backdrop when idle, a Decade filter with several genres, Light and Dim colours, and an accent that follows the wallpaper."
+msgstr ""
+
+# Sanitised log export, item 27. 03/12/2026. (32005 to 32026: the Guide.)
+msgctxt "#32027"
+msgid "Export Log…"
+msgstr ""
+
+msgctxt "#32028"
+msgid "Writes a copy of Kodi's log to a folder you choose with addresses, hosts, home paths, names and keys taken out, for sending with a fault report. Saved where you pick and sent nowhere else.[CR]Where: the folder you pick."
+msgstr ""
+
+msgctxt "#32029"
+msgid "Export Log"
+msgstr ""
+
+msgctxt "#32030"
+msgid "Choose a folder for the sanitised log"
+msgstr ""
+
+msgctxt "#32031"
+msgid "Sanitised log written, {0} things removed"
+msgstr ""
+
+msgctxt "#32032"
+msgid "The log could not be exported"
+msgstr ""
+
+msgctxt "#32033"
+msgid "Sanitised copy of kodi.log made by the Functional skin on {0}. Removed: {1} addresses, {2} hosts, {3} paths, {4} names, {5} keys, {6} ids. Saved where the viewer chose; the skin sent it nowhere else. Read it before sharing: patterns cannot catch everything."
+msgstr ""
+
+msgctxt "#32034"
+msgid "That folder is on a network share or a server, so the copy will leave this box. Write it there?"
+msgstr ""
+
+# Type from a phone, item 25. 03/12/2026. (32027 to 32034: the log export.)
+msgctxt "#32035"
+msgid "PHONE"
+msgstr ""
+
+msgctxt "#32036"
+msgid "Phone keyboard"
+msgstr ""
+
+msgctxt "#32037"
+msgid "Scan to type here"
+msgstr ""
+
+msgctxt "#32038"
+msgid "Type from a Phone"
+msgstr ""
+
+msgctxt "#32039"
+msgid "Port:"
+msgstr ""
+
+msgctxt "#32040"
+msgid "Address:"
+msgstr ""
+
+msgctxt "#32041"
+msgid "Puts a code on the keyboard dialog that opens a small page on this box, for typing into the field on the TV. Plain HTTP on your own network: anyone there with the code can type, and the text is not encrypted, so not for passwords or a shared network. Off by default.[CR]Where: the keyboard dialog, a card beside it."
+msgstr ""
+
+msgctxt "#32042"
+msgid "The port the phone page listens on, 8766 until changed: 1024 to 65535, anything else falls back to 8766. Change it if something else on this box already uses it.[CR]Where: the address in the code."
 msgstr ""

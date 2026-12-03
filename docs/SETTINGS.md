@@ -8,14 +8,16 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 
 ## Overall
 
-- **Accent colour**: Blue, Red, Green, Orange, Amber, Purple, Teal, Pink, or any colour from a picker, with the highlight shade following it
+- **Accent colour**: Blue, Red, Green, Orange, Amber, Purple, Teal, Pink, Wallpaper (follows the background picture, needs the Pillow module, offered on the pick), or any colour from a picker, with the highlight shade following it
 - **Text on Accent**: White, or Auto for dark text on a light accent such as Amber
+- **Colours**: Default, Light (pale panels with dark text) or Dim (a softer dark); video, pictures and the Home wallpaper keep dark glass and light text, a seasonal theme in force takes its own colours, and a change reloads the skin once
 - **Notification position**: 6 placements
 - **Seasonal Themes**: Halloween and Devil's Night from 29 to 31 October, Christmas and Christmas Eve from the first Saturday of December to Boxing Day, each on by itself unless switched off, or picked by hand
 - **Reduce Motion**: turns off the slide and fade effects across the skin; seasonal decorations keep their own switches
 - **Preview Settings**: shows what the focused setting does, off by default
-- **Diagnostics**: debug logging and its log folder
+- **Diagnostics**: debug logging and its log folder, and Export Log, a sanitised copy of Kodi's log written to a folder you choose, addresses, hosts, home paths, film and music file paths, names and keys removed; it asks which log when Kodi has kept the one from its previous run, and the copy is for reading before you send it
 - **Skin Settings Backup**: Back Up Now and Restore from Backup, with the age of the snapshot shown
+- **Guide**: Open the Guide, the skin explained on the screen, section by section
 
 ## Background
 
@@ -100,3 +102,4 @@ Settings for other add-ons on the same box. The JellyStat and Engage sections sh
 - **JellyStat**: JellyStat's figures under the stats, and **Let JellyStat manage the lists** (on by default)
 - **Engage and Coming up**: the next Engage slot under the stats, the next few Engage slots down the left, and the Coming up list's switches for when queued slots really start, an Ends At line after each run, and scrolling through the week with Down. The countdown to the slot that plays next has no switch here: it shows whenever Engage's own **Count down to the next slot in Coming up** setting is on
 - **Lyrics**: **Lyrics on the Music Screen** shows CU LRC Lyrics' lyrics in the skin's own look, the line being sung large; off, they keep a plain panel like the add-on's own. Switching on offers to install CU LRC Lyrics and start it with Kodi; off offers to leave, disable or uninstall it (off by default)
+- **Type from a Phone**: a code on the keyboard dialog opens a page on this box where text typed on the phone lands in the field on the TV; plain HTTP, reachable by anyone on the box's own network who has the code and not encrypted, so not for passwords; with its port, 8766 until changed

@@ -86,7 +86,8 @@ GALLERY, INFOBAR_LEFT, INFOBAR_RIGHT = (0, 0, 1920, 1080), (0, 960, 640, 120), (
 # default for the run like the pictured ones (the small grid column count
 # sets how many posters a gallery row holds; the next episode card being on
 # keeps Skip Credits off, so it is off for the run)
-BASELINE = ("small_cols", "next_card")
+# (COLOUR-THEMES: the colour set too, so every picture shows the default colours)
+BASELINE = ("small_cols", "next_card", "colour_theme")
 OSD = (0, 740, 1920, 340)
 # The first tiles of the gallery, near enough for a badge to read at panel size.
 BADGES = (0, 0, 880, 496)
@@ -152,6 +153,9 @@ PICTURES = [
     {"row": "7330", "setting": "theme", "kind": "picker", "values": ["", "halloween", "devilsnight", "christmas", "christmaseve"], "screen": "home", "crop": GALLERY, "settle": 4},
     {"row": "7331", "setting": "theme_seasonal_off", "kind": "toggle", "screen": "home", "crop": GALLERY, "shows": {"off": [("theme", "halloween")], "on": [("theme", "")]}, "settle": 4},
     {"row": "7332", "setting": "theme_christmas_off", "kind": "toggle", "screen": "home", "crop": GALLERY, "shows": {"off": [("theme", "christmas")], "on": [("theme", "")]}, "settle": 4},
+    # COLOUR-THEMES (item 23): the Colours row on the gallery, where the panels
+    # and text show the set; a change reloads the skin, so it settles like the theme rows
+    {"row": "7336", "setting": "colour_theme", "kind": "picker", "values": ["", "light", "dim"], "screen": "sample", "crop": GALLERY, "settle": 4},
     # ACCENT-TEXT (roadmap item 48): the power menu with the accent forced to
     # Amber for both pictures, so the pair differs by the text colour alone; on
     # the default blue accent Auto changes nothing and the pair would be alike

@@ -519,6 +519,62 @@
 					<onclick>Skin.ToggleSetting(music_lyrics)</onclick>
 					<onleft>7000</onleft>
 				</control>
+
+				<!-- PHONE-KEYBOARD (roadmap item 25): the switch and the port the
+				     helper's page listens on; the address shows while it is up. -->
+				<control type="label" id="7069">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32035</label>
+				</control>
+				<control type="radiobutton" id="7339">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<textureradioonfocus colordiffuse="white">dot.png</textureradioonfocus>
+					<textureradioonnofocus colordiffuse="$VAR[AccentColor]">dot.png</textureradioonnofocus>
+					<textureradioofffocus colordiffuse="$VAR[AccentColor]">dot.png</textureradioofffocus>
+					<textureradiooffnofocus colordiffuse="grey_mid">dot.png</textureradiooffnofocus>
+					<label>32038</label>
+					<selected>Skin.HasSetting(phone_keyboard)</selected>
+					<onclick>Skin.ToggleSetting(phone_keyboard)</onclick>
+					<onleft>7000</onleft>
+				</control>
+				<control type="button" id="7340">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32039] $VAR[PhonePortLabel]</label>
+					<onclick>Skin.SetNumeric(phone_port)</onclick>
+					<enable>Skin.HasSetting(phone_keyboard)</enable>
+					<onleft>7000</onleft>
+				</control>
+				<control type="label" id="7070">
+					<width>680</width>
+					<height>36</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>$LOCALIZE[32040] http://$INFO[Window(home).Property(phone_keyboard_address)]</label>
+					<visible>Skin.HasSetting(phone_keyboard) + !String.IsEmpty(Window(home).Property(phone_keyboard_address))</visible>
+				</control>
 			</control>
 			<control type="scrollbar" id="7057">
 				<left>1132</left>
@@ -2236,7 +2292,7 @@
 			<control type="button" id="7300">
 				<left>440</left>
 				<top>230</top>
-				<width>900</width>
+				<width>440</width>
 				<height>70</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
@@ -2249,7 +2305,7 @@
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>$LOCALIZE[31261] $VAR[AccentColorLabel]</label>
 				<onleft>7000</onleft>
-				<onright>7310</onright>
+				<onright>7336</onright>
 				<onup>7322</onup>
 				<ondown>7320</ondown>
 				<onclick condition="String.IsEmpty(Skin.String(accent_color)) | String.IsEqual(Skin.String(accent_color),blue)">Skin.SetString(accent_color,red)</onclick>
@@ -2259,9 +2315,42 @@
 				<onclick condition="String.IsEqual(Skin.String(accent_color),amber)">Skin.SetString(accent_color,purple)</onclick>
 				<onclick condition="String.IsEqual(Skin.String(accent_color),purple)">Skin.SetString(accent_color,teal)</onclick>
 				<onclick condition="String.IsEqual(Skin.String(accent_color),teal)">Skin.SetString(accent_color,pink)</onclick>
-				<onclick condition="String.IsEqual(Skin.String(accent_color),pink) + !String.IsEmpty(Skin.String(accent_custom))">Skin.SetString(accent_color,custom)</onclick>
-				<onclick condition="String.IsEqual(Skin.String(accent_color),pink) + String.IsEmpty(Skin.String(accent_custom))">Skin.SetString(accent_color,blue)</onclick>
+				<!-- WALLPAPER-ACCENT (item 24): Wallpaper sits after Pink, before Custom. -->
+				<onclick condition="String.IsEqual(Skin.String(accent_color),pink)">Skin.SetString(accent_color,wallpaper)</onclick>
+				<onclick condition="String.IsEqual(Skin.String(accent_color),wallpaper) + !String.IsEmpty(Skin.String(accent_custom))">Skin.SetString(accent_color,custom)</onclick>
+				<onclick condition="String.IsEqual(Skin.String(accent_color),wallpaper) + String.IsEmpty(Skin.String(accent_custom))">Skin.SetString(accent_color,blue)</onclick>
 				<onclick condition="String.IsEqual(Skin.String(accent_color),custom)">Skin.SetString(accent_color,blue)</onclick>
+			</control>
+
+			<!-- COLOUR-THEMES (roadmap item 23). Colours: Default, Light or Dim,
+			     Skin.String(colour_theme), beside the accent on the same row.
+			     The colour file is Kodi's own lookandfeel.skincolors setting,
+			     which service.py:update_theme keeps in step with the pick when
+			     no seasonal theme is in force; a change reloads the skin once.
+			     The conditions are exact opposites, so one click moves one
+			     step: Default, Light, Dim, Default. -->
+			<control type="button" id="7336">
+				<left>900</left>
+				<top>230</top>
+				<width>440</width>
+				<height>70</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<disabledcolor>disabled</disabledcolor>
+				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textoffsetx>20</textoffsetx>
+				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+				<label>$LOCALIZE[31995] $VAR[ColourThemeLabel]</label>
+				<onleft>7300</onleft>
+				<onright>7310</onright>
+				<onup>7322</onup>
+				<ondown>7333</ondown>
+				<onclick condition="String.IsEmpty(Skin.String(colour_theme))">Skin.SetString(colour_theme,light)</onclick>
+				<onclick condition="String.IsEqual(Skin.String(colour_theme),light)">Skin.SetString(colour_theme,dim)</onclick>
+				<onclick condition="!String.IsEmpty(Skin.String(colour_theme)) + !String.IsEqual(Skin.String(colour_theme),light)">Skin.Reset(colour_theme)</onclick>
 			</control>
 			<!-- Any colour at all: Kodi's colour picker (Skin.SetColor takes the
 			     setting, a heading string id and the current value to land on)
@@ -2354,7 +2443,7 @@
 				<onclick condition="!String.IsEqual(Skin.String(accent_text),auto)">Skin.SetString(accent_text,auto)</onclick>
 				<onleft>7320</onleft>
 				<onright>7310</onright>
-				<onup>7300</onup>
+				<onup>7336</onup>
 				<ondown>7301</ondown>
 			</control>
 			<control type="image">
@@ -2435,7 +2524,7 @@
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>$LOCALIZE[31637] $VAR[ThemeLabel]</label>
 				<onleft>7000</onleft>
-				<onright>7310</onright>
+				<onright>7338</onright>
 				<onup>7301</onup>
 				<ondown>7331</ondown>
 				<!-- Cycle: off, Halloween, Devil's Night, Christmas, Christmas
@@ -2576,7 +2665,7 @@
 				<selected>Skin.HasSetting(settings_preview)</selected>
 				<onclick>Skin.ToggleSetting(settings_preview)</onclick>
 				<onleft>7000</onleft>
-				<onright>7900</onright>
+				<onright>7337</onright>
 				<onup>7317</onup>
 				<ondown>7300</ondown>
 			</control>
@@ -2637,7 +2726,7 @@
 				<label>31265</label>
 				<selected>Skin.HasSetting(debug_logging)</selected>
 				<onclick>Skin.ToggleSetting(debug_logging)</onclick>
-				<onleft>7301</onleft>
+				<onleft>7336</onleft>
 				<onup>7310</onup>
 				<ondown>7311</ondown>
 			</control>
@@ -2712,19 +2801,64 @@
 				<onclick>Skin.ToggleSetting(filter_debug)</onclick>
 				<onleft>7301</onleft>
 				<onup>7312</onup>
-				<ondown>7314</ondown>
+				<ondown>7338</ondown>
 			</control>
 
-			<!-- Current log location hint -->
+			<!-- Current log location hint: the file on one line, its folder on the
+			     next, which truncates rather than wraps so a long folder never
+			     runs under the button below. -->
 			<control type="label">
 				<left>1380</left>
 				<top>550</top>
 				<width>460</width>
-				<height>120</height>
+				<height>30</height>
 				<font>font_small</font>
 				<textcolor>text_dim</textcolor>
-				<label>$LOCALIZE[31268] $INFO[Skin.String(debug_log_path)]skin.functional-debug.log[CR]$LOCALIZE[31269]</label>
-				<wrapmultiline>true</wrapmultiline>
+				<label>$LOCALIZE[31268] skin.functional-debug.log</label>
+			</control>
+			<control type="label">
+				<left>1380</left>
+				<top>580</top>
+				<width>460</width>
+				<height>30</height>
+				<font>font_small</font>
+				<textcolor>text_dim</textcolor>
+				<label>$INFO[Skin.String(debug_log_path)]</label>
+				<visible>!String.IsEmpty(Skin.String(debug_log_path))</visible>
+			</control>
+			<control type="label">
+				<left>1380</left>
+				<top>580</top>
+				<width>460</width>
+				<height>30</height>
+				<font>font_small</font>
+				<textcolor>text_dim</textcolor>
+				<label>31269</label>
+				<visible>String.IsEmpty(Skin.String(debug_log_path))</visible>
+			</control>
+
+			<!-- LOG-EXPORT (roadmap item 27): a sanitised copy of kodi.log to a
+			     folder of the viewer's choosing, through the settings command
+			     channel; a file on the box only, never an upload. -->
+			<control type="button" id="7338">
+				<left>1380</left>
+				<top>614</top>
+				<width>460</width>
+				<height>60</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<disabledcolor>disabled</disabledcolor>
+				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textoffsetx>20</textoffsetx>
+				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+				<label>32027</label>
+				<onclick>Skin.SetString(settings_command,exportlog)</onclick>
+				<onleft>7330</onleft>
+				<onup>7208</onup>
+				<ondown>7314</ondown>
 			</control>
 
 			<!-- ===== Right column: SKIN SETTINGS BACKUP =====
@@ -2765,7 +2899,7 @@
 				<label>31271</label>
 				<onclick>Skin.SetString(settings_command,backup)</onclick>
 				<onleft>7301</onleft>
-				<onup>7208</onup>
+				<onup>7338</onup>
 				<ondown>7315</ondown>
 			</control>
 
@@ -2789,6 +2923,37 @@
 				<enable>!String.IsEmpty(Skin.String(settings_backup_when))</enable>
 				<onleft>7301</onleft>
 				<onup>7314</onup>
+				<ondown>7337</ondown>
+			</control>
+
+			<!-- TV-GUIDE (roadmap item 26): the Guide window, from the Overall page. -->
+			<control type="label">
+				<left>1380</left>
+				<top>910</top>
+				<width>460</width>
+				<height>30</height>
+				<font>font_small</font>
+				<textcolor>text_dim</textcolor>
+				<label>32023</label>
+			</control>
+			<control type="button" id="7337">
+				<left>1380</left>
+				<top>940</top>
+				<width>460</width>
+				<height>60</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<disabledcolor>disabled</disabledcolor>
+				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textoffsetx>20</textoffsetx>
+				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+				<label>32006</label>
+				<onclick>ActivateWindow(1157)</onclick>
+				<onleft>7322</onleft>
+				<onup>7315</onup>
 				<ondown>7900</ondown>
 			</control>
 
@@ -2817,7 +2982,7 @@
 				<label></label>
 				<disabledcolor>disabled</disabledcolor>
 				<onleft>7317</onleft>
-				<onup>7315</onup>
+				<onup>7337</onup>
 				<ondown>7900</ondown>
 				<onright>7900</onright>
 				<onclick condition="String.IsEqual(Skin.String(about_taps),4)">Skin.SetString(about_taps,5)</onclick>
@@ -2853,7 +3018,7 @@
 					<top>0</top>
 					<width>12</width>
 					<height>12</height>
-					<texture colordiffuse="30FFFFFF">dot.png</texture>
+					<texture colordiffuse="mark">dot.png</texture>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -2868,7 +3033,7 @@
 					<top>0</top>
 					<width>12</width>
 					<height>12</height>
-					<texture colordiffuse="30FFFFFF">dot.png</texture>
+					<texture colordiffuse="mark">dot.png</texture>
 				</control>
 				<control type="image">
 					<left>16</left>
@@ -2883,7 +3048,7 @@
 					<top>0</top>
 					<width>12</width>
 					<height>12</height>
-					<texture colordiffuse="30FFFFFF">dot.png</texture>
+					<texture colordiffuse="mark">dot.png</texture>
 				</control>
 				<control type="image">
 					<left>32</left>
@@ -2898,7 +3063,7 @@
 					<top>0</top>
 					<width>12</width>
 					<height>12</height>
-					<texture colordiffuse="30FFFFFF">dot.png</texture>
+					<texture colordiffuse="mark">dot.png</texture>
 				</control>
 				<control type="image">
 					<left>48</left>
@@ -2913,7 +3078,7 @@
 					<top>0</top>
 					<width>12</width>
 					<height>12</height>
-					<texture colordiffuse="30FFFFFF">dot.png</texture>
+					<texture colordiffuse="mark">dot.png</texture>
 				</control>
 				<control type="image">
 					<left>64</left>

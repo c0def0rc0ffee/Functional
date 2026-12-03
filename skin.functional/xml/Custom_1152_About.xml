@@ -93,7 +93,7 @@
 				<width>620</width>
 				<height>90</height>
 				<font>font_huge</font>
-				<textcolor>white</textcolor>
+				<textcolor>heading</textcolor>
 				<align>left</align>
 				<aligny>center</aligny>
 				<label>FUNCTIONAL</label>

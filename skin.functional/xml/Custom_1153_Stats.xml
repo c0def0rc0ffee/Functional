@@ -87,7 +87,7 @@
 					<width>400</width>
 					<height>110</height>
 					<font>font_huge</font>
-					<textcolor>white</textcolor>
+					<textcolor>heading</textcolor>
 					<label>$INFO[Window(home).Property(JellyStat.Month.Hours)]</label>
 				</control>
 				<control type="label">
@@ -199,7 +199,7 @@
 					<width>400</width>
 					<height>110</height>
 					<font>font_huge</font>
-					<textcolor>white</textcolor>
+					<textcolor>heading</textcolor>
 					<label>$INFO[Window(home).Property(JellyStat.AllTime.Hours)]</label>
 				</control>
 				<control type="label">
@@ -358,7 +358,7 @@
 					<width>640</width>
 					<height>40</height>
 					<font>font_med</font>
-					<textcolor>white</textcolor>
+					<textcolor>heading</textcolor>
 					<align>right</align>
 					<label>$INFO[Window(home).Property(JellyStat.Week.Hours)]</label>
 				</control>
@@ -391,7 +391,7 @@
 						<width>780</width>
 						<height>18</height>
 						<info>ListItem.Property(pct)</info>
-						<texturebg colordiffuse="40FFFFFF">white.png</texturebg>
+						<texturebg colordiffuse="line">white.png</texturebg>
 						<midtexture colordiffuse="$VAR[AccentColor]">white.png</midtexture>
 						<overlaytexture>-</overlaytexture>
 					</control>
@@ -424,7 +424,7 @@
 						<width>780</width>
 						<height>18</height>
 						<info>ListItem.Property(pct)</info>
-						<texturebg colordiffuse="40FFFFFF">white.png</texturebg>
+						<texturebg colordiffuse="line">white.png</texturebg>
 						<midtexture colordiffuse="$VAR[AccentColor]">white.png</midtexture>
 						<overlaytexture>-</overlaytexture>
 					</control>
