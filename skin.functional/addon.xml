@@ -6,7 +6,7 @@
   window properties and strings fed.
   </summary>
 -->
-<addon id="skin.functional" version="0.23.39" name="Functional" provider-name="c0def0rc0ffee">
+<addon id="skin.functional" version="0.23.40" name="Functional" provider-name="c0def0rc0ffee">
 	<requires>
 		<!-- Kodi 21 (Omega) GUI version, matches the Flatpak build in use.
 		     This is the value that installed cleanly before today. -->
@@ -27,7 +27,7 @@
 		<description lang="en_GB">Functional. Built for clarity: gallery library views, configurable accent colour, slide-out filters, side-by-side library stats on home, and a tight video OSD.</description>
 		<platform>all</platform>
 		<license>GPL-2.0-or-later</license>
-		<news>New: Decade and Several Genres, on the Library page, Off by default: the library's slide out gains a Decade row, from the 2020s back to Before 1950, and the genre picker ticks several genres, showing titles in any of them. Both stack with Search; Decade and Age replace each other. Random play keeps to the ticked genres.</news>
+		<news>Fixed: on a fresh install the main menu could read "Download icons", "Most played albums" and bare numbers instead of Movies, TV Shows, Music and Pictures. The skin's service starts the moment the skin is installed, while the previous skin is still on screen, and named the tiles from that skin's strings. It now waits until Functional is the live skin before it publishes anything.</news>
 		<assets>
 			<icon>icon.png</icon>
 			<fanart>fanart.jpg</fanart>

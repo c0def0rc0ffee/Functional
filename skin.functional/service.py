@@ -11507,8 +11507,18 @@ class FunctionalHelper(xbmc.Monitor):
         JellyStat, or a favourite slot with no favourite chosen yet. The
         label is the user's own text if set, else the favourite's name, else
         the kind's name.
+
+        LIVE-SKIN: nothing is published unless this skin is the live one.
+        The service starts the moment the skin is installed, before the
+        viewer has switched to it, and _L then answers with whatever the
+        skin still on screen keeps at the same ids (Estuary's "Download
+        icons" for Movies, a bare 31094 for Pictures); the signature cache
+        would have kept those names after the switch. The run loop holds
+        every publisher back the same way, this is the tiles' own guard.
         </remarks>
         """
+        if xbmc.getSkinDir() != "skin.functional":
+            return
         toggles = tuple(xbmc.getCondVisibility("Skin.HasSetting({0})".format(k))
                         for k in ("hide_movies", "hide_tvshows", "hide_music", "hide_pictures",
                                   "show_weather", "hide_lists", "hide_stats_menu"))
@@ -13291,7 +13301,24 @@ def run():
     )
     failures = {}
     tick = 0
+    # LIVE-SKIN: a skin's service runs from the moment the skin is
+    # installed, which on a fresh install is while the previous skin is
+    # still on screen. Every string the publishers resolve then comes from
+    # that skin's table, and several publishers cache what they wrote, so
+    # the main menu read "Download icons", "Most played albums" and bare
+    # ids until the service was restarted. Nothing runs until this skin is
+    # live, and the pause is logged once each way.
+    live = None
     while not helper.abortRequested():
+        is_live = xbmc.getSkinDir() == "skin.functional"
+        if is_live != live:
+            live = is_live
+            _dlog("live skin is {0}: publishers {1}".format(
+                xbmc.getSkinDir(), "running" if is_live else "paused"))
+        if not is_live:
+            if helper.waitForAbort(FunctionalHelper.POLL_SECS * 4):
+                break
+            continue
         _run_handlers(fast, failures)
         if tick == 0:
             _run_handlers(slow, failures)

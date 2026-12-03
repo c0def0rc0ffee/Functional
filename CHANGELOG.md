@@ -11,6 +11,15 @@
 
 Newest first. Releases before 0.12.0 are described in their GitHub release notes.
 
+## 0.23.40 (03/12/2026)
+
+- Fixed: on a fresh install the main menu could read "Download icons",
+  "Most played albums" and bare numbers instead of Movies, TV Shows,
+  Music and Pictures. The skin's service starts the moment the skin is
+  installed, while the previous skin is still on screen, and named the
+  tiles from that skin's strings. It now waits until Functional is the
+  live skin before it publishes anything.
+
 ## 0.23.39 (18/11/2026)
 
 - New: Decade and Several Genres, on the Library page, Off by default:
