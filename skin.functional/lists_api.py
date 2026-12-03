@@ -924,6 +924,10 @@ def info():
             {"name": "lists", "label": "Lists", "label_one": "List", "title_field": "name"},
         ],
         "backup": True,
+        # What the backup covers: the lists alone, never the skin's settings,
+        # which have their own snapshot under Skin Settings. JellyStat puts
+        # this word on its backup and restore buttons.
+        "backup_covers": "lists",
         "restore": True,
     }
 
