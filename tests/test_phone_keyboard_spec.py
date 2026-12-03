@@ -395,6 +395,7 @@ def test_server(pk):
         check("GET /other returns 404", st == 404, str(st))
 
         def post(payload, ctype="application/json", raw=None):
+            """<summary>Post a body to the phone page after the server's wait between texts, and return the reply.</summary>"""
 
             import time as _time
 

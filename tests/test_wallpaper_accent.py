@@ -219,6 +219,7 @@ def test_worker_reads_the_cache_copy_first(service):
     asked = []
 
     def jsonrpc(method, params=None):
+        """<summary>Stand in for Kodi's JSON-RPC: records the call and answers with one cached texture.</summary>"""
         asked.append((method, params))
         return {"result": {"textures": [{"cachedurl": "a/abc123.jpg"}]}}
     service._jsonrpc = jsonrpc

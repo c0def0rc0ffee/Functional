@@ -263,6 +263,7 @@ def evaluate(expression, value):
     pos = [0]
 
     def atom(tok):
+        """<summary>Evaluate one condition token against the setting's value.</summary>"""
         m = re.fullmatch(r"String\.IsEqual\(Skin\.String\(%s\),([^)]*)\)" % SETTING, tok)
         if m:
             return value == m.group(1)
@@ -274,6 +275,7 @@ def evaluate(expression, value):
         raise ValueError("cannot evaluate %r" % tok)
 
     def primary():
+        """<summary>Parse a negation, a bracketed group or a single token.</summary>"""
         tok = tokens[pos[0]]
         pos[0] += 1
         if tok == "!":
@@ -285,6 +287,7 @@ def evaluate(expression, value):
         return atom(tok)
 
     def conjunction():
+        """<summary>Parse terms joined by plus, true when all are.</summary>"""
         v = primary()
         while pos[0] < len(tokens) and tokens[pos[0]] == "+":
             pos[0] += 1
@@ -292,6 +295,7 @@ def evaluate(expression, value):
         return v
 
     def disjunction():
+        """<summary>Parse terms joined by a bar, true when any is.</summary>"""
         v = conjunction()
         while pos[0] < len(tokens) and tokens[pos[0]] == "|":
             pos[0] += 1
@@ -388,6 +392,7 @@ def test_settings_row():
           bool(values) and not values[-1].get("condition") and texts[-1] == "$LOCALIZE[31996]", str(texts))
 
     def resolve(state):
+        """<summary>Return the text of the first value whose condition holds in the given state.</summary>"""
         for v in values:
             cond = v.get("condition")
             if cond is None or evaluate(cond, state):

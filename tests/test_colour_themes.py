@@ -152,6 +152,7 @@ def _run(service, h, current, colour_theme, theme="", when=(2026, 6, 15, 20, 0),
     h._theme_colours_at = 0.0
 
     def jsonrpc(method, params=None):
+        """<summary>Stand in for Kodi's JSON-RPC: records the call and answers with the current colour file.</summary>"""
         CALLS.append((method, params))
         if method == "Settings.GetSettingValue":
             return {"result": {"value": current}}
