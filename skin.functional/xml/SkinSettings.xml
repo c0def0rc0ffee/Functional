@@ -4923,11 +4923,12 @@
 				<ondown>7313</ondown>
 			</control>
 
-			<!-- The OSD's BUFFER ALL button (VideoOSD control 214). Switching
-			     this off hides the button AND hands buffering back to Kodi's
-			     defaults (service.py:update_cache_command), because the button
-			     is the only way to turn unlimited buffering off again: hiding
-			     it while it was on would strand the box there. -->
+			<!-- The OSD's BUFFER ALL button (VideoOSD control 214). Off by
+			     default since 03/12/2026. Switching this off hides the button
+			     AND hands buffering back to Kodi's defaults
+			     (service.py:update_cache_command), because the button is the
+			     only way to turn unlimited buffering off again: hiding it
+			     while it was on would strand the box there. -->
 			<control type="radiobutton" id="7313">
 				<left>440</left>
 				<top>550</top>
@@ -4947,8 +4948,8 @@
 				<textureradioofffocus colordiffuse="$VAR[AccentColor]">dot.png</textureradioofffocus>
 				<textureradiooffnofocus colordiffuse="grey_mid">dot.png</textureradiooffnofocus>
 				<label>31317</label>
-				<selected>!Skin.HasSetting(hide_osd_fullbuffer)</selected>
-				<onclick>Skin.ToggleSetting(hide_osd_fullbuffer)</onclick>
+				<selected>Skin.HasSetting(show_osd_fullbuffer)</selected>
+				<onclick>Skin.ToggleSetting(show_osd_fullbuffer)</onclick>
 				<onleft>7000</onleft>
 				<onright>7323</onright>
 				<onup>7305</onup>

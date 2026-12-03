@@ -187,8 +187,8 @@
 		<value condition="Control.HasFocus(7333) + !String.IsEqual(Skin.String(accent_text),auto)">preview/accent_text_default.png</value>
 		<value condition="Control.HasFocus(7305) + Skin.HasSetting(hide_osd_buffer)">preview/hide_osd_buffer_off.png</value>
 		<value condition="Control.HasFocus(7305) + !Skin.HasSetting(hide_osd_buffer)">preview/hide_osd_buffer_on.png</value>
-		<value condition="Control.HasFocus(7313) + Skin.HasSetting(hide_osd_fullbuffer)">preview/hide_osd_fullbuffer_off.png</value>
-		<value condition="Control.HasFocus(7313) + !Skin.HasSetting(hide_osd_fullbuffer)">preview/hide_osd_fullbuffer_on.png</value>
+		<value condition="Control.HasFocus(7313) + !Skin.HasSetting(show_osd_fullbuffer)">preview/hide_osd_fullbuffer_off.png</value>
+		<value condition="Control.HasFocus(7313) + Skin.HasSetting(show_osd_fullbuffer)">preview/hide_osd_fullbuffer_on.png</value>
 		<value condition="Control.HasFocus(7323) + Skin.HasSetting(show_chapter_marks)">preview/show_chapter_marks_off.png</value>
 		<value condition="Control.HasFocus(7323) + !Skin.HasSetting(show_chapter_marks)">preview/show_chapter_marks_on.png</value>
 		<value condition="Control.HasFocus(7324) + Skin.HasSetting(show_osd_sleep_button)">preview/show_osd_sleep_button_off.png</value>
@@ -261,8 +261,8 @@
 		<value condition="Control.HasFocus(7303) + !Skin.HasSetting(hide_osd_thumb)">preview/hide_osd_thumb_off.png</value>
 		<value condition="Control.HasFocus(7305) + Skin.HasSetting(hide_osd_buffer)">preview/hide_osd_buffer_on.png</value>
 		<value condition="Control.HasFocus(7305) + !Skin.HasSetting(hide_osd_buffer)">preview/hide_osd_buffer_off.png</value>
-		<value condition="Control.HasFocus(7313) + Skin.HasSetting(hide_osd_fullbuffer)">preview/hide_osd_fullbuffer_on.png</value>
-		<value condition="Control.HasFocus(7313) + !Skin.HasSetting(hide_osd_fullbuffer)">preview/hide_osd_fullbuffer_off.png</value>
+		<value condition="Control.HasFocus(7313) + !Skin.HasSetting(show_osd_fullbuffer)">preview/hide_osd_fullbuffer_on.png</value>
+		<value condition="Control.HasFocus(7313) + Skin.HasSetting(show_osd_fullbuffer)">preview/hide_osd_fullbuffer_off.png</value>
 		<value condition="Control.HasFocus(7323) + Skin.HasSetting(show_chapter_marks)">preview/show_chapter_marks_on.png</value>
 		<value condition="Control.HasFocus(7323) + !Skin.HasSetting(show_chapter_marks)">preview/show_chapter_marks_off.png</value>
 		<value condition="Control.HasFocus(7324) + Skin.HasSetting(show_osd_sleep_button)">preview/show_osd_sleep_button_on.png</value>

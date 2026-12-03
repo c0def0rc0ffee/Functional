@@ -87,10 +87,10 @@ A left-side panel that slides in over the library, with collapsible dropdowns:
 - Progress bar with elapsed time, total duration, and percentage
 - Resolution badge (4K/1080p/720p/etc.) as an accent-coloured pill
 - Optional poster thumbnail
-- Nine transport buttons: previous, rewind, play/pause, stop, fast forward, next, audio settings, subtitle search, video settings
+- Nine transport buttons: previous, rewind, play/pause, stop, fast forward, next, audio settings, subtitle settings, video settings
 - Positionable top or bottom; configurable backdrop dim while the video-settings dialog is open
 - **Playback buffer readout**: an optional buffer level on the OSD and the pause/seek bar (cache percentage, megabytes and seconds ahead)
-- **Full Buffer** button (optional): switches the current film to buffering the entire file and back again, reopening the stream at the same position
+- **Full Buffer** button (off by default): switches the current film to buffering the entire file and back again, reopening the stream at the same position
 - A reset restores Kodi's own buffering defaults (Playback > Playback Buffer)
 
 ## Weather

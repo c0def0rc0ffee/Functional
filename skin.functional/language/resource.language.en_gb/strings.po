@@ -2983,7 +2983,7 @@ msgid "Shows how much of the video is buffered ahead.[CR]Where: the video player
 msgstr ""
 
 msgctxt "#31804"
-msgid "Shows the Buffer All button. Off also puts buffering back to Kodi's defaults.[CR]Where: the video player's on screen display."
+msgid "Shows the Buffer All button, off by default. Off also puts buffering back to Kodi's defaults.[CR]Where: the video player's on screen display."
 msgstr ""
 
 msgctxt "#31805"

@@ -11,6 +11,17 @@
 
 Newest first. Releases before 0.12.0 are described in their GitHub release notes.
 
+## 0.23.41 (03/12/2026)
+
+- Fixed: the subtitle button on the video OSD went straight to the online
+  subtitle search, so there was no way on the OSD to turn subtitles on or
+  off. It now opens Kodi's subtitle settings, which hold the on and off
+  switch, the stream picker, the delay and a Download button that leads
+  on to the search.
+- Changed: the Full Buffer button on the video OSD is now off until it is
+  switched on in Video OSD settings. It used to be shown by default.
+  Anyone who had it showing will need to switch it back on.
+
 ## 0.23.40 (03/12/2026)
 
 - Fixed: on a fresh install the main menu could read "Download icons",

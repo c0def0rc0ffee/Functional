@@ -3709,12 +3709,14 @@ class FunctionalHelper(xbmc.Monitor):
         elif not settings_open:
             self._cache_labels_fresh = False
 
-        # The OSD's full-buffer button can be hidden entirely (Video OSD
-        # settings > Show Full Buffer Button). Switching it off also puts
+        # The OSD's full-buffer button is off until switched on (Video OSD
+        # settings > Show Full Buffer Button; the setting was hide_osd_fullbuffer,
+        # shown by default, until 03/12/2026). Switching it off also puts
         # buffering back to Kodi's defaults: otherwise a box left mid-film
         # with unlimited buffering on would be stranded there with no visible
-        # control to turn it off again.
-        ui_off = xbmc.getCondVisibility("Skin.HasSetting(hide_osd_fullbuffer)")
+        # control to turn it off again. The first tick only observes, so a
+        # box that updates to the new default mid-film is left alone.
+        ui_off = not xbmc.getCondVisibility("Skin.HasSetting(show_osd_fullbuffer)")
         if self._fullbuffer_ui_last is None:
             self._fullbuffer_ui_last = ui_off  # first tick: observe, don't act
         elif ui_off != self._fullbuffer_ui_last:

@@ -24,7 +24,7 @@
 	     immediately. -->
 	<control type="group">
 		<include condition="String.IsEqual(Skin.String(osd_position),top)">OsdTopModeShift</include>
-		<visible>!Window.IsActive(sliderdialog) + !Window.IsActive(osdvideosettings) + !Window.IsActive(osdaudiosettings) + !Window.IsActive(subtitlesearch) + !Window.IsActive(pvrosdchannels) + !Window.IsActive(pvrosdguide)</visible>
+		<visible>!Window.IsActive(sliderdialog) + !Window.IsActive(osdvideosettings) + !Window.IsActive(osdaudiosettings) + !Window.IsActive(osdsubtitlesettings) + !Window.IsActive(subtitlesearch) + !Window.IsActive(pvrosdchannels) + !Window.IsActive(pvrosdguide)</visible>
 
 		<!-- Backdrop panel -->
 		<control type="image">
@@ -513,7 +513,11 @@
 			<texture>icons/audio.png</texture>
 		</control>
 
-		<!-- 212 Subtitle search (x=1218) -->
+		<!-- 212 Subtitles (x=1218). Opens Kodi's subtitle settings, which
+		     hold the on and off switch, the stream picker, the delay and a
+		     Download button that leads on to the subtitle search. Until
+		     03/12/2026 this went straight to the search, so there was no
+		     way on the OSD to turn subtitles on or off. -->
 		<control type="button" id="212">
 			<left>1218</left>
 			<bottom>10</bottom>
@@ -523,7 +527,7 @@
 			<disabledcolor>disabled</disabledcolor>
 			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
-			<onclick>ActivateWindow(SubtitleSearch)</onclick>
+			<onclick>ActivateWindow(OSDSubtitleSettings)</onclick>
 			<onleft>211</onleft>
 			<onright>213</onright>
 		</control>
@@ -571,12 +575,13 @@
 		     the only way back to the normal buffer was to stop the film. The
 		     ON state is still obvious from the label. -->
 		<control type="button" id="214">
-			<!-- The whole feature can be switched off (Video OSD settings >
-			     Show Full Buffer Button). Hiding it also hands buffering back
-			     to Kodi's defaults, see service.py:update_cache_command, so a
-			     box left mid-film on unlimited buffering can't be stranded
-			     there with no visible way out. -->
-			<visible>!Skin.HasSetting(hide_osd_fullbuffer)</visible>
+			<!-- Off until switched on (Video OSD settings > Show Full Buffer
+			     Button), since 03/12/2026; before that it was shown unless
+			     hidden. Switching it off also hands buffering back to Kodi's
+			     defaults, see service.py:update_cache_command, so a box left
+			     mid-film on unlimited buffering can't be stranded there with
+			     no visible way out. -->
+			<visible>Skin.HasSetting(show_osd_fullbuffer)</visible>
 			<left>1406</left>
 			<bottom>10</bottom>
 			<width>200</width>

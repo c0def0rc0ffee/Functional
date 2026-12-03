@@ -6,7 +6,7 @@
   window properties and strings fed.
   </summary>
 -->
-<addon id="skin.functional" version="0.23.40" name="Functional" provider-name="c0def0rc0ffee">
+<addon id="skin.functional" version="0.23.41" name="Functional" provider-name="c0def0rc0ffee">
 	<requires>
 		<!-- Kodi 21 (Omega) GUI version, matches the Flatpak build in use.
 		     This is the value that installed cleanly before today. -->
@@ -27,7 +27,8 @@
 		<description lang="en_GB">Functional. Built for clarity: gallery library views, configurable accent colour, slide-out filters, side-by-side library stats on home, and a tight video OSD.</description>
 		<platform>all</platform>
 		<license>GPL-2.0-or-later</license>
-		<news>Fixed: on a fresh install the main menu could read "Download icons", "Most played albums" and bare numbers instead of Movies, TV Shows, Music and Pictures. The skin's service starts the moment the skin is installed, while the previous skin is still on screen, and named the tiles from that skin's strings. It now waits until Functional is the live skin before it publishes anything.</news>
+		<news>Fixed: the subtitle button on the video OSD went straight to the online subtitle search, so there was no way on the OSD to turn subtitles on or off. It now opens Kodi's subtitle settings, which hold the on and off switch, the stream picker, the delay and a Download button that leads on to the search.
+Changed: the Full Buffer button on the video OSD is now off until it is switched on in Video OSD settings. It used to be shown by default. Anyone who had it showing will need to switch it back on.</news>
 		<assets>
 			<icon>icon.png</icon>
 			<fanart>fanart.jpg</fanart>
