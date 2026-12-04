@@ -101,7 +101,9 @@
 		     needs: OK opens Engage's own launcher. Left from the left edge
 		     button 9310, or straight from the first tile while that button
 		     is hidden, lands on the first item or slot; Up and Down walk
-		     them in screen order and leave for the menu row at either end;
+		     them in screen order and leave for the menu row at either end,
+		     Up by way of the Start early button 9397 when that is showing
+		     (COMING-UP-START-EARLY);
 		     Left again wraps to the last tile, Right goes back. Hidden
 		     buttons pass focus along, so the chain holds however many
 		     slots are published or cut. -->
@@ -129,6 +131,43 @@
 				<width>480</width>
 				<height>2</height>
 				<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+			</control>
+			<!-- COMING-UP-START-EARLY, 04/12/2026
+			     <summary>An optional button at the right
+			     of the heading row, its own setting coming_up_start_early, off by
+			     default. OK asks Engage (1.11.13 or later) to start whichever slot
+			     is due next today now, with the slots that follow straight on from
+			     it queued behind it; Engage answers in a toast, and an older Engage
+			     only says it does not know the action. Top 2 and 38 tall, so it
+			     ends at 40, clear of the rule at 44. Up from the first line reaches
+			     it through the catch 9396, whose Up is this button; Up again is the
+			     menu row and Down the first line, a hidden one passing focus down
+			     the list as ever. Left and Right match the list's own buttons.
+			     Hidden, it passes Up on to the menu row, so with the setting off
+			     the chain is what it was. It is not one of the ids
+			     service.py:coming_up_scroll_tick calls the list's own, which is
+			     right: it is only reachable with the list at the top.</summary> -->
+			<control type="button" id="9397">
+				<left>280</left>
+				<top>2</top>
+				<width>200</width>
+				<height>38</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<focusedcolor>text</focusedcolor>
+				<disabledcolor>disabled</disabledcolor>
+				<align>right</align>
+				<aligny>center</aligny>
+				<textoffsetx>10</textoffsetx>
+				<texturefocus colordiffuse="33FFFFFF">white.png</texturefocus>
+				<texturenofocus>-</texturenofocus>
+				<label>32043</label>
+				<visible>Skin.HasSetting(coming_up_start_early) + $EXP[engage_list_shown]</visible>
+				<onclick>RunScript(service.engage,start_early)</onclick>
+				<onup>9000</onup>
+				<ondown>9341</ondown>
+				<onleft>9028</onleft>
+				<onright>9310</onright>
 			</control>
 			<include content="ComingUpLine"><param name="line" value="1"/><param name="marker" value="9471"/><param name="headingleft" value="9372"/><param name="tall" value="9341"/><param name="short" value="9371"/><param name="top" value="56"/><param name="tallup" value="9396"/><param name="talldown" value="9371"/><param name="shortup" value="9341"/><param name="shortdown" value="9342"/></include>
 			<include content="ComingUpLine"><param name="line" value="2"/><param name="marker" value="9472"/><param name="tall" value="9342"/><param name="short" value="9372"/><param name="top" value="96"/><param name="tallup" value="9371"/><param name="talldown" value="9372"/><param name="shortup" value="9342"/><param name="shortdown" value="9343"/></include>
@@ -160,7 +199,8 @@
 			     scrolls a day and puts focus back on the list. One pixel and
 			     drawing nothing. With coming_up_scroll off, or 9396 at the
 			     top, they are hidden and pass focus on to the menu row as
-			     before. -->
+			     before, 9396 by way of the Start early button 9397 (in the
+			     heading row, COMING-UP-START-EARLY) when that is showing. -->
 			<control type="button" id="9395">
 				<left>0</left>
 				<top>0</top>
@@ -184,7 +224,7 @@
 				<disabledcolor>disabled</disabledcolor>
 				<label></label>
 				<visible>Skin.HasSetting(coming_up_scroll) + $EXP[engage_list_shown] + String.IsEqual(Window(home).Property(ComingUp.Scrolled),1)</visible>
-				<onup>9000</onup>
+				<onup>9397</onup>
 				<ondown>9000</ondown>
 			</control>
 		</control>

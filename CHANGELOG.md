@@ -11,6 +11,16 @@
 
 Newest first. Releases before 0.12.0 are described in their GitHub release notes.
 
+## 1.0.1 (04/12/2026)
+
+- New: a Start early button for the Coming up list. Coming up: Start
+  early button, on the Add-ons page under the other Coming up rows, off
+  until you switch it on, puts Start early at the right of the Coming up
+  heading on Home. It starts the next slot due today now and queues the
+  slots that follow straight on from it, so none of them starts again at
+  its set time. Press Up from the top of the list to reach it. It needs
+  Engage 1.11.13 or later.
+
 ## 1.0.0 (03/12/2026)
 
 - New: Light and Dim colours. Colours, on the Overall page beside the

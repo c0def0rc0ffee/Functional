@@ -3947,3 +3947,15 @@ msgstr ""
 msgctxt "#32042"
 msgid "The port the phone page listens on, 8766 until changed: 1024 to 65535, anything else falls back to 8766. Change it if something else on this box already uses it.[CR]Where: the address in the code."
 msgstr ""
+
+msgctxt "#32043"
+msgid "Start early"
+msgstr ""
+
+msgctxt "#32044"
+msgid "Coming up: Start early button"
+msgstr ""
+
+msgctxt "#32045"
+msgid "Adds a Start early button beside the Coming up heading. It starts the next slot due today now and queues the slots that follow straight on from it, so none of them starts again at its set time. Press Up from the top of the list to reach it. Needs Engage 1.11.13 or later.[CR]Where: Home screen, the Coming up list on the left."
+msgstr ""
