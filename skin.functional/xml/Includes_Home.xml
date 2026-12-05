@@ -857,6 +857,12 @@
 				<onup condition="[Control.HasFocus(9302) | Control.HasFocus(9303) | Control.HasFocus(9304)] + Control.IsVisible(9262) + Integer.IsGreater(Container(9262).NumItems,0)">9262</onup>
 				<onup condition="[Control.HasFocus(9302) | Control.HasFocus(9303) | Control.HasFocus(9304)] + Control.IsVisible(9263) + Integer.IsGreater(Window(home).Property(Widget.1.Count),0)">9263</onup>
 				<onup>9000</onup>
+				<!-- TOP-BAR-NAV, 04/12/2026: <summary>A top caption's button
+				     goes down to the corner bar while the bar sits between it
+				     and the menu.</summary> -->
+				<ondown condition="[Control.HasFocus(9300) | Control.HasFocus(9301)] + $EXP[bar_above_menu] + Control.IsVisible(9100)">9100</ondown>
+				<ondown condition="[Control.HasFocus(9300) | Control.HasFocus(9301)] + $EXP[bar_above_menu] + Control.IsVisible(9110)">9110</ondown>
+				<ondown condition="[Control.HasFocus(9300) | Control.HasFocus(9301)] + $EXP[bar_above_menu] + Control.IsVisible(9120)">9120</ondown>
 				<ondown>9000</ondown>
 				<!-- Unconditional, see the menu row in Home.xml: a hidden
 				     edge button falls through to 9000. -->
@@ -1191,6 +1197,11 @@
 				     other layout, a top bar under a top menu included, the
 				     menu is above and a bottom Continue tab below. See
 				     HOME-VERTICAL-NAV in Home.xml. -->
+				<!-- TOP-BAR-NAV, 04/12/2026: <summary>A top caption's Add
+				     button is the nearest thing above a bar that sits above the
+				     menu, so Up reaches it before the weather line.</summary> -->
+				<onup condition="$EXP[bar_above_menu] + Control.IsVisible(9300)">9300</onup>
+				<onup condition="$EXP[bar_above_menu] + Control.IsVisible(9301)">9301</onup>
 				<onup condition="$EXP[bar_above_menu] + $EXP[weather_widget_shown]">9006</onup>
 				<onup condition="$EXP[bar_above_menu] + Control.IsVisible(9211)">9211</onup>
 				<onup condition="$EXP[bar_above_menu] + Control.IsVisible(9213)">9213</onup>
@@ -1463,11 +1474,16 @@
 				     the nearest thing above, on the bottom edge the nearest
 				     below; BG-STEP: the edge buttons are what lies left and
 				     right of the row. -->
-				<onup condition="Control.IsVisible(9300)">9300</onup>
-				<onup condition="Control.IsVisible(9301)">9301</onup>
+				<!-- TOP-BAR-NAV, 04/12/2026: <summary>A corner bar above the
+				     menu lies between the menu and a top caption, so Up takes
+				     the bar first. With the caption first, the caption's Add
+				     button led only back to the menu and the bar could never
+				     take focus.</summary> -->
 				<onup condition="$EXP[bar_above_menu] + Control.IsVisible(9100)">9100</onup>
 				<onup condition="$EXP[bar_above_menu] + Control.IsVisible(9110)">9110</onup>
 				<onup condition="$EXP[bar_above_menu] + Control.IsVisible(9120)">9120</onup>
+				<onup condition="Control.IsVisible(9300)">9300</onup>
+				<onup condition="Control.IsVisible(9301)">9301</onup>
 				<onup condition="$EXP[weather_widget_shown]">9006</onup>
 				<onup condition="Control.IsVisible(9211)">9211</onup>
 				<onup condition="Control.IsVisible(9213)">9213</onup>
