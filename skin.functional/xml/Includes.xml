@@ -68,6 +68,17 @@
 	     Santa's night, which takes the Christmas colours and adds to them. -->
 	<expression name="theme_christmas">String.IsEqual(Window(home).Property(theme_name),christmas) | String.IsEqual(Window(home).Property(theme_name),christmaseve)</expression>
 	<expression name="theme_christmas_eve">String.IsEqual(Window(home).Property(theme_name),christmaseve)</expression>
+	<!-- THEME-SNOW: the Christmas snow. Skin.HasSetting(theme_snow_off)
+	     stops it; off by default, so the snow falls as it always has.
+	     Skin.String(theme_snow_speed) is veryslow, slow, fast, or empty for
+	     Normal; anything else reads as Normal too, which is why
+	     theme_snow_normal is the other three negated rather than a test
+	     of the value. Normal falls at half the rate the snow had before
+	     the setting existed; Fast is that old rate. -->
+	<expression name="theme_snow_veryslow">String.IsEqual(Skin.String(theme_snow_speed),veryslow)</expression>
+	<expression name="theme_snow_slow">String.IsEqual(Skin.String(theme_snow_speed),slow)</expression>
+	<expression name="theme_snow_fast">String.IsEqual(Skin.String(theme_snow_speed),fast)</expression>
+	<expression name="theme_snow_normal">!$EXP[theme_snow_veryslow] + !$EXP[theme_snow_slow] + !$EXP[theme_snow_fast]</expression>
 	<!-- THEME-CREATURES: the fog and dark corners are in. Always on
 	     Devil's Night; for Halloween once Window(home).Property(theme_level)
 	     reaches 1. The level only climbs during the yearly build-up (see
@@ -1748,6 +1759,15 @@
 		<value condition="String.IsEqual(Skin.String(theme),christmas)">$LOCALIZE[31643]</value>
 		<value condition="String.IsEqual(Skin.String(theme),christmaseve)">$LOCALIZE[31644]</value>
 		<value>$LOCALIZE[31638]</value>
+	</variable>
+	<!-- THEME-SNOW: the Snow Speed row's value, Normal when the string is
+	     empty or not one of the three others, the same rule as
+	     theme_snow_normal. -->
+	<variable name="SnowSpeedLabel">
+		<value condition="$EXP[theme_snow_veryslow]">$LOCALIZE[32048]</value>
+		<value condition="$EXP[theme_snow_slow]">$LOCALIZE[32049]</value>
+		<value condition="$EXP[theme_snow_fast]">$LOCALIZE[32051]</value>
+		<value>$LOCALIZE[32050]</value>
 	</variable>
 	<!-- COLOUR-THEMES (roadmap item 23): the Colours row's value, from
 	     Skin.String(colour_theme): Default, Light or Dim. -->
@@ -4991,8 +5011,24 @@
 					<animation effect="zoom" start="100" end="46" center="1140,617" time="20000" tween="sine" easing="out">Visible</animation>
 				</control>
 
-				<include content="ThemeSnow"><param name="texture" value="themes/snow_far.png"/><param name="ms" value="16000"/><param name="sway" value="30"/><param name="swayms" value="3400"/></include>
-				<include content="ThemeSnow"><param name="texture" value="themes/snow_near.png"/><param name="ms" value="9000"/><param name="sway" value="50"/><param name="swayms" value="2600"/></include>
+				<!-- THEME-SNOW: Kodi reads an animation's time once, when the
+				     window loads, so each speed is its own pair of layers and only
+				     the pair for Skin.String(theme_snow_speed) is visible. The
+				     times are how long one screen of fall takes, far layer then
+				     near: Very slow 4.5x, Slow 3x, Normal 2x and Fast 1x the
+				     16000 and 9000 the snow used before. The sway is the same at
+				     every speed. -->
+				<control type="group">
+					<visible>!Skin.HasSetting(theme_snow_off)</visible>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_far.png"/><param name="ms" value="72000"/><param name="sway" value="30"/><param name="swayms" value="3400"/><param name="visible" value="$EXP[theme_snow_veryslow]"/></include>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_near.png"/><param name="ms" value="40500"/><param name="sway" value="50"/><param name="swayms" value="2600"/><param name="visible" value="$EXP[theme_snow_veryslow]"/></include>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_far.png"/><param name="ms" value="48000"/><param name="sway" value="30"/><param name="swayms" value="3400"/><param name="visible" value="$EXP[theme_snow_slow]"/></include>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_near.png"/><param name="ms" value="27000"/><param name="sway" value="50"/><param name="swayms" value="2600"/><param name="visible" value="$EXP[theme_snow_slow]"/></include>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_far.png"/><param name="ms" value="32000"/><param name="sway" value="30"/><param name="swayms" value="3400"/><param name="visible" value="$EXP[theme_snow_normal]"/></include>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_near.png"/><param name="ms" value="18000"/><param name="sway" value="50"/><param name="swayms" value="2600"/><param name="visible" value="$EXP[theme_snow_normal]"/></include>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_far.png"/><param name="ms" value="16000"/><param name="sway" value="30"/><param name="swayms" value="3400"/><param name="visible" value="$EXP[theme_snow_fast]"/></include>
+					<include content="ThemeSnow"><param name="texture" value="themes/snow_near.png"/><param name="ms" value="9000"/><param name="sway" value="50"/><param name="swayms" value="2600"/><param name="visible" value="$EXP[theme_snow_fast]"/></include>
+				</control>
 
 				<control type="image">
 					<left>0</left>
@@ -5051,16 +5087,20 @@
 
 	<!-- A screen of snow: like ThemeRain, two copies of a tile that wraps
 	     top to bottom slid down by one screen height in a loop, with a
-	     slow sideways sway on top so it drifts rather than drops. -->
+	     slow sideways sway on top so it drifts rather than drops.
+	     'visible' (THEME-SNOW): gates the layer, so ChristmasLayers can
+	     keep one pair per speed and show only the chosen one. -->
 	<include name="ThemeSnow">
 		<param name="texture"/>
 		<param name="ms"/>
 		<param name="sway"/>
 		<param name="swayms"/>
+		<param name="visible" default="true"/>
 		<definition>
 			<control type="group">
 				<left>0</left>
 				<top>0</top>
+				<visible>$PARAM[visible]</visible>
 				<animation effect="slide" start="0,-1080" end="0,0" time="$PARAM[ms]" loop="true" condition="true">Conditional</animation>
 				<animation effect="slide" start="-$PARAM[sway],0" end="$PARAM[sway],0" time="$PARAM[swayms]" tween="sine" pulse="true" condition="true">Conditional</animation>
 				<control type="image">

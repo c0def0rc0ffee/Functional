@@ -3959,3 +3959,35 @@ msgstr ""
 msgctxt "#32045"
 msgid "Adds a Start early button beside the Coming up heading. It starts the next slot due today now and queues the slots that follow straight on from it, so none of them starts again at its set time. Press Up from the top of the list to reach it. Needs Engage 1.11.13 or later.[CR]Where: Home screen, the Coming up list on the left."
 msgstr ""
+
+msgctxt "#32046"
+msgid "Christmas Snow"
+msgstr ""
+
+msgctxt "#32047"
+msgid "Snow Speed:"
+msgstr ""
+
+msgctxt "#32048"
+msgid "Very slow"
+msgstr ""
+
+msgctxt "#32049"
+msgid "Slow"
+msgstr ""
+
+msgctxt "#32050"
+msgid "Normal"
+msgstr ""
+
+msgctxt "#32051"
+msgid "Fast"
+msgstr ""
+
+msgctxt "#32052"
+msgid "Shows the snow falling in the Christmas theme. Off leaves the scene still, with the frost, tree lights and sleigh as they are.[CR]Where: the Christmas scenery on every screen."
+msgstr ""
+
+msgctxt "#32053"
+msgid "How fast the Christmas snow falls: Normal, Fast, Very slow or Slow. Normal is a gentle drift; Fast is the rate the snow had before this setting.[CR]Where: the Christmas scenery on every screen."
+msgstr ""

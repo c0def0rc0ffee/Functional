@@ -13,6 +13,8 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 - **Colours**: Default, Light (pale panels with dark text) or Dim (a softer dark); video, pictures and the Home wallpaper keep dark glass and light text, a seasonal theme in force takes its own colours, and a change reloads the skin once
 - **Notification position**: 6 placements
 - **Seasonal Themes**: Halloween and Devil's Night from 29 to 31 October, Christmas and Christmas Eve from the first Saturday of December to Boxing Day, each on by itself unless switched off, or picked by hand
+- **Christmas Snow**: the falling snow in the Christmas theme, on unless switched off
+- **Snow Speed**: how fast the Christmas snow falls, Very slow, Slow, Normal or Fast; Normal is the default, a gentle drift, and Fast is the rate the snow had before the setting
 - **Reduce Motion**: turns off the slide and fade effects across the skin; seasonal decorations keep their own switches
 - **Preview Settings**: shows what the focused setting does, off by default
 - **Diagnostics**: debug logging and its log folder, and Export Log, a sanitised copy of Kodi's log written to a folder you choose, addresses, hosts, home paths, film and music file paths, names and keys removed; it asks which log when Kodi has kept the one from its previous run, and the copy is for reading before you send it

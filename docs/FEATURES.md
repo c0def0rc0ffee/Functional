@@ -22,7 +22,7 @@ Everything the skin does, screen by screen. Every setting named here lives in **
 
 - **Accent colour**: eight presets, Wallpaper (the accent follows the background picture, sampled by the helper; needs the Pillow module, offered on the pick) or any colour from a picker, with the highlight shade following it, and dark text on a light accent when Text on Accent is Auto
 - **Colours** (optional): Light, pale panels with dark text across the library, dialogs and settings, or Dim, a softer slate dark; video, pictures and the Home wallpaper keep dark glass and light text whichever is picked, and a seasonal theme in force takes its own colours until it ends. Default until you choose
-- **Seasonal themes**: Halloween, Devil's Night, Christmas and Christmas Eve, on by the calendar unless switched off, or picked by hand
+- **Seasonal themes**: Halloween, Devil's Night, Christmas and Christmas Eve, on by the calendar unless switched off, or picked by hand; the Christmas snow has its own switch and four speeds, a gentle Normal by default
 
 ## Backgrounds
 
