@@ -2340,6 +2340,56 @@ def _skip_pill_dialog_class(helper):
     return SkipPillDialog
 
 
+# KIDS-MODE, roadmap item 45, 06/12/2026.
+# <summary>Pairs of (skin string in the master's settings naming a profile,
+# skin setting flag that profile carries in its own settings), Kids first.</summary>
+# <remarks>profile_mode_flags reads the first of each pair from the master's
+# file and returns the second; Kids comes first because it wins should one
+# profile be named for both.</remarks>
+PROFILE_MODE_KEYS = (("kids_mode_profile", "kids_mode_active"),
+                     ("adult_mode_profile", "adult_mode_active"))
+
+
+def profile_mode_flags(text, profile, is_master):
+    """
+    <summary>
+    Work out this profile's kids and adult flags from the master profile's
+    skin settings file.
+    </summary>
+    <param name="text">The master's settings.xml as text, or None when the file does not exist.</param>
+    <param name="profile">This profile's name, System.ProfileName.</param>
+    <param name="is_master">True when this is the master profile itself.</param>
+    <returns>
+    A dict of flag name to True or False, one entry per PROFILE_MODE_KEYS
+    pair, or None when the file exists but cannot be read whole.
+    </returns>
+    <remarks>
+    A missing file means nothing has been chosen (a fresh master has none
+    until its skin settings are first saved), so every flag is off. A file
+    that does not parse is most likely being written by the master at that
+    moment; None tells the caller to leave the flags as they are and look
+    again later, so a half written file never lifts kids mode. The master
+    profile never carries a flag, whatever is chosen. Should one profile be
+    named for both modes, Kids wins: the safe side.
+    </remarks>
+    """
+    flags = {flag: False for _key, flag in PROFILE_MODE_KEYS}
+    if text is None or is_master or not profile:
+        return flags
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    chosen = {}
+    for node in root.iter("setting"):
+        chosen[node.get("id")] = (node.text or "").strip()
+    for key, flag in PROFILE_MODE_KEYS:
+        flags[flag] = chosen.get(key, "") == profile
+    if flags["kids_mode_active"]:
+        flags["adult_mode_active"] = False
+    return flags
+
+
 class FunctionalHelper(xbmc.Monitor):
     """
     <summary>
@@ -2528,6 +2578,12 @@ class FunctionalHelper(xbmc.Monitor):
         self._fav_current = []      # currently-filtered slice shown in the UI
         self._fav_mtime = -1.0      # favourites.xml mtime, to detect edits
         self._fav_loaded = False    # have we read favourites.xml at least once?
+        # SLOT-LEAK, 06/12/2026: Kodi keeps Home window properties across a
+        # profile switch, and each publisher below clears only the slots it
+        # wrote itself. Starting the count at the maximum makes the first
+        # publish clear every slot, so the master's lists or favourites never
+        # show in another profile (seen in a second test profile).
+        self._fav_slots_used = self.FAV_MAX  # Fav.N.* slots to clear past; starts at the maximum (SLOT-LEAK)
         self._fav_last_cat = None   # last category we populated properties for
         # Continue Watching pop-up on Home (see update_continue_watching).
         # The lock and key play the same role as the cast strip's: a resume
@@ -2574,6 +2630,8 @@ class FunctionalHelper(xbmc.Monitor):
         # Age filter (see update_age_command)
         self._accent_custom_seen = None  # last accent_custom value turned into a highlight
         self._tiles_seen = None          # last (toggles, addon, slots) the tiles were published from
+        # KIDS-MODE: (master file stamp, profile, is master) last turned into flags
+        self._profile_mode_seen = None
         self._tiles_shown = 0            # tiles Home is showing, from the last publish
         self._home_focus_checks = 0      # ticks update_home_focus still has to look
         self._startup_watch = self.STARTUP_WATCH_TICKS  # ticks update_startup_fallback still watches
@@ -2646,7 +2704,8 @@ class FunctionalHelper(xbmc.Monitor):
         # this box's library since the last load, see _lists_check_all
         self._lists_checked = False
         self._lists_sel_pub = None   # selection the right column currently shows
-        self._lists_slots_used = 0   # Lists.N.* slots written last publish
+        # SLOT-LEAK: at the maximum, see _fav_slots_used
+        self._lists_slots_used = self.LISTS_MAX   # Lists.N.* slots to clear past; starts at the maximum (SLOT-LEAK)
         # Remove Watched (see _lists_track_playback, _lists_drain_watched)
         self._lists_autoremove_any = False  # some list has the switch on
         self._lists_watched_q = deque()  # records seen watched, drained by the loop
@@ -2707,7 +2766,8 @@ class FunctionalHelper(xbmc.Monitor):
         self._shows_stamp = None      # (size, mtime) of the file as read, None = no file
         self._shows_frozen = False    # a damaged file could not be set aside: never save
         self._shows_lock = threading.Lock()
-        self._list_item_slots_used = 0  # LI.N.* slots written last publish
+        # SLOT-LEAK: at the maximum, see _fav_slots_used
+        self._list_item_slots_used = self.LIST_ITEMS_MAX  # LI.N.* slots to clear past; starts at the maximum (SLOT-LEAK)
         # Seasonal themes (THEME-SEASON, see update_theme)
         self._theme_seen = None          # theme last logged
         self._theme_colours_ok = None    # colour set last confirmed in Kodi's setting
@@ -4972,7 +5032,7 @@ class FunctionalHelper(xbmc.Monitor):
         # Only touch slots in use (plus previously-used ones that need
         # clearing): with an empty favourites list the old loop fired 450
         # clear calls at the GUI in one burst on every publish.
-        used_before = getattr(self, "_fav_slots_used", 0)
+        used_before = getattr(self, "_fav_slots_used", self.FAV_MAX)
         for i in range(max(len(shown), used_before)):
             n = i + 1
             if i < len(shown):
@@ -12036,7 +12096,10 @@ class FunctionalHelper(xbmc.Monitor):
         which still honours the old show and hide toggles so nobody's setup
         changes on upgrade. An explicit kind ignores those toggles. Kind is
         published empty when the slot is hidden: Off, Stats without
-        JellyStat, or a favourite slot with no favourite chosen yet. The
+        JellyStat installed and enabled in this profile, a favourite slot with no favourite chosen yet, or, in
+        kids mode (kids_mode_active with master mode off), any of
+        KIDS_HIDDEN_TILES; that test is part of the signature, so turning
+        Parent mode on or off republishes the tiles. The
         label is the user's own text if set, else the favourite's name, else
         the kind's name.
 
@@ -12054,13 +12117,18 @@ class FunctionalHelper(xbmc.Monitor):
         toggles = tuple(xbmc.getCondVisibility("Skin.HasSetting({0})".format(k))
                         for k in ("hide_movies", "hide_tvshows", "hide_music", "hide_pictures",
                                   "show_weather", "hide_lists", "hide_stats_menu"))
-        has_stats = xbmc.getCondVisibility("System.HasAddon(script.jellystat)")
+        # ADDON-ENABLED: enabled in this profile, not only installed, see
+        # jellystat_block_shown in Includes.xml
+        has_stats = xbmc.getCondVisibility(
+            "System.HasAddon(script.jellystat) + System.AddonIsEnabled(script.jellystat)")
+        # KIDS-MODE: the same test as the kids_hide expression in Includes.xml
+        kids = xbmc.getCondVisibility("Skin.HasSetting(kids_mode_active) + !System.IsMaster")
         raw = []
         for n in range(1, self.TILE_SLOTS + 1):
             raw.append((xbmc.getInfoLabel("Skin.String(tile{0})".format(n)).strip().lower(),
                         xbmc.getInfoLabel("Skin.String(tile{0}_label)".format(n)).strip(),
                         xbmc.getInfoLabel("Skin.String(tile{0}_fav)".format(n)).strip()))
-        signature = (toggles, has_stats, tuple(raw))
+        signature = (toggles, has_stats, kids, tuple(raw))
         if signature == self._tiles_seen:
             return
         self._tiles_seen = signature
@@ -12079,6 +12147,8 @@ class FunctionalHelper(xbmc.Monitor):
             else:
                 hidden = (kind == "none" or (kind == "stats" and not has_stats)
                           or (kind == "fav" and not fav))
+            if kids and effective in self.KIDS_HIDDEN_TILES:
+                hidden = True
             if effective == "fav":
                 kind_label = "{0}: {1}".format(_L(31495), fav or _L(31501))
                 name = fav or _L(31501)
@@ -12109,6 +12179,144 @@ class FunctionalHelper(xbmc.Monitor):
         _dlog("tiles: " + ", ".join(
             "{0}={1}".format(n, win.getProperty("Tile.%d.Kind" % n) or "off")
             for n in range(1, self.TILE_SLOTS + 1)))
+
+    # ---- Kids and Adult modes (KIDS-MODE, roadmap item 45) ----------------
+    # <summary>The master profile's skin settings file, which every profile's
+    # helper reads to learn which profile is Kids and which Adult.</summary>
+    MASTER_SETTINGS_FILE = "special://masterprofile/addon_data/skin.functional/settings.xml"
+    # <summary>Home tile kinds a child never gets while kids mode is on.</summary>
+    # <remarks>Keep in step with the !$EXP[kids_hide] corner buttons in
+    # Includes_Home.xml: Stats, Add-ons and Settings.</remarks>
+    KIDS_HIDDEN_TILES = ("addons", "settings", "stats")
+
+    @staticmethod
+    def _is_master_profile():
+        """
+        <summary>
+        Say whether the profile Kodi has loaded is the master profile.
+        </summary>
+        <returns>True when special://profile is special://masterprofile.</returns>
+        <remarks>
+        System.IsMaster cannot answer this: it is also true inside another
+        profile while master mode is on (Parent mode), and the choice of Kids
+        and Adult profiles must only ever be made, and stored, in the
+        master's own skin settings.
+        </remarks>
+        """
+        here = os.path.normcase(os.path.realpath(xbmcvfs.translatePath("special://profile")))
+        master = os.path.normcase(os.path.realpath(xbmcvfs.translatePath("special://masterprofile")))
+        return here.rstrip("/\\") == master.rstrip("/\\")
+
+    def update_profile_modes(self):
+        """
+        <summary>
+        Keep this profile's kids_mode_active and adult_mode_active skin
+        settings in line with the profiles chosen in the master profile.
+        </summary>
+        <remarks>
+        Slow ticker. Reads the master's settings.xml only when its size or
+        time, the profile name or the master test change, then sets or
+        clears each flag as profile_mode_flags says. Clearing matters as much
+        as setting: kids mode turned off in Master must lift the hiding in
+        the old Kids profile the next time it loads. The flags persist in
+        this profile's own skin settings, so the XML is right from the first
+        frame of every later start, before this service is up. A file that
+        cannot be read whole leaves the flags alone and is tried again on
+        the next tick. Also publishes Window(home).Property(profile_is_master)
+        for the settings rows that only the master may use.
+        </remarks>
+        """
+        is_master = self._is_master_profile()
+        xbmcgui.Window(HOME_WINDOW_ID).setProperty(
+            "profile_is_master", "1" if is_master else "")
+        path = xbmcvfs.translatePath(self.MASTER_SETTINGS_FILE)
+        profile = xbmc.getInfoLabel("System.ProfileName")
+        try:
+            info = os.stat(path)
+            stamp = (info.st_mtime_ns, info.st_size)
+        except OSError:
+            stamp = None
+        key = (stamp, profile, is_master)
+        if key == self._profile_mode_seen:
+            return
+        text = None
+        if stamp is not None:
+            try:
+                with io.open(path, "r", encoding="utf-8") as handle:
+                    text = handle.read()
+            except (OSError, UnicodeDecodeError):
+                return
+        flags = profile_mode_flags(text, profile, is_master)
+        if flags is None:
+            _dlog("profile modes: master settings unreadable, flags left as they are",
+                  xbmc.LOGWARNING)
+            return
+        self._profile_mode_seen = key
+        for flag, wanted in flags.items():
+            have = xbmc.getCondVisibility("Skin.HasSetting({0})".format(flag))
+            if wanted and not have:
+                xbmc.executebuiltin("Skin.SetBool({0})".format(flag))
+            elif have and not wanted:
+                xbmc.executebuiltin("Skin.Reset({0})".format(flag))
+        _dlog("profile modes: {0}".format(", ".join(
+            "{0}={1}".format(f, "on" if on else "off") for f, on in flags.items())))
+
+    def update_profile_mode_command(self):
+        """
+        <summary>
+        Watch Skin.String(profile_mode_command): "kids" or "adult" opens the
+        picker for which profile that mode belongs to.
+        </summary>
+        """
+        cmd = self._take_command("profile_mode_command", lower=True)
+        if cmd in ("kids", "adult"):
+            self._spawn_dialog(lambda: self._profile_mode_pick(cmd))
+
+    def _profile_mode_pick(self, kind):
+        """
+        <summary>
+        Worker: let the master profile choose the Kids or the Adult profile,
+        or turn that mode off.
+        </summary>
+        <param name="kind">"kids" or "adult".</param>
+        <remarks>
+        Refused outside the master profile, and refused while Kodi has no
+        master lock code, since without one Kodi locks nothing and neither
+        mode has a wall behind it. The list is every profile but the master
+        and the one already chosen for the other mode, with Off first; the
+        current choice is preselected.
+        </remarks>
+        """
+        dialog = xbmcgui.Dialog()
+        key = "kids_mode_profile" if kind == "kids" else "adult_mode_profile"
+        other = "adult_mode_profile" if kind == "kids" else "kids_mode_profile"
+        heading = _L(32056 if kind == "kids" else 32058)
+        if not self._is_master_profile():
+            return
+        if not xbmc.getCondVisibility("System.HasLocks"):
+            dialog.ok(heading, _L(32060))
+            return
+        me = xbmc.getInfoLabel("System.ProfileName")
+        taken = xbmc.getInfoLabel("Skin.String({0})".format(other))
+        rows = _result_rows(_jsonrpc("Profiles.GetProfiles"), "profiles")
+        names = [r.get("label") for r in rows
+                 if r.get("label") and r.get("label") not in (me, taken)]
+        if not names:
+            dialog.ok(heading, _L(32061))
+            return
+        current = xbmc.getInfoLabel("Skin.String({0})".format(key))
+        options = [_L(32062)] + names
+        pre = options.index(current) if current in names else 0
+        picked = dialog.select(heading, options, preselect=pre)
+        if picked < 0:
+            return
+        if picked == 0:
+            _reset_skin_string(key)
+            _dlog("profile modes: {0} mode off".format(kind))
+        else:
+            _set_skin_string(key, names[picked - 1])
+            # the profile's name stays out of the log, which can be exported
+            _dlog("profile modes: {0} mode given to a profile".format(kind))
 
     HOME_FOCUS_TICKS = 12      # fast ticks update_home_focus keeps looking, about three seconds
     HOME_MENU_ID = 9000        # Home.xml: the tile row
@@ -14207,6 +14415,7 @@ def run():
         helper.update_layout_command,
         helper.update_bg_command,
         helper.update_random_command,
+        helper.update_profile_mode_command,
         helper.update_age_command,
         helper.update_genre_command,
         helper.update_search_command,
@@ -14264,6 +14473,7 @@ def run():
     )
     slow = (
         helper.update_queue_eta,
+        helper.update_profile_modes,
         helper.update_settings_backup,
         helper.update_buffer_stats,
         helper.update_bg_schedule,

@@ -182,14 +182,27 @@
 	</variable>
 	<!-- Any block of the stats column on the right of Home is showing, in
 	     which case a centred menu row moves left to stay clear of it. -->
+	<!-- KIDS-MODE, roadmap item 45, 06/12/2026: <summary>True while this profile is the
+	     Kids one and master mode is off. Everything a child must not be offered
+	     is shown only while it is false.</summary> <remarks>kids_mode_active is set and
+	     cleared by the helper (update_profile_modes) from the master's choice;
+	     System.IsMaster is Parent mode, which lifts the hiding. The helper's
+	     update_tiles applies the same test to the Home tiles. jellystat_block_shown
+	     below uses it too.</remarks> -->
+	<expression name="kids_hide">Skin.HasSetting(kids_mode_active) + !System.IsMaster</expression>
 	<!-- The two add-on blocks of the Home stats column. Each is gated on
-	     its setting, the add-on being installed and the add-on having
+	     its setting, the add-on being installed and enabled (ADDON-ENABLED below) and the add-on having
 	     published something, so an add-on that is installed but not yet
 	     reporting shows nothing rather than blanks. ENGAGE-NEXT: Engage
 	     (service.engage) publishes Window(home).Property(Engage.Next.*)
 	     from its own service; the skin reads and never computes. -->
-	<expression name="jellystat_block_shown">!Skin.HasSetting(hide_jellystat) + System.HasAddon(script.jellystat) + !String.IsEmpty(Window(home).Property(JellyStat.AllTime.Hours))</expression>
-	<expression name="engage_block_shown">Skin.HasSetting(show_engage) + System.HasAddon(service.engage) + !String.IsEmpty(Window(home).Property(Engage.Next.Label))</expression>
+	<!-- ADDON-ENABLED, 06/12/2026: <summary>The JellyStat and Engage blocks need the
+	     add-on enabled in this profile, not only installed.</summary> <remarks>Kodi keeps
+	     Home window properties across a profile switch, so a profile with the
+	     add-on switched off still holds the figures another profile's copy
+	     published (seen in a second test profile: the master's JellyStat hours).</remarks> -->
+	<expression name="jellystat_block_shown">!Skin.HasSetting(hide_jellystat) + System.HasAddon(script.jellystat) + System.AddonIsEnabled(script.jellystat) + !String.IsEmpty(Window(home).Property(JellyStat.AllTime.Hours)) + !$EXP[kids_hide]</expression>
+	<expression name="engage_block_shown">Skin.HasSetting(show_engage) + System.HasAddon(service.engage) + System.AddonIsEnabled(service.engage) + !String.IsEmpty(Window(home).Property(Engage.Next.Label))</expression>
 	<!-- ENGAGE-LIST: the larger companion down the left, its own setting,
 	     gated on the first numbered slot (Engage.Next.1.*) being present.
 	     engage_list_cut: the menu row is across the centre AND wide enough
@@ -202,7 +215,7 @@
 	     something sits at y 870 to 960 on
 	     the left, a bottom left caption or the version line lifted above
 	     a bottom left corner bar (BG-CAPTION-SHIFT, the footer hint). -->
-	<expression name="engage_list_shown">Skin.HasSetting(show_engage_list) + System.HasAddon(service.engage) + !String.IsEmpty(Window(home).Property(Engage.Next.1.Label))</expression>
+	<expression name="engage_list_shown">Skin.HasSetting(show_engage_list) + System.HasAddon(service.engage) + System.AddonIsEnabled(service.engage) + !String.IsEmpty(Window(home).Property(Engage.Next.1.Label))</expression>
 	<expression name="engage_list_cut">!$EXP[menu_top] + !$EXP[menu_bottom] + [String.IsEmpty(Window(home).Property(Tile.Count)) | Integer.IsGreater(Window(home).Property(Tile.Count),3)]</expression>
 	<!-- engage_list_rise: nothing occupies the top left, so the panel
 	     may start at y 20 instead of 180: the logo is hidden, the menu is
@@ -1667,6 +1680,21 @@
 		<value condition="String.IsEqual(Skin.String(corner_bar_position),bl)">$LOCALIZE[31108]</value>
 		<value condition="String.IsEqual(Skin.String(corner_bar_position),bc)">$LOCALIZE[31110]</value>
 		<value>$LOCALIZE[31109]</value>
+	</variable>
+
+	<!-- KIDS-MODE: <summary>The value shown on the Kids Mode row (7343) of Skin
+	     Settings: the profile chosen in kids_mode_profile.</summary>
+	     <remarks>Off (32062) while nothing is chosen.</remarks> -->
+	<variable name="ProfileModeKidsLabel">
+		<value condition="!String.IsEmpty(Skin.String(kids_mode_profile))">$INFO[Skin.String(kids_mode_profile)]</value>
+		<value>$LOCALIZE[32062]</value>
+	</variable>
+	<!-- KIDS-MODE: <summary>The value shown on the Adult Mode row (7344) of Skin
+	     Settings: the profile chosen in adult_mode_profile.</summary>
+	     <remarks>Off (32062) while nothing is chosen.</remarks> -->
+	<variable name="ProfileModeAdultLabel">
+		<value condition="!String.IsEmpty(Skin.String(adult_mode_profile))">$INFO[Skin.String(adult_mode_profile)]</value>
+		<value>$LOCALIZE[32062]</value>
 	</variable>
 
 	<!-- <summary>Label for the power menu's sleep timer row: the bare

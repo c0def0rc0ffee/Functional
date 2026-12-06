@@ -324,7 +324,7 @@ _BASE_ATOM = W.atom
 
 def _atom(text, env):
     """
-    <summary>Evaluates one plain condition, adding Weather.IsFetched (read as false), System.HasAddon and the empty test on a Home property.</summary>
+    <summary>Evaluates one plain condition, adding Weather.IsFetched (read as false), System.HasAddon, System.AddonIsEnabled and the empty test on a Home property.</summary>
     <param name="text">The condition.</param>
     <param name="env">The state.</param>
     <returns>True or False.</returns>
@@ -341,7 +341,9 @@ def _atom(text, env):
         return False
     if t == "Window.IsActive(home)":
         return True
-    m = re.fullmatch(r"System\.HasAddon\(([\w.]+)\)", t)
+    # ADDON-ENABLED, 06/12/2026: an add-on in env.addons is installed and
+    # enabled in this profile, so both tests read the same set.
+    m = re.fullmatch(r"System\.(?:HasAddon|AddonIsEnabled)\(([\w.]+)\)", t)
     if m:
         return m.group(1) in getattr(env, "addons", ())
     m = re.fullmatch(r"String\.IsEmpty\(Window\(home\)\.Property\(([\w.]+)\)\)", t)

@@ -211,12 +211,12 @@
 				     (script.jellystat, 0.26.4 or later) publishes as
 				     Window(home).Property(JellyStat.*) from its own service. The
 				     skin reads and never computes: no database, no web server,
-				     no dependency. Gated on the add-on being installed AND a
+				     no dependency. Gated on the add-on being installed and enabled in this profile AND a
 				     figure being present, so a box with JellyStat installed but
 				     not yet reporting shows nothing rather than zeroes. Hidden
-				     by hide_jellystat (Add-ons page). -->
+				     by hide_jellystat (Add-ons page), and in kids mode (kids_hide). -->
 				<control type="group">
-					<visible>[[!Skin.HasSetting(hide_jellystat) + !$PARAM[flip_jellystat]] | [Skin.HasSetting(hide_jellystat) + $PARAM[flip_jellystat]]] + System.HasAddon(script.jellystat) + !String.IsEmpty(Window(home).Property(JellyStat.AllTime.Hours))</visible>
+					<visible>[[!Skin.HasSetting(hide_jellystat) + !$PARAM[flip_jellystat]] | [Skin.HasSetting(hide_jellystat) + $PARAM[flip_jellystat]]] + System.HasAddon(script.jellystat) + System.AddonIsEnabled(script.jellystat) + !String.IsEmpty(Window(home).Property(JellyStat.AllTime.Hours)) + !$EXP[kids_hide]</visible>
 					<!-- Packs up by one block for each of the two library blocks above
 					     it that is hidden. The two conditions are exclusive. -->
 					<animation effect="slide" end="0,-220" time="0" condition="[[[Skin.HasSetting(hide_movies_count) + !$PARAM[flip_movies]] | [!Skin.HasSetting(hide_movies_count) + $PARAM[flip_movies]]] + [[!Skin.HasSetting(hide_tvshows_count) + !$PARAM[flip_tvshows]] | [Skin.HasSetting(hide_tvshows_count) + $PARAM[flip_tvshows]]]] | [[[!Skin.HasSetting(hide_movies_count) + !$PARAM[flip_movies]] | [Skin.HasSetting(hide_movies_count) + $PARAM[flip_movies]]] + [[Skin.HasSetting(hide_tvshows_count) + !$PARAM[flip_tvshows]] | [!Skin.HasSetting(hide_tvshows_count) + $PARAM[flip_tvshows]]]]">Conditional</animation>
@@ -306,8 +306,8 @@
 				     a show's slot reads as the show's name alone (asked for on
 				     12/10/2026, shipped in 0.18.1).
 				     The skin reads and never computes.
-				     Gated by engage_block_shown (setting, add-on installed, label
-				     present). The block is one button, 9320: OK opens Engage's own
+				     Gated by engage_block_shown (setting, add-on installed and
+				     enabled in this profile, label present). The block is one button, 9320: OK opens Engage's own
 				     launcher menu. Reached by Right from the right edge button,
 				     or straight from the last tile while that button is hidden;
 				     Right again wraps to the first tile. Packs up one slot for
@@ -1334,10 +1334,11 @@
 				     them. -->
 
 				<!-- Stats page as a corner icon: off by default, only with
-				     script.jellystat installed, independent of the menu entry. -->
+				     script.jellystat installed and enabled in this profile, independent of the menu entry, and
+				     hidden in kids mode (kids_hide). -->
 				<control type="button" id="$PARAM[id_stats]">
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
-					<visible>System.HasAddon(script.jellystat) + [[Skin.HasSetting(show_stats_icon) + !$PARAM[flip_stats]] | [!Skin.HasSetting(show_stats_icon) + $PARAM[flip_stats]]]</visible>
+					<visible>System.HasAddon(script.jellystat) + System.AddonIsEnabled(script.jellystat) + [[Skin.HasSetting(show_stats_icon) + !$PARAM[flip_stats]] | [!Skin.HasSetting(show_stats_icon) + $PARAM[flip_stats]]] + !$EXP[kids_hide]</visible>
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
@@ -1373,7 +1374,7 @@
 
 				<control type="button" id="$PARAM[id_addons]">
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
-					<visible>[[!Skin.HasSetting(hide_addons) + !$PARAM[flip_addons]] | [Skin.HasSetting(hide_addons) + $PARAM[flip_addons]]]</visible>
+					<visible>[[!Skin.HasSetting(hide_addons) + !$PARAM[flip_addons]] | [Skin.HasSetting(hide_addons) + $PARAM[flip_addons]]] + !$EXP[kids_hide]</visible>
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
@@ -1389,6 +1390,8 @@
 					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_settings.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_settings.png</texturenofocus>
+					<!-- KIDS-MODE: hidden from a child; Kodi's settings lock guards the window too -->
+					<visible>!$EXP[kids_hide]</visible>
 					<onclick>ActivateWindow(Settings)</onclick>
 				</control>
 

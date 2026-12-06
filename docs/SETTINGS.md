@@ -36,6 +36,7 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 - The main menu position
 - The corner bar position, its Favourites, Add-ons, Power and Profile buttons, and the Lists and Stats icons
 - Invisible round buttons
+- Kids Mode and Adult Mode, in the master profile only: which profile on this box a child uses, and which is kept for grown ups. The Kids profile hides Settings, Add-ons and the Stats page; Kodi's own locks guard the rest. Both need a master lock code (off by default)
 
 ## Home Screen
 

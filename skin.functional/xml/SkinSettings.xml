@@ -2292,6 +2292,60 @@
 					<onclick>Skin.ToggleSetting(hide_round_buttons)</onclick>
 					<onleft>7023</onleft>
 				</control>
+				<!-- KIDS-MODE, roadmap item 45, 06/12/2026: <summary>Which profile on
+				     this box is the Kids one and which the Adult one. Each row
+				     opens the helper's picker (profile_mode_command); the
+				     choice is stored here, in the master's skin settings, and
+				     each profile's helper reads it.</summary> <remarks>Shown only in
+				     the master profile itself (profile_is_master, from the
+				     helper), never in another profile in master mode, so the
+				     choice is never stored anywhere but here.</remarks> -->
+				<control type="label" id="7071">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<visible>String.IsEqual(Window(home).Property(profile_is_master),1)</visible>
+					<label>32063</label>
+				</control>
+				<!-- KIDS-MODE: <summary>Kids Mode: opens the helper's kids picker
+				     (profile_mode_command,kids); its value is $VAR[ProfileModeKidsLabel].</summary> -->
+				<control type="button" id="7343">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<visible>String.IsEqual(Window(home).Property(profile_is_master),1)</visible>
+					<label>$LOCALIZE[32056]: $VAR[ProfileModeKidsLabel]</label>
+					<onclick>Skin.SetString(profile_mode_command,kids)</onclick>
+					<onleft>7023</onleft>
+				</control>
+				<!-- KIDS-MODE: <summary>Adult Mode: opens the helper's adult picker
+				     (profile_mode_command,adult); its value is $VAR[ProfileModeAdultLabel].</summary> -->
+				<control type="button" id="7344">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<visible>String.IsEqual(Window(home).Property(profile_is_master),1)</visible>
+					<label>$LOCALIZE[32058]: $VAR[ProfileModeAdultLabel]</label>
+					<onclick>Skin.SetString(profile_mode_command,adult)</onclick>
+					<onleft>7023</onleft>
+				</control>
 			</control>
 			<control type="scrollbar" id="7054">
 				<left>1852</left>

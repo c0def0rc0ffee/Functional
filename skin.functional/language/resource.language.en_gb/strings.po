@@ -3999,3 +3999,35 @@ msgstr ""
 msgctxt "#32055"
 msgid "Shows a round Profile icon beside Power that opens the profile picker to switch who is watching. It only appears while Kodi has more than one profile.[CR]Where: Home screen, the corner bar."
 msgstr ""
+
+msgctxt "#32056"
+msgid "Kids Mode"
+msgstr ""
+
+msgctxt "#32057"
+msgid "Picks the profile a child uses. In that profile the skin hides Settings, Add-ons and the Stats page, and Kodi's own locks guard the rest. The choice is made here in the master profile and works on this box only. Needs a master lock code.[CR]Where: the chosen profile, from its next start."
+msgstr ""
+
+msgctxt "#32058"
+msgid "Adult Mode"
+msgstr ""
+
+msgctxt "#32059"
+msgid "Picks the profile kept for grown ups only, behind its own lock code. It hides nothing. The choice is made here in the master profile and works on this box only. Needs a master lock code.[CR]Where: the chosen profile."
+msgstr ""
+
+msgctxt "#32060"
+msgid "Set a master lock code first, in Kodi's Settings, Profiles, General. Without one Kodi locks nothing, so this mode would have no wall behind it."
+msgstr ""
+
+msgctxt "#32061"
+msgid "There is no other profile to choose. Add one in Kodi's Settings, Profiles, with its own media info, then come back here."
+msgstr ""
+
+msgctxt "#32062"
+msgid "Off"
+msgstr ""
+
+msgctxt "#32063"
+msgid "Profiles"
+msgstr ""
