@@ -2712,6 +2712,7 @@ class FunctionalHelper(xbmc.Monitor):
         self._theme_seen = None          # theme last logged
         self._theme_colours_ok = None    # colour set last confirmed in Kodi's setting
         self._theme_colours_at = 0.0     # monotonic time of that read
+        self._theme_live_since = None    # monotonic time Functional went live, see note_live
         self._theme_motion_live = False  # bat and lightning timers are running
         self._crow_state = None          # None = no crow; else as in _crow_set
         self._crow_until = 0.0
@@ -12688,6 +12689,9 @@ class FunctionalHelper(xbmc.Monitor):
     SLEIGH_SECS = 16.5                 # XmasSleigh's crossing is 16 s
     SLEIGH_LAND_SECS = 20.5            # and the landing 20 s
     THEME_LOOK_EVERY = 30.0            # seconds between reads of Kodi's colour setting
+    # SKIN-SWITCH: seconds Functional must have been live, after a switch
+    # from another skin, before the colour set may be changed (see note_live).
+    THEME_LIVE_SETTLE = 15.0
     CROW_LAND_SECS = 6.5               # ThemeCrow's landing slide is 6 s
     CROW_LEAVE_SECS = 5.5              # and its take off 5 s
 
@@ -12873,9 +12877,24 @@ class FunctionalHelper(xbmc.Monitor):
         matches. Going back to the default only happens from our own set:
         a colour set somebody picked by hand in Kodi's settings is left be.
         A failed read or write is logged and tried again on the next round.
+
+        SKIN-SWITCH: nothing is written until Functional has been the live
+        skin for THEME_LIVE_SETTLE seconds after a switch from another skin
+        (note_live keeps the clock). getSkinDir already answers
+        skin.functional the moment lookandfeel.skin flips, before Kodi has
+        loaded the skin or put up its "keep this skin?" question, so the
+        modal guard below cannot see that question yet. A reload in that
+        gap cancelled the question and Kodi fell back to the old skin,
+        seen on 06/12/2026 with Christmas due on a fresh profile. Once the
+        question is up the modal guard holds the write until it is
+        answered. A helper that never had note_live called counts as
+        settled, which is how the tests build it.
         </remarks>
         """
         now = time.monotonic()
+        since = getattr(self, "_theme_live_since", 0.0)
+        if since is None or now - since < self.THEME_LIVE_SETTLE:
+            return
         if colours == self._theme_colours_ok and now - self._theme_colours_at < self.THEME_LOOK_EVERY:
             return
         reply = _jsonrpc("Settings.GetSettingValue", {"setting": "lookandfeel.skincolors"})
@@ -12897,6 +12916,34 @@ class FunctionalHelper(xbmc.Monitor):
             _dlog("theme: setting the skin colours failed: {0}".format(reply), xbmc.LOGWARNING)
         self._theme_colours_ok = None
         self._theme_colours_at = now
+
+    def note_live(self, is_live, first):
+        """
+        <summary>
+        Keep the clock _theme_colours waits on: when Functional last became
+        the live skin, or None while another skin is on screen.
+        </summary>
+        <param name="is_live">True when getSkinDir answers skin.functional.</param>
+        <param name="first">True on the run loop's first look, when Kodi has
+        just started rather than switched skins.</param>
+        <remarks>
+        SKIN-SWITCH. The run loop calls this on every change it logs as
+        "live skin is ...". Live on the first look means Kodi started with
+        Functional already in place: no switch is in flight, so the clock
+        is set long settled and the startup window guard in
+        _theme_colours holds the boot as before. Live after another skin
+        means a switch is in flight and Kodi may not have drawn this skin
+        or asked "keep this skin?" yet, so the clock starts now.
+        </remarks>
+        """
+        if not is_live:
+            self._theme_live_since = None
+        elif first:
+            self._theme_live_since = 0.0
+        else:
+            self._theme_live_since = time.monotonic()
+            _dlog("theme: skin switch seen, colour changes wait {0:.0f} s".format(
+                self.THEME_LIVE_SETTLE))
 
     # THEME-CREATURES. How long each creature is out, in seconds: the
     # animation time in Includes.xml plus a little, so the property is
@@ -14250,6 +14297,8 @@ def run():
     while not helper.abortRequested():
         is_live = xbmc.getSkinDir() == "skin.functional"
         if is_live != live:
+            # SKIN-SWITCH: the colour set waits for a switch to settle
+            helper.note_live(is_live, live is None)
             live = is_live
             _dlog("live skin is {0}: publishers {1}".format(
                 xbmc.getSkinDir(), "running" if is_live else "paused"))
