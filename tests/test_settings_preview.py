@@ -65,6 +65,7 @@ FLIP_READS = {
     "flip_power": "Skin.HasSetting(hide_power)",
     "flip_lists": "Skin.HasSetting(show_lists_icon)",
     "flip_stats": "Skin.HasSetting(show_stats_icon)",
+    "flip_profile": "Skin.HasSetting(hide_profile_button)",
     "flip_zoom": "Skin.HasSetting(bg_zoom)",
 }
 # A flip done as a pair of labels, plain and flipped, rather than an exclusive or.
@@ -75,6 +76,7 @@ STAGE_FLIPS = {
     "flip_datetime": "7106", "flip_greeting": "7319", "flip_version": "7105",
     "flip_continue": "7128", "flip_recent": "7144", "flip_add": "7147", "flip_step": "7148",
     "flip_fav": "7123", "flip_addons": "7109", "flip_power": "7112", "flip_lists": "7136", "flip_stats": "7139",
+    "flip_profile": "7127",
     "flip_zoom": "7138",
 }
 SWITCH = "settings_preview"
@@ -230,7 +232,7 @@ def test_stage_wiring():
     bars = [i for i in stage.iter("include") if i.get("content") == "HomeCornerBar"]
     for bar in bars:
         got = {p.get("name") for p in bar.findall("param") if p.get("name", "").startswith("flip_")}
-        if got != {"flip_fav", "flip_addons", "flip_power", "flip_lists", "flip_stats"}:
+        if got != {"flip_fav", "flip_addons", "flip_power", "flip_lists", "flip_stats", "flip_profile"}:
             fail("a HomeCornerBar instance in the stage lacks a flip: %s" % sorted(got))
     if len(bars) != 3:
         fail("HomeStage should draw HomeCornerBar three times, found %d" % len(bars))

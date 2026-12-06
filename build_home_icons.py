@@ -5,7 +5,7 @@ Generate the home corner icons as combined disc+glyph PNGs.
 <remarks>
 Each PNG has:
   * an alpha~80 white disc (so colordiffuse tints it semi-strong)
-  * an alpha=255 white glyph (cog / 2x2 grid / power / star / lines / bars) on top
+  * an alpha=255 white glyph (cog / 2x2 grid / power / star / lines / bars / person) on top
 
 When Kodi colordiffuses the texture, the disc appears as a darker shade
 of the target colour while the glyph appears full-strength, giving
@@ -184,12 +184,34 @@ def bars(path: Path):
     img.save(path)
 
 
+def person(path: Path):
+    """
+    <summary>
+    Head and shoulders, for the Switch profile corner button (PROFILE-BUTTON).
+    </summary>
+    <param name="path">Where the PNG is written.</param>
+    <remarks>
+    The shoulders are the top half of an ellipse cut flat at the base, so the
+    glyph sits centred in the disc with the same margin as the others.
+    </remarks>
+    """
+    img, d = base_disc()
+    cx = SIZE / 2
+    head_r = 15
+    head_cy = 47
+    d.ellipse([cx - head_r, head_cy - head_r, cx + head_r, head_cy + head_r], fill=GLYPH_COLOUR)
+    sh_w, sh_top, sh_base = 31, 68, 90
+    d.pieslice([cx - sh_w, sh_top, cx + sh_w, sh_top + 2 * (sh_base - sh_top)], 180, 360, fill=GLYPH_COLOUR)
+    img.save(path)
+
+
 cog(OUT / "home_settings.png")
 puzzle(OUT / "home_addons.png")
 power(OUT / "home_power.png")
 star(OUT / "home_favourites.png")
 lines(OUT / "home_lists.png")
 bars(OUT / "home_stats.png")
+person(OUT / "home_profile.png")
 print("Wrote:", *(p.name for p in (OUT / n for n in (
     "home_settings.png", "home_addons.png", "home_power.png", "home_favourites.png",
-    "home_lists.png", "home_stats.png"))))
+    "home_lists.png", "home_stats.png", "home_profile.png"))))

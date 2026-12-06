@@ -34,7 +34,7 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 
 - Show or hide each menu item, including Weather, Lists and Stats
 - The main menu position
-- The corner bar position, its Favourites, Add-ons and Power buttons, and the Lists and Stats icons
+- The corner bar position, its Favourites, Add-ons, Power and Profile buttons, and the Lists and Stats icons
 - Invisible round buttons
 
 ## Home Screen

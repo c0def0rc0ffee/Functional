@@ -215,10 +215,10 @@ class StageUntouched(unittest.TestCase):
 class CirclesAndGreeting(unittest.TestCase):
     """<summary>CIRCLES-FADE and GREETING-DECLUTTER, 18/11/2026: the round buttons and the greeting always go, even when their row or the clock is kept.</summary>"""
 
-    CIRCLES = ("stats", "lists", "fav", "addons", "settings", "power")
+    CIRCLES = ("stats", "lists", "fav", "addons", "settings", "profile", "power")
 
     def test_every_round_button_carries_the_fade(self):
-        """<summary>Each of the six round buttons in HomeCornerBar fades on circles_fade, and no pill does.</summary>"""
+        """<summary>Each of the seven round buttons in HomeCornerBar fades on circles_fade, and no pill does.</summary>"""
         bar = named("Includes_Home.xml", "include", "HomeCornerBar")
         faded = set()
         for el in bar.iter("control"):

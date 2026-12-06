@@ -1100,7 +1100,7 @@
 	<!--
 	  <summary>
 	  The Home corner bar: sleep countdown chip, now playing banner, queue
-	  button and the six round icons, as one horizontal row.
+	  button and the seven round icons, as one horizontal row.
 	  </summary>
 	  <param name="id_bar">Grouplist id.</param>
 	  <param name="id_sleep">Countdown label id.</param>
@@ -1112,12 +1112,13 @@
 	  <param name="id_fav">Favourites icon id.</param>
 	  <param name="id_addons">Add-ons icon id.</param>
 	  <param name="id_settings">Settings icon id.</param>
+	  <param name="id_profile">PROFILE-BUTTON: Switch profile icon id.</param>
 	  <param name="id_power">Power icon id.</param>
 	  <param name="align">left, center or right: which edge of the box the row packs against.</param>
 	  <param name="left">x of the box, chosen so the packed edge lands on a 40px margin.</param>
 	  <param name="visible">Condition selecting this alignment's instance.</param>
 	  <param name="circles_fade">CIRCLES-FADE: a condition that fades the round
-	  buttons (Stats, Lists, Favourites, Add-ons, Settings, Power) while true.
+	  buttons (Stats, Lists, Favourites, Add-ons, Settings, Profile, Power) while true.
 	  Home passes its declutter condition; the settings stage passes nothing,
 	  so there it is false and the buttons never fade.</param>
 	  <remarks>
@@ -1138,7 +1139,8 @@
 	  80px while the bar is at the top, for the same reason.
 
 	  Box width must hold every item it can ever show at once:
-	  200 + 520 + 140 + six 70s + nine 10px gaps = 1370. When a grouplist
+	  200 + 520 + 140 + seven 70s + ten 10px gaps = 1450 (PROFILE-BUTTON
+	  widened the box from 1400 to 1480 on 06/12/2026). When a grouplist
 	  overflows its width Kodi drops the alignment and starts scrolling,
 	  which silently clipped the Power icon off-screen once already, so the
 	  30px of slack here is deliberate. Resize nothing without redoing that sum.
@@ -1162,6 +1164,7 @@
 		<param name="flip_power" default="false"/>
 		<param name="flip_lists" default="false"/>
 		<param name="flip_stats" default="false"/>
+		<param name="flip_profile" default="false"/>
 		<param name="id_bar" />
 		<param name="id_sleep" />
 		<param name="id_sleep_btn" />
@@ -1172,9 +1175,10 @@
 		<param name="id_fav" />
 		<param name="id_addons" />
 		<param name="id_settings" />
+		<param name="id_profile" />
 		<param name="id_power" />
 		<param name="align" default="right" />
-		<param name="left" default="480" />
+		<param name="left" default="400" />
 		<param name="visible" default="true" />
 		<param name="circles_fade" default="false" />
 		<definition>
@@ -1185,7 +1189,7 @@
 				<animation effect="slide" end="0,-790" time="0" condition="$EXP[corner_bar_top]">Conditional</animation>
 				<left>$PARAM[left]</left>
 				<bottom>40</bottom>
-				<width>1400</width>
+				<width>1480</width>
 				<height>70</height>
 				<itemgap>10</itemgap>
 				<orientation>horizontal</orientation>
@@ -1321,7 +1325,7 @@
 					<animation effect="fade" time="200" condition="!Skin.HasSetting(reduce_motion)">VisibleChange</animation>
 				</control>
 
-				<!-- Round icon buttons (Stats / Lists / Favourites / Add-ons / Settings / Power).
+				<!-- Round icon buttons (Stats / Lists / Favourites / Add-ons / Settings / Profile / Power).
 				     Each icon PNG is a single texture combining a semi-transparent
 				     disc with an opaque glyph, so a colordiffuse renders the disc
 				     at half strength and the glyph at full, readable contrast on
@@ -1386,6 +1390,23 @@
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_settings.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_settings.png</texturenofocus>
 					<onclick>ActivateWindow(Settings)</onclick>
+				</control>
+
+				<!-- PROFILE-BUTTON, 06/12/2026: <summary>Switch profile: logs the
+				     current profile off to Kodi's profile picker, the same as Log off
+				     in the power menu. Shown only while Kodi has more than one
+				     profile, and then on until Skin.HasSetting(hide_profile_button).</summary>
+				     <remarks>A locked profile still asks for its lock code in the
+				     picker, so the button opens no profile its owner has locked.</remarks> -->
+				<control type="button" id="$PARAM[id_profile]">
+					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
+					<visible>Integer.IsGreater(System.ProfileCount,1) + [[!Skin.HasSetting(hide_profile_button) + !$PARAM[flip_profile]] | [Skin.HasSetting(hide_profile_button) + $PARAM[flip_profile]]]</visible>
+					<width>70</width>
+					<height>70</height>
+					<disabledcolor>disabled_over</disabledcolor>
+					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_profile.png</texturefocus>
+					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_profile.png</texturenofocus>
+					<onclick>System.LogOff</onclick>
 				</control>
 
 				<control type="button" id="$PARAM[id_power]">
@@ -2865,9 +2886,9 @@
 				<include content="HomeWeather"><param name="flip_weather" value="Control.HasFocus(7122)"/><param name="id_weather" value="9906"/></include>
 				<include content="HomeClock"><param name="flip_datetime" value="Control.HasFocus(7106)"/><param name="flip_greeting" value="Control.HasFocus(7319)"/></include>
 				<include content="HomeMenu"><param name="id" value="9900"/><param name="p" value="99"/></include>
-				<include content="HomeCornerBar"><param name="id_bar" value="9930"/><param name="flip_fav" value="Control.HasFocus(7123)"/><param name="flip_addons" value="Control.HasFocus(7109)"/><param name="flip_power" value="Control.HasFocus(7112)"/><param name="flip_lists" value="Control.HasFocus(7136)"/><param name="flip_stats" value="Control.HasFocus(7139)"/><param name="id_sleep" value="9931"/><param name="id_sleep_btn" value="9932"/><param name="id_resume" value="9933"/><param name="id_queue" value="9934"/><param name="id_stats" value="9935"/><param name="id_lists" value="9936"/><param name="id_fav" value="9937"/><param name="id_addons" value="9938"/><param name="id_settings" value="9939"/><param name="id_power" value="9940"/><param name="align" value="right"/><param name="left" value="480"/><param name="visible" value="$EXP[corner_bar_right]"/></include>
-				<include content="HomeCornerBar"><param name="id_bar" value="9950"/><param name="flip_fav" value="Control.HasFocus(7123)"/><param name="flip_addons" value="Control.HasFocus(7109)"/><param name="flip_power" value="Control.HasFocus(7112)"/><param name="flip_lists" value="Control.HasFocus(7136)"/><param name="flip_stats" value="Control.HasFocus(7139)"/><param name="id_sleep" value="9951"/><param name="id_sleep_btn" value="9952"/><param name="id_resume" value="9953"/><param name="id_queue" value="9954"/><param name="id_stats" value="9955"/><param name="id_lists" value="9956"/><param name="id_fav" value="9957"/><param name="id_addons" value="9958"/><param name="id_settings" value="9959"/><param name="id_power" value="9960"/><param name="align" value="left"/><param name="left" value="40"/><param name="visible" value="$EXP[corner_bar_left]"/></include>
-				<include content="HomeCornerBar"><param name="id_bar" value="9970"/><param name="flip_fav" value="Control.HasFocus(7123)"/><param name="flip_addons" value="Control.HasFocus(7109)"/><param name="flip_power" value="Control.HasFocus(7112)"/><param name="flip_lists" value="Control.HasFocus(7136)"/><param name="flip_stats" value="Control.HasFocus(7139)"/><param name="id_sleep" value="9971"/><param name="id_sleep_btn" value="9972"/><param name="id_resume" value="9973"/><param name="id_queue" value="9974"/><param name="id_stats" value="9975"/><param name="id_lists" value="9976"/><param name="id_fav" value="9977"/><param name="id_addons" value="9978"/><param name="id_settings" value="9979"/><param name="id_power" value="9980"/><param name="align" value="center"/><param name="left" value="260"/><param name="visible" value="$EXP[corner_bar_centre]"/></include>
+				<include content="HomeCornerBar"><param name="id_bar" value="9930"/><param name="flip_profile" value="Control.HasFocus(7127)"/><param name="id_profile" value="9941"/><param name="flip_fav" value="Control.HasFocus(7123)"/><param name="flip_addons" value="Control.HasFocus(7109)"/><param name="flip_power" value="Control.HasFocus(7112)"/><param name="flip_lists" value="Control.HasFocus(7136)"/><param name="flip_stats" value="Control.HasFocus(7139)"/><param name="id_sleep" value="9931"/><param name="id_sleep_btn" value="9932"/><param name="id_resume" value="9933"/><param name="id_queue" value="9934"/><param name="id_stats" value="9935"/><param name="id_lists" value="9936"/><param name="id_fav" value="9937"/><param name="id_addons" value="9938"/><param name="id_settings" value="9939"/><param name="id_power" value="9940"/><param name="align" value="right"/><param name="left" value="400"/><param name="visible" value="$EXP[corner_bar_right]"/></include>
+				<include content="HomeCornerBar"><param name="id_bar" value="9950"/><param name="flip_profile" value="Control.HasFocus(7127)"/><param name="id_profile" value="9961"/><param name="flip_fav" value="Control.HasFocus(7123)"/><param name="flip_addons" value="Control.HasFocus(7109)"/><param name="flip_power" value="Control.HasFocus(7112)"/><param name="flip_lists" value="Control.HasFocus(7136)"/><param name="flip_stats" value="Control.HasFocus(7139)"/><param name="id_sleep" value="9951"/><param name="id_sleep_btn" value="9952"/><param name="id_resume" value="9953"/><param name="id_queue" value="9954"/><param name="id_stats" value="9955"/><param name="id_lists" value="9956"/><param name="id_fav" value="9957"/><param name="id_addons" value="9958"/><param name="id_settings" value="9959"/><param name="id_power" value="9960"/><param name="align" value="left"/><param name="left" value="40"/><param name="visible" value="$EXP[corner_bar_left]"/></include>
+				<include content="HomeCornerBar"><param name="id_bar" value="9970"/><param name="flip_profile" value="Control.HasFocus(7127)"/><param name="id_profile" value="9981"/><param name="flip_fav" value="Control.HasFocus(7123)"/><param name="flip_addons" value="Control.HasFocus(7109)"/><param name="flip_power" value="Control.HasFocus(7112)"/><param name="flip_lists" value="Control.HasFocus(7136)"/><param name="flip_stats" value="Control.HasFocus(7139)"/><param name="id_sleep" value="9971"/><param name="id_sleep_btn" value="9972"/><param name="id_resume" value="9973"/><param name="id_queue" value="9974"/><param name="id_stats" value="9975"/><param name="id_lists" value="9976"/><param name="id_fav" value="9977"/><param name="id_addons" value="9978"/><param name="id_settings" value="9979"/><param name="id_power" value="9980"/><param name="align" value="center"/><param name="left" value="220"/><param name="visible" value="$EXP[corner_bar_centre]"/></include>
 				<include content="HomeFooter"><param name="flip_version" value="Control.HasFocus(7105)"/></include>
 				<include content="HomeContinueTabs"><param name="flip_continue" value="Control.HasFocus(7128)"/><param name="flip_recent" value="Control.HasFocus(7144)"/><param name="shown_continue" value="!Skin.HasSetting(hide_continue)"/><param name="shown_recent" value="!Skin.HasSetting(hide_recent)"/><param name="recent_gate" value="[[!Skin.HasSetting(hide_continue) + !Control.HasFocus(7128)] | [Skin.HasSetting(hide_continue) + Control.HasFocus(7128)]]"/><param name="shown_watch" value="!Skin.HasSetting(hide_continue) + $EXP[watch_on]"/></include>
 				<!-- Region outlines: one per region, on the rows that change it. -->

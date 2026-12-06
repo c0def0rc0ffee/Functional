@@ -3991,3 +3991,11 @@ msgstr ""
 msgctxt "#32053"
 msgid "How fast the Christmas snow falls: Normal, Fast, Very slow or Slow. Normal is a gentle drift; Fast is the rate the snow had before this setting.[CR]Where: the Christmas scenery on every screen."
 msgstr ""
+
+msgctxt "#32054"
+msgid "Show Profile Button"
+msgstr ""
+
+msgctxt "#32055"
+msgid "Shows a round Profile icon beside Power that opens the profile picker to switch who is watching. It only appears while Kodi has more than one profile.[CR]Where: Home screen, the corner bar."
+msgstr ""
