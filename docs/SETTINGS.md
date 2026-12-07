@@ -37,7 +37,7 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 - The corner bar position, its Favourites, Add-ons, Power and Profile buttons, and the Lists and Stats icons
 - Invisible round buttons
 - Kids Mode and Adult Mode, in the master profile only: which profile on this box a child uses, and which is kept for grown ups. In the Kids profile a child can only find and play films and shows; the hold menu offers Resume and Play only, the power menu the sleep timer only, and everything else waits behind the Parent button (the settings icon), which asks the master code and locks again on leaving Skin Settings or after ten minutes. The Profile button becomes Grown Ups in Kids and Back to Master in Adult, both asking the master code. Both modes need a master lock code (off by default)
-- Set Up Kids and Adult Modes, in the master profile only: checks each chosen profile (skin, Jellyfin add-on on and on Add-on paths, no Radarr key in Kids, Kodi's locks), says what is missing, and offers one switch into Kids to finish
+- Set Up Kids and Adult Modes, in the master profile only: checks each chosen profile (skin, Jellyfin add-on on and on Add-on paths, no Radarr key in Kids, Kodi's locks, and for Adult Kodi's login screen on, as without it Kodi starts in the last profile used without asking its code), says what is missing, and offers one switch into Kids to finish
 
 ## Home Screen
 

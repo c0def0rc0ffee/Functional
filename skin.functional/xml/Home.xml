@@ -32,12 +32,16 @@
 		     set on the Home Screen settings page unless its Keep row is
 		     ticked. The background itself never fades. -->
 		<control type="group">
+			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
+			<visible>$EXP[helper_ready]</visible>
 			<include content="DeclutterFade"><param name="keep" value="Skin.HasSetting(declutter_keep_captions)"/></include>
 			<include content="BgCaptions"/>
 			<include content="BgStepButtons"/>
 		</control>
 		<!-- HOME-HERO: the focused row item's logo, item 20. -->
 		<control type="group">
+			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
+			<visible>$EXP[helper_ready]</visible>
 			<include content="DeclutterFade"/>
 			<include content="HomeHero"/>
 		</control>
@@ -108,7 +112,8 @@
 		     buttons pass focus along, so the chain holds however many
 		     slots are published or cut. -->
 		<control type="group">
-			<visible>$EXP[engage_list_shown]</visible>
+			<!-- PROFILE-CLEAN: and only once this profile's helper is ready. -->
+			<visible>$EXP[engage_list_shown] + $EXP[helper_ready]</visible>
 			<animation effect="slide" end="0,80" time="0" condition="$EXP[corner_bar_top]">Conditional</animation>
 			<include content="DeclutterFade"><param name="keep" value="Skin.HasSetting(declutter_keep_comingup)"/></include>
 			<animation effect="slide" end="0,-160" time="0" condition="$EXP[engage_list_rise]">Conditional</animation>
@@ -240,6 +245,8 @@
 			<include content="HomeClock"/>
 		</control>
 		<control type="group">
+			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
+			<visible>$EXP[helper_ready]</visible>
 			<include content="DeclutterFade"/>
 			<include content="HomeMenu"/>
 			<!-- HOME-WIDGETS: the poster rows under the menu, item 46. -->
@@ -1518,6 +1525,8 @@
 		</control>
 
 		<control type="group">
+			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
+			<visible>$EXP[helper_ready]</visible>
 			<include content="DeclutterFade"/>
 			<include content="HomeContinueTabs"/>
 		</control>

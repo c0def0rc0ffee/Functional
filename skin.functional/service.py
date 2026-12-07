@@ -760,13 +760,261 @@ def greeting_part(hour):
     return "evening"
 
 
+# ---- PROFILE-CLEAN, 07/12/2026: nothing outlives its profile -------------
+# <summary>The Home property holding the names of every Home property this
+# helper has written, one per line.</summary>
+# <remarks>Home window properties survive a profile switch (checked live:
+# the last profile's tiles and background art stayed up in the next one,
+# and its Radarr address for good). The list lives on Home itself, so the
+# next profile's helper can wipe what this one left even if this one was
+# stopped before it could wipe it.</remarks>
+PUBLISHED_LIST_PROP = "functional_published"
+# <summary>Home properties a profile switch must carry: the Profile
+# button's lockout is set just before the switch and lifted by the next
+# profile's helper.</summary>
+PROFILE_CARRIED_PROPS = ("profile_switching",)
+# <summary>Home property this helper sets once it has wiped what the profile
+# before left; Startup.xml clears it, and Home's helper fed parts wait for it
+# ($EXP[helper_ready]).</summary>
+READY_PROP = "functional_ready"
+# <summary>Home property naming the helper that owns Home's values now:
+# each helper writes its _OWN_TOKEN there as it wipes at start.</summary>
+# <remarks>Kodi blocks the old profile's helper while the next profile
+# loads, so its stop wipe can come late. A helper whose token is no
+# longer there wipes nothing: the newer helper has already wiped what was
+# left, and what is on Home now is that helper's.</remarks>
+OWNER_PROP = "functional_owner"
+# <summary>This helper's own token for OWNER_PROP, unique per start.</summary>
+_OWN_TOKEN = "{0:.6f}.{1}".format(time.time(), random.randint(0, 10 ** 9))
+# <summary>Home properties the skin's XML sets itself (SetProperty in an
+# onclick), so the recorder never sees them; both wipes clear them too.
+# </summary>
+# <remarks>The hand overs to the Lists page and Show Play, which carry a
+# title, a file and artwork.</remarks>
+XML_SET_PROPS = (
+    "list_item_label", "list_item_file", "list_item_dbtype", "list_item_dbid",
+    "list_item_thumb", "list_item_duration", "list_item_show",
+    "list_item_season", "list_item_episode", "list_item_artist",
+    "list_item_year", "list_item_kind", "show_play_title")
+# <summary>Every Home property name this helper has written since it
+# started.</summary>
+_PUBLISHED = set()
+# <summary>Guards _PUBLISHED and _PUBLISHED_STATE across the helper's
+# threads.</summary>
+_PUBLISHED_LOCK = threading.Lock()
+# <summary>dirty: a name was added since PUBLISHED_LIST_PROP was last
+# written; retired: this helper has seen the profile change, and writes
+# nothing more to Home.</summary>
+_PUBLISHED_STATE = {"dirty": False, "retired": False}
+
+
+class _RecordingHome(object):
+    """
+    <summary>
+    The Home window, noting the name of every property written to it.
+    </summary>
+    <remarks>
+    Every Home write in this helper goes through _home_window(), so the
+    names are known exactly and no hand kept list can drift. A new name is
+    added to PUBLISHED_LIST_PROP at once. Anything else is passed straight
+    to Kodi's window.
+    </remarks>
+    """
+
+    def __init__(self):
+        """<summary>Open Kodi's Home window.</summary>"""
+        self._win = xbmcgui.Window(HOME_WINDOW_ID)
+
+    def setProperty(self, key, value):  # noqa: N802 (Kodi API)
+        """
+        <summary>Set one property and note its name.</summary>
+        <param name="key">Property name.</param>
+        <param name="value">Text to store.</param>
+        <remarks>A name not seen before is added to _PUBLISHED and the list
+        marked for flush_published_list, which writes it once a tick rather
+        than once a name. Once the helper has retired (the profile changed)
+        nothing is written at all, so a worker thread finishing late cannot
+        put this profile's data back on the next profile's Home.</remarks>
+        """
+        with _PUBLISHED_LOCK:
+            if _PUBLISHED_STATE["retired"]:
+                return
+            if key not in _PUBLISHED and key != PUBLISHED_LIST_PROP:
+                _PUBLISHED.add(key)
+                _PUBLISHED_STATE["dirty"] = True
+        self._win.setProperty(key, value)
+
+    def getProperty(self, key):  # noqa: N802 (Kodi API)
+        """
+        <summary>Read one property.</summary>
+        <param name="key">Property name.</param>
+        <returns>Its text, "" when unset.</returns>
+        <remarks>Reads are not noted; only writes are.</remarks>
+        """
+        return self._win.getProperty(key)
+
+    def clearProperty(self, key):  # noqa: N802 (Kodi API)
+        """
+        <summary>Clear one property.</summary>
+        <param name="key">Property name.</param>
+        <remarks>The name stays noted: a later wipe clearing it again is harmless.</remarks>
+        """
+        self._win.clearProperty(key)
+
+    def __getattr__(self, name):
+        """<summary>Anything else goes to Kodi's window.</summary>
+        <param name="name">Attribute name.</param> <returns>Kodi's attribute.</returns>"""
+        return getattr(self._win, name)
+
+
+def _home_window():
+    """
+    <summary>The Home window to read and write properties on.</summary>
+    <returns>A _RecordingHome.</returns>
+    """
+    return _RecordingHome()
+
+
+def published_names(text, keep=PROFILE_CARRIED_PROPS):
+    """
+    <summary>
+    Read PUBLISHED_LIST_PROP's text into the names to wipe.
+    </summary>
+    <param name="text">The property's text: names, one per line.</param>
+    <param name="keep">Names a profile switch must carry, never wiped.</param>
+    <returns>The names, sorted, without blanks, the list itself or any kept name.</returns>
+    """
+    names = set(line.strip() for line in (text or "").splitlines())
+    names.discard("")
+    names.discard(PUBLISHED_LIST_PROP)
+    return sorted(names - set(keep))
+
+
+def wipe_published(win, text, spare=(), extra=()):
+    """
+    <summary>
+    Clear every Home property a helper wrote (PROFILE-CLEAN).
+    </summary>
+    <param name="win">The Home window (Kodi's, or a stand in for tests).</param>
+    <param name="text">PUBLISHED_LIST_PROP's text from that helper.</param>
+    <param name="spare">Names this helper has itself written since, left alone.</param>
+    <param name="extra">More names to clear besides the listed ones, such as this helper's own set and XML_SET_PROPS.</param>
+    <returns>How many properties were cleared.</returns>
+    <remarks>Clears the list property too, so a wipe is never repeated on
+    stale names. Kept names (PROFILE_CARRIED_PROPS) are never cleared, from
+    either source.</remarks>
+    """
+    listed = "\n".join([text or ""] + list(extra))
+    names = [n for n in published_names(listed) if n not in set(spare)]
+    for name in names:
+        win.clearProperty(name)
+    win.clearProperty(PUBLISHED_LIST_PROP)
+    return len(names)
+
+
+# <summary>What the last helper left listed on Home, read once as this
+# file loads, before this helper has written anything.</summary>
+# <remarks>Read at import on purpose: by the time the grace is over this
+# helper may already have rewritten the list with its own names.</remarks>
+_LEFT_BEHIND = xbmcgui.Window(HOME_WINDOW_ID).getProperty(PUBLISHED_LIST_PROP)
+
+
+def flush_published_list():
+    """
+    <summary>
+    Write this helper's list of Home names to PUBLISHED_LIST_PROP if a name
+    was added since the last write.
+    </summary>
+    <remarks>Called once a tick from run() and after the start wipe: one
+    write a tick at most, rather than one per new name in the burst of
+    writes as the helper starts. Nothing once retired.</remarks>
+    """
+    with _PUBLISHED_LOCK:
+        if not _PUBLISHED_STATE["dirty"] or _PUBLISHED_STATE["retired"]:
+            return
+        _PUBLISHED_STATE["dirty"] = False
+        text = "\n".join(sorted(_PUBLISHED))
+    xbmcgui.Window(HOME_WINDOW_ID).setProperty(PUBLISHED_LIST_PROP, text)
+
+
+def clear_left_behind():
+    """
+    <summary>
+    At start: wipe what the helper of the profile before left on Home.
+    </summary>
+    <remarks>
+    Runs after the start up grace (see run()). First claims Home by
+    writing _OWN_TOKEN to OWNER_PROP, so a late stop wipe by the old helper
+    does nothing. Wipes the names in _LEFT_BEHIND, in the list on Home now,
+    and XML_SET_PROPS, sparing those this helper has already written. READY_PROP is then set through the recorder (so the stop wipe
+    takes it too), which lets Home show the helper fed parts again, and
+    this helper's own list written afresh.
+    </remarks>
+    """
+    win = xbmcgui.Window(HOME_WINDOW_ID)
+    win.setProperty(OWNER_PROP, _OWN_TOKEN)
+    with _PUBLISHED_LOCK:
+        spare = set(_PUBLISHED)
+    # the list as read at import, and as it is now: the old helper may have
+    # listed more since, and this helper has not written its own list yet
+    left = "\n".join([_LEFT_BEHIND, win.getProperty(PUBLISHED_LIST_PROP)])
+    count = wipe_published(win, left, spare=spare, extra=XML_SET_PROPS)
+    _home_window().setProperty(READY_PROP, "1")
+    with _PUBLISHED_LOCK:
+        _PUBLISHED_STATE["dirty"] = True
+    flush_published_list()
+    _dlog("profile clean: cleared {0} left from before".format(count))
+
+
+def clear_own_published():
+    """
+    <summary>
+    At stop: wipe everything this helper wrote on Home, so nothing of this
+    profile shows in the next one.
+    </summary>
+    <remarks>Called once, either as the helper retires on a profile change
+    or, if it never did, as the service stops; never after retiring, as by
+    then the list on Home may be the next profile's. Marks the helper
+    retired first, so no thread writes again. Wipes nothing when OWNER_PROP
+    names another helper: Kodi can block this one until the next profile's
+    helper has started and claimed Home. Wipes the listed names, its
+    own set (a name a race kept off the list) and XML_SET_PROPS.</remarks>
+    """
+    win = xbmcgui.Window(HOME_WINDOW_ID)
+    with _PUBLISHED_LOCK:
+        _PUBLISHED_STATE["retired"] = True
+        own = sorted(_PUBLISHED)
+        _PUBLISHED.clear()
+    owner = win.getProperty(OWNER_PROP)
+    if owner and owner != _OWN_TOKEN:
+        _dlog("profile clean: a newer helper owns Home, nothing wiped")
+        return
+    count = wipe_published(win, win.getProperty(PUBLISHED_LIST_PROP),
+                           extra=own + list(XML_SET_PROPS))
+    _dlog("profile clean: cleared {0} on the way out".format(count))
+
+
+def profile_changed(own, now):
+    """
+    <summary>
+    Say whether Kodi has moved on to another profile since this helper
+    started (PROFILE-CLEAN).
+    </summary>
+    <param name="own">System.ProfileName when this helper started.</param>
+    <param name="now">System.ProfileName now.</param>
+    <returns>True only when both are known and differ: an empty name, as
+    Kodi gives while it changes over, is not a change.</returns>
+    """
+    return bool(own) and bool(now) and own != now
+
+
 def _set_home_property(key, value):
     """
     <summary>
     Set a property on the Home window so $INFO[Window(home).Property()] sees it.
     </summary>
     """
-    xbmcgui.Window(HOME_WINDOW_ID).setProperty(key, value)
+    _home_window().setProperty(key, value)
 
 
 def _basename_no_ext(path):
@@ -3693,7 +3941,7 @@ class FunctionalHelper(xbmc.Monitor):
         not atomic, so unsynchronised worker/main-loop publishes interleave.
         </remarks>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         shown = cast[:self.CAST_MAX]
         if reset:
             win.clearProperty("%s.Count" % prefix)
@@ -3878,7 +4126,7 @@ class FunctionalHelper(xbmc.Monitor):
         show_id = self._safe_int(cmd[5:], 0)
         if show_id <= 0:
             return
-        title = xbmcgui.Window(HOME_WINDOW_ID).getProperty("show_play_title")
+        title = _home_window().getProperty("show_play_title")
         self._spawn_dialog(lambda: self._show_play_pick(show_id, title))
 
     def _show_play_pick(self, show_id, title):
@@ -4009,7 +4257,7 @@ class FunctionalHelper(xbmc.Monitor):
         one the cast strip already shows.
         </remarks>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         rule = {"and": [{"field": "actor", "operator": "is", "value": [name]}]}
         win.setProperty("ActorName", name)
         win.setProperty("ActorThumb", win.getProperty("InfoCast.%d.Thumb" % slot))
@@ -4946,7 +5194,7 @@ class FunctionalHelper(xbmc.Monitor):
             focus = xbmc.getInfoLabel("System.CurrentControlId")
             slot = self.BG_FOLLOW_TILE_IDS.get(focus)
             if slot:
-                kind = xbmcgui.Window(HOME_WINDOW_ID).getProperty("Tile.%d.Kind" % slot)
+                kind = _home_window().getProperty("Tile.%d.Kind" % slot)
             elif focus in ("9310", "9311"):
                 kind = getattr(self, "_bg_follow_last", "")
         if kind not in self.BG_FOLLOW_KINDS:
@@ -4968,7 +5216,7 @@ class FunctionalHelper(xbmc.Monitor):
         </summary>
         <param name="follow">The kind being followed, or empty.</param>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         value = "1" if follow else ""
         if win.getProperty("home_bg_follow") != value:
             win.setProperty("home_bg_follow", value)
@@ -5038,7 +5286,7 @@ class FunctionalHelper(xbmc.Monitor):
         written as empty so the XML's String.IsEmpty test reads it as no
         library item.</param>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         if win.getProperty("home_bg_fanart") != fanart:
             win.setProperty("home_bg_fanart", fanart)
         if win.getProperty("home_bg_label") != label:
@@ -5226,7 +5474,7 @@ class FunctionalHelper(xbmc.Monitor):
         Write Fav.* window properties for the given category.
         </summary>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         if category == "all" or category not in self.FAV_CATS:
             shown = list(self._fav_all)
         else:
@@ -5368,7 +5616,7 @@ class FunctionalHelper(xbmc.Monitor):
 
         if xbmc.getCondVisibility("Window.IsActive(contextmenu)"):
             return
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         focused = (xbmc.getCondVisibility("Window.IsActive(home)")
                    and not xbmc.getCondVisibility("Skin.HasSetting(hide_continue)")
                    and xbmc.getInfoLabel("System.CurrentControlId") in self.CONTINUE_LISTS)
@@ -5427,7 +5675,7 @@ class FunctionalHelper(xbmc.Monitor):
         with self._continue_lock:
             if gen != self._continue_key:
                 return
-            xbmcgui.Window(HOME_WINDOW_ID).setProperty("continue_resume", label)
+            _home_window().setProperty("continue_resume", label)
 
     def _continue_action_worker(self, cmd, dbtype, dbid):
         """
@@ -5608,7 +5856,7 @@ class FunctionalHelper(xbmc.Monitor):
         does not jump back to its first title.
         </remarks>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         for dbtype, kind in HIDDEN_KINDS.items():
             url = hidden_url(dbtype, hidden_files_of(self._hidden or {}, dbtype))
             prop = "continue_%s_path" % kind
@@ -5798,7 +6046,7 @@ class FunctionalHelper(xbmc.Monitor):
         use, so switching from a tag to a list leaves no tag rows behind.
         </remarks>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         changed = state != self._watch_state
         self._watch_state = state
         if state is None or state[0] != "tag":
@@ -5822,7 +6070,7 @@ class FunctionalHelper(xbmc.Monitor):
         <param name="items">The list records to show, in order.</param>
         <param name="listed">True while the source is a list, so a count of 0 means empty rather than off.</param>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         used_before = len(self._watch_items)
         self._watch_items = list(items)
         for i in range(max(len(items), used_before)):
@@ -5979,7 +6227,7 @@ class FunctionalHelper(xbmc.Monitor):
             path = self._like_path(choice, xbmc.getInfoLabel("ListItem.DBType").lower())
         if path != self._like_shown:
             self._like_shown = path
-            win = xbmcgui.Window(HOME_WINDOW_ID)
+            win = _home_window()
             if path:
                 win.setProperty("InfoLikePath", path)
             else:
@@ -6065,9 +6313,9 @@ class FunctionalHelper(xbmc.Monitor):
         if name != self._studio_shown:
             self._studio_shown = name
             if name:
-                xbmcgui.Window(HOME_WINDOW_ID).setProperty("InfoStudio", name)
+                _home_window().setProperty("InfoStudio", name)
             else:
-                xbmcgui.Window(HOME_WINDOW_ID).clearProperty("InfoStudio")
+                _home_window().clearProperty("InfoStudio")
 
     def _studio_offer(self, on):
         """
@@ -6263,7 +6511,7 @@ class FunctionalHelper(xbmc.Monitor):
         <param name="items">The list records to show, in order.</param>
         <param name="listed">True while the row's source is a list.</param>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         used_before = len(self._widget_items[row])
         self._widget_items[row] = list(items)
         for i in range(max(len(items), used_before)):
@@ -6453,7 +6701,7 @@ class FunctionalHelper(xbmc.Monitor):
         """
         import base64
         import hashlib
-        home = xbmcgui.Window(HOME_WINDOW_ID)
+        home = _home_window()
         try:
             import colophon_art
             path = xbmcvfs.translatePath(self.DEDICATION_FILE)
@@ -6512,7 +6760,7 @@ class FunctionalHelper(xbmc.Monitor):
         Engage's countdown.
         </remarks>
         """
-        home = xbmcgui.Window(HOME_WINDOW_ID)
+        home = _home_window()
         slots = []
         for n in range(1, COMING_UP_SLOTS + 1):
             label = home.getProperty("Engage.Next.{0}.Label".format(n)).strip()
@@ -6666,7 +6914,7 @@ class FunctionalHelper(xbmc.Monitor):
         menu row when no line has one.
         </remarks>
         """
-        home = xbmcgui.Window(HOME_WINDOW_ID)
+        home = _home_window()
         for number in order:
             kind = home.getProperty("ComingUp.{0}.Kind".format(number))
             if kind == "item":
@@ -6702,7 +6950,7 @@ class FunctionalHelper(xbmc.Monitor):
         hidden = (xbmc.getCondVisibility("Skin.HasSetting(hide_continue)")
                   or xbmc.getCondVisibility("Skin.HasSetting(hide_nextup)"))
         if hidden:
-            if self._nextup_items or xbmcgui.Window(HOME_WINDOW_ID).getProperty("NextUp.Count"):
+            if self._nextup_items or _home_window().getProperty("NextUp.Count"):
                 self._nextup_publish([], looked_up=False)
             self._nextup_last = 0.0
             return
@@ -6822,7 +7070,7 @@ class FunctionalHelper(xbmc.Monitor):
         they change. An episode with no file cannot be named and is left out.
         </remarks>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         items = [it for it in items if it.get("file")]
         url = nextup_url([it["file"] for it in items])
         with self._nextup_lock:
@@ -7584,7 +7832,7 @@ class FunctionalHelper(xbmc.Monitor):
     def _lists_publish_locked(self):
         """<summary>Body of _lists_publish; the caller holds
         _lists_pub_lock.</summary>"""
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         with self._lists_lock:
             lists = list(self._lists or [])
         shown = lists[:self.LISTS_MAX]
@@ -7638,7 +7886,7 @@ class FunctionalHelper(xbmc.Monitor):
         that index names no list. Recording 0 instead made an empty Lists
         screen look permanently out of date to update_lists, which then
         rewrote seven properties on every tick for as long as it was open.</remarks>"""
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         with self._lists_lock:
             lists = list(self._lists or [])
         lst = lists[idx - 1] if 0 < idx <= len(lists) else None
@@ -7861,7 +8109,7 @@ class FunctionalHelper(xbmc.Monitor):
         """<summary>Read and clear the list_item_* Home properties the
         context button wrote.</summary>
         <returns>A clean item record or None.</returns>"""
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         raw = {}
         for key in self.LIST_ITEM_PROPS:
             prop = "list_item_" + key
@@ -8987,7 +9235,7 @@ class FunctionalHelper(xbmc.Monitor):
             with self._lists_lock:
                 lists = list(self._lists or [])
         tied = next((l["name"] for l in lists if l.get("radarr")), "")
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         win.setProperty("Radarr.Url", cfg["url"] or _L(31586))
         win.setProperty("Radarr.Key", _L(31585) if cfg["key"] else _L(31586))
         win.setProperty("Radarr.List", tied or _L(31588))
@@ -9515,7 +9763,7 @@ class FunctionalHelper(xbmc.Monitor):
         used_before = len(self._genre_pick_state[0]) if self._genre_pick_state else 0
         self._genre_pick_state = state
         names, ticked = state if state else ((), ())
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         for i in range(max(len(names), used_before)):
             key = "GenrePick.%d." % (i + 1)
             if i < len(names):
@@ -11738,7 +11986,7 @@ class FunctionalHelper(xbmc.Monitor):
         with self._sleep_lock:
             if not self._sleep_queue:
                 return  # disarmed on another thread since the loop looked
-            if xbmcgui.Window(HOME_WINDOW_ID).getProperty("sleep_remaining") != self._sleep_published:
+            if _home_window().getProperty("sleep_remaining") != self._sleep_published:
                 _set_home_property("sleep_remaining", self._sleep_published)
             if self._sleep_queue_stopped:
                 _dlog("sleep timer: the queue's last item was stopped by hand")
@@ -12348,7 +12596,7 @@ class FunctionalHelper(xbmc.Monitor):
         legacy_hidden = {"movies": hide_movies, "tvshows": hide_tv, "music": hide_music,
                          "pictures": hide_pics, "weather": not show_weather, "lists": hide_lists,
                          "stats": hide_stats or not has_stats, "none": True}
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         shown = 0
         for n, (kind, label, fav) in enumerate(raw, 1):
             default = self.TILE_DEFAULTS[n - 1]
@@ -12441,7 +12689,7 @@ class FunctionalHelper(xbmc.Monitor):
         </remarks>
         """
         is_master = self._is_master_profile()
-        xbmcgui.Window(HOME_WINDOW_ID).setProperty(
+        _home_window().setProperty(
             "profile_is_master", "1" if is_master else "")
         path = xbmcvfs.translatePath(self.MASTER_SETTINGS_FILE)
         profile = xbmc.getInfoLabel("System.ProfileName")
@@ -12722,7 +12970,7 @@ class FunctionalHelper(xbmc.Monitor):
         and times it from its own first sight of it.
         </remarks>
         """
-        if not xbmcgui.Window(HOME_WINDOW_ID).getProperty("profile_switching"):
+        if not _home_window().getProperty("profile_switching"):
             self._profile_switch_at = None
             return
         now = time.time()
@@ -12730,7 +12978,7 @@ class FunctionalHelper(xbmc.Monitor):
             self._profile_switch_at = now
         elif now - self._profile_switch_at >= self.PROFILE_SWITCH_LOCK_SECS:
             self._profile_switch_at = None
-            xbmcgui.Window(HOME_WINDOW_ID).clearProperty("profile_switching")
+            _home_window().clearProperty("profile_switching")
 
     def _profile_switch(self):
         """
@@ -12746,7 +12994,7 @@ class FunctionalHelper(xbmc.Monitor):
         kept out of the log.
         </remarks>
         """
-        win = xbmcgui.Window(HOME_WINDOW_ID)
+        win = _home_window()
         if win.getProperty("profile_switching"):
             return
         win.setProperty("profile_switching", "1")
@@ -12776,7 +13024,8 @@ class FunctionalHelper(xbmc.Monitor):
         <summary>
         Worker: check this box is ready for Kids and Adult modes, show what is
         ready, missing or could not be checked, then offer one switch into the
-        Kids profile to finish.
+        Kids profile to finish. With an Adult profile chosen, Kodi's login
+        screen being off is a missing row (32086) and the box is not ready.
         </summary>
         <remarks>
         Master profile only. The skin cannot create profiles, Jellyfin users
@@ -12784,7 +13033,9 @@ class FunctionalHelper(xbmc.Monitor):
         own files are read from here: guisettings.xml for the skin, the
         Addons database for the Jellyfin add-on being on, the add-on's
         settings for Add-on paths, the skin's radarr.json for a key, and
-        profiles.xml for the lock ticks. Nothing is written and no profile
+        profiles.xml for the lock ticks; System.HasLoginScreen for Adult,
+        since with the login screen off Kodi starts in the last profile used
+        without asking its code. Nothing is written and no profile
         name reaches the log. The switch at the end is review point 2: the
         first start in Kids applies the flags.
         </remarks>
@@ -12812,6 +13063,13 @@ class FunctionalHelper(xbmc.Monitor):
                 # Kids is ready only when every check could be made: a new
                 # profile with no files yet reads as unknown, not as ready.
                 ready = ready and state != "missing" and not (is_kids and state == "unknown")
+            if not is_kids:
+                # PROFILE-CLEAN, 07/12/2026: with the login screen off Kodi
+                # starts in the last profile used without asking its code
+                # (checked live), so an Adult box must keep it on.
+                login = xbmc.getCondVisibility("System.HasLoginScreen")
+                rows.append(("    " + _L(32086), "ok" if login else "missing"))
+                ready = ready and login
         words = {"ok": _L(32076), "missing": _L(32077), "unknown": _L(32078), "off": _L(32062)}
         lines = ["{0}: {1}".format(text, words[state]) for text, state in rows]
         lines += ["", _L(32079), "", _L(32080), "", _L(32081), "", _L(32082), "", _L(32083)]
@@ -13230,7 +13488,7 @@ class FunctionalHelper(xbmc.Monitor):
                 _dlog("wallpaper accent: {0} is not installed, offering it".format(self.WALL_ADDON))
                 self._spawn_dialog(self._wall_offer)
             return
-        source = xbmcgui.Window(HOME_WINDOW_ID).getProperty("home_bg_fanart").strip()
+        source = _home_window().getProperty("home_bg_fanart").strip()
         if not source and xbmc.getInfoLabel("Skin.String(bg_mode)") == "image":
             source = xbmc.getInfoLabel("Skin.String(home_background)").strip()
         colour = self._wall_cache.get(source) if source else ""
@@ -13451,7 +13709,7 @@ class FunctionalHelper(xbmc.Monitor):
         the next tick instead of waiting for the theme to change.
         </remarks>
         """
-        home = xbmcgui.Window(HOME_WINDOW_ID)
+        home = _home_window()
         if home.getProperty(key) == value:
             return
         if value:
@@ -13981,7 +14239,7 @@ class FunctionalHelper(xbmc.Monitor):
             # its slot number, so two rows ticked inside a second are two
             # different commands for _take_command's repeat guard.
             slot = self._safe_int(value[len(self.GENRE_TOGGLE) + 1:], 0)
-            name = xbmcgui.Window(HOME_WINDOW_ID).getProperty("GenrePick.%d.Label" % slot) if slot > 0 else ""
+            name = _home_window().getProperty("GenrePick.%d.Label" % slot) if slot > 0 else ""
             if not name:
                 return
             # DECADE-GENRES-FIX: Container.Update lands a moment later, so a
@@ -14859,8 +15117,16 @@ def run():
     A construction failure is logged as fatal and the service returns. The
     three second grace before the first property write follows two crash
     dumps that coincided with writes during the Startup to Home transition.
-    Fast tickers run every loop and slow ones every SLOW_EVERY loops, each
-    handler under its own guard, see _run_handlers.
+    After the grace, clear_left_behind wipes what the profile before left on
+    Home and raises READY_PROP (PROFILE-CLEAN). Each loop first checks the
+    profile: once System.ProfileName has changed, the helper stops the lists
+    API and the phone page, wipes what it published, runs no more handlers
+    and only waits to be stopped; until
+    then it raises READY_PROP again if a skin reload cleared it. Fast tickers
+    run every loop and slow ones every SLOW_EVERY loops, each handler under
+    its own guard, see _run_handlers. On the way out a helper that never
+    retired stops the lists API and the phone page and wipes; one that
+    retired does nothing more.
     </remarks>
     """
     version = xbmc.getInfoLabel("System.AddonVersion(skin.functional)")
@@ -14883,6 +15149,12 @@ def run():
     # before touching it.
     if helper.waitForAbort(3):
         return
+    # PROFILE-CLEAN: first, wipe what the profile before left on Home. An
+    # error here must not stop the service.
+    try:
+        clear_left_behind()
+    except Exception:  # noqa: BLE001
+        _dlog("profile clean: start wipe failed:\n" + traceback.format_exc(), xbmc.LOGWARNING)
     # Once, after the grace: a file write and one Home property.
     helper.write_dedication()
     # HIDE-CONTINUE: Home's Continue rows leave out what was hidden before.
@@ -14890,7 +15162,7 @@ def run():
     # START-BADGE: a badge left up by a service that stopped mid count would
     # never be taken down by this one, which never raised it. Written only
     # when there is something to clear, and after the grace like the rest.
-    if xbmcgui.Window(HOME_WINDOW_ID).getProperty("start_badge"):
+    if _home_window().getProperty("start_badge"):
         _set_home_property("start_badge", "")
 
     # Polling loop for things Kodi doesn't notify on (focused item changes etc.).
@@ -15012,7 +15284,33 @@ def run():
     # ids until the service was restarted. Nothing runs until this skin is
     # live, and the pause is logged once each way.
     live = None
+    # PROFILE-CLEAN: Kodi stops this service only after the next profile is
+    # up (seen live: about two seconds into it), so the helper notices the
+    # change itself, wipes at once and publishes nothing more.
+    own_profile = xbmc.getInfoLabel("System.ProfileName")
+    retired = False
     while not helper.abortRequested():
+        if retired:
+            if helper.waitForAbort(FunctionalHelper.POLL_SECS):
+                break
+            continue
+        now_profile = xbmc.getInfoLabel("System.ProfileName")
+        if not own_profile:
+            # Kodi gave no name as this helper started; take the first one seen
+            own_profile = now_profile
+        if profile_changed(own_profile, now_profile):
+            # the lists API and the phone page go now, while the discovery
+            # property is still this profile's to clear, then the wipe
+            lists_api.stop()
+            helper._phone_stop()
+            clear_own_published()
+            retired = True
+            _dlog("profile clean: profile changed, publishing stopped")
+            continue
+        flush_published_list()
+        if not _home_window().getProperty(READY_PROP):
+            # a skin reload that ran Startup.xml again clears the flag
+            _home_window().setProperty(READY_PROP, "1")
         is_live = xbmc.getSkinDir() == "skin.functional"
         if is_live != live:
             # SKIN-SWITCH: the colour set waits for a switch to settle
@@ -15039,8 +15337,13 @@ def run():
             break
     # The discovery property goes first inside stop(), so JellyStat stops
     # sending before the socket closes.
-    lists_api.stop()
-    helper._phone_stop()
+    # PROFILE-CLEAN: a helper that retired has already stopped these and
+    # wiped; doing it again now could clear the next profile's own values,
+    # as Kodi stops this service only after the next profile is up.
+    if not retired:
+        lists_api.stop()
+        helper._phone_stop()
+        clear_own_published()
     _dlog("service shutting down")
 
 

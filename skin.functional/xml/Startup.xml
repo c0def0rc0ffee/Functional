@@ -13,6 +13,15 @@
 	     the user's configured startup window (Settings > Interface > Startup).
 	     ReplaceWindow, not ActivateWindow: the splash must not stay in the
 	     back-stack, or pressing Back on Home would bounce through it again. -->
+	<!-- PROFILE-CLEAN, 07/12/2026: every profile opens here, and Home's
+	     properties survive a profile switch, so the background picture the
+	     profile before was showing goes before anything draws. The helper
+	     wipes the rest (service.py, clear_own_published and
+	     clear_left_behind). functional_ready goes too, so Home's helper fed
+	     parts wait until this profile's helper has wiped ($EXP[helper_ready]). -->
+	<onload>ClearProperty(functional_ready,home)</onload>
+	<onload>ClearProperty(home_bg_fanart,home)</onload>
+	<onload>ClearProperty(home_bg_label,home)</onload>
 	<onload condition="Skin.HasSetting(hide_loading)">ReplaceWindow($INFO[System.StartupWindow])</onload>
 	<onload condition="!Skin.HasSetting(hide_loading)">AlarmClock(loadhome,ReplaceWindow($INFO[System.StartupWindow]),0:01,silent)</onload>
 

@@ -4013,7 +4013,7 @@ msgid "Adult Mode"
 msgstr ""
 
 msgctxt "#32059"
-msgid "Picks the profile kept for grown ups only, behind its own lock code. It hides nothing. The choice is made here in the master profile and works on this box only. Needs a master lock code.[CR]Where: the chosen profile."
+msgid "Picks the profile kept for grown ups only, behind its own lock code. It hides nothing. The choice is made here in the master profile and works on this box only. Needs a master lock code, and Kodi's login screen on, or Kodi starts in Adult without its code after an adult last used it.[CR]Where: the chosen profile."
 msgstr ""
 
 msgctxt "#32060"
@@ -4118,4 +4118,8 @@ msgstr ""
 
 msgctxt "#32085"
 msgid "Not ready yet: put right what is missing above, then run this again."
+msgstr ""
+
+msgctxt "#32086"
+msgid "Kodi's login screen on, so Kodi never starts in Adult without its code"
 msgstr ""

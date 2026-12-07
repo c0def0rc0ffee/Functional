@@ -200,6 +200,10 @@
 	     <remarks>DialogContextMenu.xml then hides Kodi's rows and the skin's own,
 	     shows only kids_menu_play's rows, and closes when they have nothing to
 	     offer.</remarks> -->
+	<!-- PROFILE-CLEAN, 07/12/2026: <summary>This profile's helper has wiped
+	     what the profile before left on Home; until then Home's helper fed parts
+	     stay hidden, so nothing of another profile shows.</summary> -->
+	<expression name="helper_ready">!String.IsEmpty(Window(home).Property(functional_ready))</expression>
 	<expression name="kids_menu">$EXP[kids_hide] + ![String.IsEqual(Control.GetLabel(1002),$LOCALIZE[12021]) + !Control.IsVisible(1003)] + !$EXP[continue_menu]</expression>
 	<!-- KIDS-MENU: <summary>The item under the menu is a film or an episode in the
 	     library screen, the only things a child's menu can play.</summary> -->

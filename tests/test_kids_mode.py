@@ -732,9 +732,114 @@ def test_setup(service):
     check(dict(service.profile_checks(None, True, {}.get, lambda _f, _a: True)).get(32074) == "unknown",
           "a profile not found is all unknown")
     po = open(PO).read()
-    for sid in range(32064, 32086):
+    for sid in range(32064, 32087):
         check('msgctxt "#%d"' % sid in po, "string %d is in strings.po" % sid)
 
+
+
+def test_profile_clean(service):
+    """<summary>Checks nothing a helper writes on Home outlives its profile: every write is noted, and both the stop and the next start wipe it, sparing only the Profile button's lockout.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_profile_clean")
+
+    def reset():
+        """<summary>Fresh recorder state and an empty Home.</summary>"""
+        PUBLISHED.clear()
+        service._PUBLISHED.clear()
+        service._PUBLISHED_STATE.update({"dirty": False, "retired": False})
+
+    reset()
+    home = service._home_window()
+    home.setProperty("Tile.1.Label", "Films")
+    home.setProperty("Radarr.Url", "http://example.invalid")
+    service._set_home_property("home_bg_fanart", "art.jpg")
+    check(service.PUBLISHED_LIST_PROP not in PUBLISHED, "the list is not rewritten on every new name")
+    service.flush_published_list()
+    listed = PUBLISHED.get(service.PUBLISHED_LIST_PROP, "").splitlines()
+    check(listed == ["Radarr.Url", "Tile.1.Label", "home_bg_fanart"], "one flush lists every name written")
+    # A name a race kept off the list is still wiped, and so are the XML's own hand overs.
+    service._PUBLISHED.add("NextCard.Title")
+    PUBLISHED.update({"NextCard.Title": "x", "list_item_label": "x", "show_play_title": "x", "profile_switching": "1"})
+    service.clear_own_published()
+    check(sorted(PUBLISHED) == ["profile_switching"], "the stop wipe leaves only the lockout")
+    check(not service._PUBLISHED and service._PUBLISHED_STATE["retired"], "and forgets its names and retires")
+    home.setProperty("Tile.1.Label", "late")
+    service.flush_published_list()
+    check(sorted(PUBLISHED) == ["profile_switching"], "a retired helper writes nothing more, late threads included")
+    # A helper stopped before it could wipe: the next one wipes at its start.
+    reset()
+    PUBLISHED.update({"NextUp.Count": "3", "Watchlist.1.Label": "x", "profile_switching": "1", "list_item_file": "x"})
+    service._LEFT_BEHIND = "\n".join(["NextUp.Count", "Watchlist.1.Label", "profile_switching", ""])
+    home.setProperty("NextUp.Count", "1")
+    service.clear_left_behind()
+    check(PUBLISHED.get("NextUp.Count") == "1", "a name this helper already wrote is spared")
+    check("Watchlist.1.Label" not in PUBLISHED and "list_item_file" not in PUBLISHED
+          and PUBLISHED.get("profile_switching") == "1",
+          "the rest left from before goes, the XML's hand overs with it, the lockout stays")
+    check(PUBLISHED.get(service.PUBLISHED_LIST_PROP) == "NextUp.Count\nfunctional_ready",
+          "the list is this helper's own again, the ready flag on it so the stop wipe takes it too")
+    check(PUBLISHED.get(service.READY_PROP) == "1", "the start wipe raises the ready flag")
+    check(PUBLISHED.get(service.OWNER_PROP) == service._OWN_TOKEN, "the start wipe claims Home with this helper's token")
+    # Kodi blocked the old helper until the new one had claimed Home: its late stop wipe must do nothing.
+    reset()
+    PUBLISHED.update({service.OWNER_PROP: "newer", "Tile.1.Label": "theirs",
+                      service.PUBLISHED_LIST_PROP: "Tile.1.Label", "list_item_label": "theirs"})
+    service._PUBLISHED.add("Tile.1.Label")
+    service.clear_own_published()
+    check(PUBLISHED.get("Tile.1.Label") == "theirs" and PUBLISHED.get("list_item_label") == "theirs"
+          and PUBLISHED.get(service.PUBLISHED_LIST_PROP) == "Tile.1.Label",
+          "a late stop wipe leaves the newer helper's values alone")
+    check(service._PUBLISHED_STATE["retired"], "and still retires")
+    # Names the old helper listed after this one loaded are caught from the list on Home.
+    reset()
+    service._LEFT_BEHIND = ""
+    PUBLISHED.update({service.PUBLISHED_LIST_PROP: "Widget.1.1.Label", "Widget.1.1.Label": "late"})
+    service.clear_left_behind()
+    check("Widget.1.1.Label" not in PUBLISHED, "a name listed after the import is wiped too")
+    check(service.published_names("a\n\nfunctional_published\nprofile_switching\nb") == ["a", "b"],
+          "blanks, the list itself and the lockout are never wiped")
+    PUBLISHED.clear()
+    service._PUBLISHED.clear()
+    text = open(os.path.join(os.path.dirname(XML), "service.py")).read()
+    check(text.count("xbmcgui.Window(HOME_WINDOW_ID)") == 5,
+          "every other Home write goes through the recorder")
+    run_body = text[text.index("\ndef run():"):]
+    check(run_body.index("clear_left_behind()") < run_body.index("helper.write_dedication()"),
+          "the start wipe comes before anything is published")
+    tail = run_body[run_body.index("    if not retired:\n        lists_api.stop()"):]
+    check(tail.index("clear_own_published()") < tail.index('_dlog("service shutting down")'),
+          "the stop wipe runs as the service ends, and only if the helper never retired")
+    check(run_body.index("clear_own_published()") < run_body.index("retired = True"),
+          "the profile change wipes and retires before anything else runs")
+    start = parse("Startup.xml")
+    loads = [(n.text or "").strip() for n in start.findall("onload")]
+    check(loads[:3] == ["ClearProperty(functional_ready,home)", "ClearProperty(home_bg_fanart,home)",
+                        "ClearProperty(home_bg_label,home)"],
+          "Startup clears the ready flag and the background picture before handing over")
+    check(service.profile_changed("A", "B") and not service.profile_changed("A", "A")
+          and not service.profile_changed("A", "") and not service.profile_changed("", "B"),
+          "only a known, different profile name counts as a change")
+    check(run_body.index("profile_changed(own_profile") < run_body.index("_run_handlers(fast, failures)"),
+          "the change is checked before any handler runs")
+    reset()
+    inc = parse("Includes.xml")
+    exprs = {e.get("name"): (e.text or "").strip() for e in inc.iter("expression")}
+    check(exprs.get("helper_ready") == "!String.IsEmpty(Window(home).Property(functional_ready))", "helper_ready expression")
+    home_xml = open(os.path.join(XML, "Home.xml")).read()
+    check(home_xml.count("<visible>$EXP[helper_ready]</visible>") == 4
+          and "<visible>$EXP[engage_list_shown] + $EXP[helper_ready]</visible>" in home_xml,
+          "captions, hero, menu with its rows, the Continue tabs and Coming Up wait for the helper")
+
+
+def test_setup_login(service):
+    """<summary>Checks the guided setup marks Adult not ready while Kodi's login screen is off.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_setup_login")
+    text = open(os.path.join(os.path.dirname(XML), "service.py")).read()
+    body = text[text.index("    def _profile_setup(self):"):text.index("    HOME_FOCUS_TICKS")]
+    check('xbmc.getCondVisibility("System.HasLoginScreen")' in body and "_L(32086)" in body
+          and "ready = ready and login" in body, "Adult needs the login screen on to be ready")
+    check(body.index("if not is_kids:") < body.index("_L(32086)"), "only for Adult")
 
 def main():
     """<summary>Runs every test and exits non zero on any failure.</summary>"""
@@ -753,6 +858,8 @@ def main():
     test_parent_mode(service)
     test_profile_button(service)
     test_setup(service)
+    test_profile_clean(service)
+    test_setup_login(service)
     if FAILURES:
         print("test_kids_mode: %d check(s) failed" % len(FAILURES))
         sys.exit(1)
