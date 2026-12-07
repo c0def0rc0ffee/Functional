@@ -575,7 +575,7 @@ def test_kids_play(service):
     for bad in ("library://video/", "videodb://tvshows/", "videodb://movies/", "videodb://",
                 "videodb://tvshows/actors/", "videodb://movies/studios/", "library://video/movies/",
                 "library://video_flat/", "sources://video/", "plugin://plugin.video.jellyfin/", "addons://sources/video/",
-                "special://profile/playlists/video/", "special://skin/", "/home/x/films/", "smb://box/films/"):
+                "special://profile/playlists/video/", "special://skin/", "/media/films/", "smb://box/films/"):
         check(not service.kids_path_allowed(bad, allowed), "outside the fence: " + bad)
 
 
