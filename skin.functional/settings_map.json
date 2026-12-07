@@ -1,0 +1,3203 @@
+{
+ "format": 1,
+ "source": "SkinSettings.xml",
+ "pages": [
+  {
+   "key": "overall",
+   "id": "7003",
+   "label": "Overall",
+   "help": "Overall: the accent colour, seasonal themes, where notifications appear, logging for fault finding, and a backup of every setting on these pages.",
+   "rows": [
+    {
+     "id": "7300",
+     "label": "Accent Colour",
+     "heading": "THEME",
+     "help": "The accent for focus, headings and rules: eight presets, Wallpaper (follows the background picture) or your own.\nWhere: every screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "accent_color",
+     "values": [
+      {
+       "value": "red",
+       "label": "Red"
+      },
+      {
+       "value": "green",
+       "label": "Green"
+      },
+      {
+       "value": "orange",
+       "label": "Orange"
+      },
+      {
+       "value": "amber",
+       "label": "Amber"
+      },
+      {
+       "value": "purple",
+       "label": "Purple"
+      },
+      {
+       "value": "teal",
+       "label": "Teal"
+      },
+      {
+       "value": "pink",
+       "label": "Pink"
+      },
+      {
+       "value": "wallpaper",
+       "label": "Wallpaper"
+      },
+      {
+       "value": "custom",
+       "label": "Custom",
+       "when": "!String.IsEmpty(Skin.String(accent_custom))"
+      },
+      {
+       "value": "blue",
+       "label": "Blue"
+      }
+     ],
+     "empty_label": "Blue"
+    },
+    {
+     "id": "7336",
+     "label": "Colours",
+     "heading": "THEME",
+     "help": "Default, the dark set; Light, pale panels and dark text; Dim, a softer dark. Video keeps its dark glass.\nWhere: every panel and dialog.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "colour_theme",
+     "values": [
+      {
+       "value": "light",
+       "label": "Light"
+      },
+      {
+       "value": "dim",
+       "label": "Dim"
+      },
+      {
+       "value": "",
+       "label": "Default"
+      }
+     ],
+     "empty_label": "Default",
+     "pictures": [
+      "preview/colour_theme_default.png",
+      "preview/colour_theme_dim.png",
+      "preview/colour_theme_light.png"
+     ]
+    },
+    {
+     "id": "7320",
+     "label": "Custom Accent Colour…",
+     "heading": "THEME",
+     "help": "Opens Kodi's colour picker to choose any accent colour. Cancelling leaves the accent as it was.\nWhere: every screen of the skin.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's colour picker"
+    },
+    {
+     "id": "7321",
+     "label": "",
+     "heading": "THEME",
+     "help": "",
+     "enable": null,
+     "kind": "hidden",
+     "reason": "focus relay after the colour picker, not a setting"
+    },
+    {
+     "id": "7333",
+     "label": "Text on Accent",
+     "heading": "THEME",
+     "help": "Colours the text on a focused row, button or badge to suit the accent. White always, or Auto: dark text on a light accent such as Amber, Orange or a light custom colour, white on the rest.\nWhere: every screen of the skin, wherever text sits on the accent colour.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "accent_text",
+     "values": [
+      {
+       "value": "",
+       "label": "White"
+      },
+      {
+       "value": "auto",
+       "label": "Auto"
+      }
+     ],
+     "empty_label": "White",
+     "pictures": [
+      "preview/accent_text_auto.png",
+      "preview/accent_text_default.png"
+     ]
+    },
+    {
+     "id": "7301",
+     "label": "Notification Position",
+     "heading": "NOTIFICATIONS",
+     "help": "Chooses the corner or edge where notifications and background progress bars appear.\nWhere: pop up notifications, on any screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "notification_position",
+     "values": [
+      {
+       "value": "bc",
+       "label": "Bottom Centre"
+      },
+      {
+       "value": "bl",
+       "label": "Bottom Left"
+      },
+      {
+       "value": "tl",
+       "label": "Top Left"
+      },
+      {
+       "value": "tc",
+       "label": "Top Centre"
+      },
+      {
+       "value": "tr",
+       "label": "Top Right"
+      },
+      {
+       "value": "br",
+       "label": "Bottom Right"
+      }
+     ],
+     "empty_label": "Bottom Right"
+    },
+    {
+     "id": "7330",
+     "label": "Theme",
+     "heading": "SEASONAL THEMES",
+     "help": "Picks a theme by hand: Halloween, Devil's Night, Christmas, Christmas Eve or off.\nWhere: the colours and seasonal scenery on every screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "theme",
+     "values": [
+      {
+       "value": "halloween",
+       "label": "Halloween"
+      },
+      {
+       "value": "devilsnight",
+       "label": "Devil's Night"
+      },
+      {
+       "value": "christmas",
+       "label": "Christmas"
+      },
+      {
+       "value": "christmaseve",
+       "label": "Christmas Eve"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off",
+     "pictures": [
+      "preview/theme_christmas.png",
+      "preview/theme_christmaseve.png",
+      "preview/theme_default.png",
+      "preview/theme_devilsnight.png",
+      "preview/theme_halloween.png"
+     ]
+    },
+    {
+     "id": "7331",
+     "label": "Halloween every year, 29 to 31 October",
+     "heading": "SEASONAL THEMES",
+     "help": "Turns the Halloween theme on by itself from 29 to 31 October each year.\nWhere: the colours and seasonal scenery on every screen.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "theme_seasonal_off",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/theme_seasonal_off_off.png",
+      "preview/theme_seasonal_off_on.png"
+     ]
+    },
+    {
+     "id": "7332",
+     "label": "Christmas every year, first Saturday of December to Boxing Day",
+     "heading": "SEASONAL THEMES",
+     "help": "Turns the Christmas theme on by itself from the first Saturday of December to Boxing Day.\nWhere: the colours and seasonal scenery on every screen.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "theme_christmas_off",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/theme_christmas_off_off.png",
+      "preview/theme_christmas_off_on.png"
+     ]
+    },
+    {
+     "id": "7341",
+     "label": "Christmas Snow",
+     "heading": "SEASONAL THEMES",
+     "help": "Shows the snow falling in the Christmas theme. Off leaves the scene still, with the frost, tree lights and sleigh as they are.\nWhere: the Christmas scenery on every screen.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "theme_snow_off",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7342",
+     "label": "Snow Speed",
+     "heading": "SEASONAL THEMES",
+     "help": "How fast the Christmas snow falls: Normal, Fast, Very slow or Slow. Normal is a gentle drift; Fast is the rate the snow had before this setting.\nWhere: the Christmas scenery on every screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "theme_snow_speed",
+     "values": [
+      {
+       "value": "fast",
+       "label": "Fast"
+      },
+      {
+       "value": "veryslow",
+       "label": "Very slow"
+      },
+      {
+       "value": "slow",
+       "label": "Slow"
+      },
+      {
+       "value": "",
+       "label": "Normal"
+      }
+     ],
+     "empty_label": "Normal"
+    },
+    {
+     "id": "7317",
+     "label": "Reduce Motion",
+     "heading": "MOTION AND PREVIEW",
+     "help": "Turns off the slide and fade effects when windows, menus and pop-ups open, close, appear or go, so everything changes in one step. The seasonal theme decorations keep their own switches.\nWhere: every screen, dialog and pop-up in the skin.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "reduce_motion",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7322",
+     "label": "Preview Settings",
+     "heading": "MOTION AND PREVIEW",
+     "help": "Shows what the focused setting does, under this help: a small live copy of your Home screen with the part that changes outlined, and a switch shown the other way round so you see what OK would do. Settings on other screens show a picture instead: the large one is what OK would give, the small one how it is now.\nWhere: Skin Settings, under the help text.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "settings_preview",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7310",
+     "label": "Debug Logging",
+     "heading": "DIAGNOSTICS",
+     "help": "Writes a detailed skin log for fault finding, alongside Kodi's own log.\nWhere: nothing on screen, a file named skin.functional-debug.log.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "debug_logging",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7311",
+     "label": "Log Folder…",
+     "heading": "DIAGNOSTICS",
+     "help": "Chooses the folder the debug log is written to.\nWhere: nothing on screen, the debug log file.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's folder browser"
+    },
+    {
+     "id": "7312",
+     "label": "Reset Log Folder to Default",
+     "heading": "DIAGNOSTICS",
+     "help": "Puts the debug log back in Kodi's temp folder.\nWhere: nothing on screen, the debug log file.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "clears the log folder chosen on the TV"
+    },
+    {
+     "id": "7208",
+     "label": "Filter Debug Overlay",
+     "heading": "DIAGNOSTICS",
+     "help": "Draws the active library filter state over the library lists, as a troubleshooting aid.\nWhere: the video library screens.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "filter_debug",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/filter_debug_off.png",
+      "preview/filter_debug_on.png"
+     ]
+    },
+    {
+     "id": "7338",
+     "label": "Export Log…",
+     "heading": "DIAGNOSTICS",
+     "help": "Writes a copy of Kodi's log to a folder you choose with addresses, hosts, home paths, names and keys taken out, for sending with a fault report. Saved where you pick and sent nowhere else.\nWhere: the folder you pick.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "runs on the TV"
+    },
+    {
+     "id": "7314",
+     "label": "Back Up Now",
+     "heading": "SKIN SETTINGS BACKUP",
+     "help": "Takes a fresh copy of every skin setting now. A copy is also kept up to date by itself.\nWhere: nothing on screen, the skin's own backup.",
+     "enable": null,
+     "kind": "action",
+     "name": "backup"
+    },
+    {
+     "id": "7315",
+     "label": "Restore from Backup",
+     "heading": "SKIN SETTINGS BACKUP",
+     "help": "Puts every skin setting back from the backup, after asking first. The skin then reloads.\nWhere: every page of these settings.",
+     "enable": "!String.IsEmpty(Skin.String(settings_backup_when))",
+     "kind": "tv",
+     "reason": "restoring a backup is done on the TV"
+    },
+    {
+     "id": "7337",
+     "label": "Open the Guide",
+     "heading": "GUIDE",
+     "help": "A guide to the skin on the screen: getting around, Home, the library and the player, then every setting page by page.\nWhere: its own window.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "opens a window on the TV"
+    },
+    {
+     "id": "7900",
+     "label": "",
+     "heading": "GUIDE",
+     "help": "",
+     "enable": null,
+     "kind": "hidden",
+     "reason": "the About strip, not a setting"
+    }
+   ]
+  },
+  {
+   "key": "mainmenu",
+   "id": "7006",
+   "label": "Main Menu",
+   "help": "Main Menu: the eight tiles on Home, where the menu and the corner bar sit, and which round icons the corner bar carries.",
+   "rows": [
+    {
+     "id": "7151",
+     "label": "Tile 1",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile1",
+     "values": [
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "movies",
+       "label": "Movies"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7161",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile1_label"
+    },
+    {
+     "id": "7171",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7152",
+     "label": "Tile 2",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile2",
+     "values": [
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      },
+      {
+       "value": "movies",
+       "label": "Movies"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7162",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile2_label"
+    },
+    {
+     "id": "7172",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7153",
+     "label": "Tile 3",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile3",
+     "values": [
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      },
+      {
+       "value": "movies",
+       "label": "Movies"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7163",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile3_label"
+    },
+    {
+     "id": "7173",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7154",
+     "label": "Tile 4",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile4",
+     "values": [
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      },
+      {
+       "value": "movies",
+       "label": "Movies"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7164",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile4_label"
+    },
+    {
+     "id": "7174",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7155",
+     "label": "Tile 5",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile5",
+     "values": [
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      },
+      {
+       "value": "movies",
+       "label": "Movies"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7165",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile5_label"
+    },
+    {
+     "id": "7175",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7156",
+     "label": "Tile 6",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile6",
+     "values": [
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      },
+      {
+       "value": "movies",
+       "label": "Movies"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7166",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile6_label"
+    },
+    {
+     "id": "7176",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7157",
+     "label": "Tile 7",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile7",
+     "values": [
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      },
+      {
+       "value": "movies",
+       "label": "Movies"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7167",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile7_label"
+    },
+    {
+     "id": "7177",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7158",
+     "label": "Tile 8",
+     "heading": "MAIN MENU",
+     "help": "Cycles what this tile opens: one of the skin's screens, a favourite, or Off to remove it.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "tile8",
+     "values": [
+      {
+       "value": "movies",
+       "label": "Movies"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "pictures",
+       "label": "Pictures"
+      },
+      {
+       "value": "weather",
+       "label": "Weather"
+      },
+      {
+       "value": "lists",
+       "label": "Lists"
+      },
+      {
+       "value": "stats",
+       "label": "Stats"
+      },
+      {
+       "value": "favourites",
+       "label": "Favourites"
+      },
+      {
+       "value": "addons",
+       "label": "Add-ons"
+      },
+      {
+       "value": "settings",
+       "label": "Settings"
+      },
+      {
+       "value": "fav",
+       "label": "Favourite"
+      },
+      {
+       "value": "none",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "(default)"
+    },
+    {
+     "id": "7168",
+     "label": "Label",
+     "heading": "MAIN MENU",
+     "help": "Types your own name for this tile. Left empty, the tile keeps its usual name.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "text",
+     "key": "tile8_label"
+    },
+    {
+     "id": "7178",
+     "label": "Favourite",
+     "heading": "MAIN MENU",
+     "help": "Picks which of your Kodi favourites this tile opens.\nWhere: Home screen, the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's favourites picker"
+    },
+    {
+     "id": "7113",
+     "label": "Main Menu Position",
+     "heading": "MAIN MENU",
+     "help": "Places the main menu at the top, centre or bottom of the screen.\nWhere: Home screen, the main menu.",
+     "enable": "!$EXP[widgets_on]",
+     "kind": "cycle",
+     "key": "menu_position",
+     "values": [
+      {
+       "value": "top",
+       "label": "Top"
+      },
+      {
+       "value": "bottom",
+       "label": "Bottom"
+      },
+      {
+       "value": "centre",
+       "label": "Centre"
+      }
+     ],
+     "empty_label": "Centre"
+    },
+    {
+     "id": "7140",
+     "label": "Corner Bar Position",
+     "heading": "CORNER BAR",
+     "help": "Moves the round icons, the now playing banner and the queue button to a corner or the middle of the top or bottom edge.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "corner_bar_position",
+     "values": [
+      {
+       "value": "bl",
+       "label": "Bottom Left"
+      },
+      {
+       "value": "bc",
+       "label": "Bottom Centre"
+      },
+      {
+       "value": "tl",
+       "label": "Top Left"
+      },
+      {
+       "value": "tc",
+       "label": "Top Centre"
+      },
+      {
+       "value": "tr",
+       "label": "Top Right"
+      },
+      {
+       "value": "br",
+       "label": "Bottom Right"
+      }
+     ],
+     "empty_label": "Bottom Right"
+    },
+    {
+     "id": "7123",
+     "label": "Show Favourites Button",
+     "heading": "CORNER BAR",
+     "help": "Shows the round Favourites icon.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_favourites",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7109",
+     "label": "Show Add-ons Button",
+     "heading": "CORNER BAR",
+     "help": "Shows the round Add-ons icon.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_addons",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7112",
+     "label": "Show Power Button",
+     "heading": "CORNER BAR",
+     "help": "Shows the round Power icon, which opens the power menu.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_power",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7127",
+     "label": "Show Profile Button",
+     "heading": "CORNER BAR",
+     "help": "Shows a round Profile icon beside Power that opens the profile picker to switch who is watching. It only appears while Kodi has more than one profile.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_profile_button",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7136",
+     "label": "Show Lists Corner Icon",
+     "heading": "CORNER BAR",
+     "help": "Shows a round Lists icon beside Favourites, whatever the main menu holds.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_lists_icon",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7139",
+     "label": "Show Stats Corner Icon",
+     "heading": "CORNER BAR",
+     "help": "Shows a round icon for the JellyStat Stats page, whatever the main menu holds.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_stats_icon",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7119",
+     "label": "Invisible Round Buttons (appear on focus)",
+     "heading": "CORNER BAR",
+     "help": "Draws no disc behind the round icons until one has focus. They still sit in the same place and still work.\nWhere: Home screen, the corner bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_round_buttons",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7343",
+     "label": "Kids Mode",
+     "heading": "Profiles",
+     "help": "Ticks the profiles children use; tick none to turn it off. In those profiles a child can only find and play films and shows: everything else, the power menu included, waits behind the Parent button and the master code, and Kodi's own locks guard underneath. With more than one, the Profile button there switches to another Kids profile, which asks its own lock code only if it has one, or to Grown Ups with the master code. The choice is made here in the master profile and works on this box only. Needs a master lock code.\nWhere: the chosen profiles, from their next start.",
+     "enable": null,
+     "kind": "hidden",
+     "reason": "Kids mode: never from a browser"
+    },
+    {
+     "id": "7344",
+     "label": "Adult Mode",
+     "heading": "Profiles",
+     "help": "Ticks the profiles kept for grown ups only, each behind its own lock code; tick none to turn it off. It hides nothing. The choice is made here in the master profile and works on this box only. Needs a master lock code, and Kodi's login screen on, or Kodi starts in Adult without its code after an adult last used it.\nWhere: the chosen profiles.",
+     "enable": null,
+     "kind": "hidden",
+     "reason": "Adult mode: never from a browser"
+    },
+    {
+     "id": "7345",
+     "label": "Set Up Kids and Adult Modes",
+     "heading": "Profiles",
+     "help": "Checks this box is ready for Kids Mode and Adult Mode, says plainly what is ready, missing or could not be checked, and offers to finish with one switch into a Kids profile. In Kids a child can only find and play films and shows; everything else waits behind the Parent button and the master code.",
+     "enable": null,
+     "kind": "hidden",
+     "reason": "Kids and Adult setup: never from a browser"
+    }
+   ]
+  },
+  {
+   "key": "home",
+   "id": "7001",
+   "label": "Home Screen",
+   "help": "Home Screen: the stats column, Continue Watching, the sleep timer, and the logo, clock and other extras on Home. The JellyStat and Engage blocks are on the Add-ons page.",
+   "rows": [
+    {
+     "id": "7107",
+     "label": "Show Movies Stats",
+     "heading": "HOME BLOCKS",
+     "help": "Shows the film counts: total, watched and unwatched.\nWhere: Home screen, the stats column on the right.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_movies_count",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7108",
+     "label": "Show TV Shows Stats",
+     "heading": "HOME BLOCKS",
+     "help": "Shows the TV counts: shows, unwatched shows and episodes.\nWhere: Home screen, the stats column on the right.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_tvshows_count",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7128",
+     "label": "Show Continue Watching",
+     "heading": "HOME BLOCKS",
+     "help": "Shows the Continue Watching tab and its pop up of films and episodes you have started. Off removes both.\nWhere: Home screen, a tab on the top or bottom edge.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_continue",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7129",
+     "label": "Continue Watching Tab",
+     "heading": "HOME BLOCKS",
+     "help": "Chooses which edge of Home carries the Continue Watching tab: top or bottom.\nWhere: Home screen, the top or bottom edge.",
+     "enable": "!Skin.HasSetting(hide_continue)",
+     "kind": "cycle",
+     "key": "continue_tab",
+     "values": [
+      {
+       "value": "top",
+       "label": "Top"
+      },
+      {
+       "value": "bottom",
+       "label": "Bottom"
+      }
+     ],
+     "empty_label": "Bottom"
+    },
+    {
+     "id": "7143",
+     "label": "Show Next Up Row (next unwatched episodes)",
+     "heading": "HOME BLOCKS",
+     "help": "Shows a Next Up row of the next unwatched episodes in the Continue Watching pop up.\nWhere: Home screen, the Continue Watching pop up, under the two rows.",
+     "enable": "!Skin.HasSetting(hide_continue)",
+     "kind": "toggle",
+     "key": "hide_nextup",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7182",
+     "label": "Allow Hiding from Continue Watching",
+     "heading": "HOME BLOCKS",
+     "help": "Adds Hide to the press and hold menu of the Continue Watching pop up. A hidden title stays out of its row until it is played again; on a Next Up row it hides the show. Switching this off shows them all again.\nWhere: Home screen, the Continue Watching pop up, press and hold on a row.",
+     "enable": "!Skin.HasSetting(hide_continue)",
+     "kind": "toggle",
+     "key": "continue_hide",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7144",
+     "label": "Show Recently Added Tab (newest titles)",
+     "heading": "HOME BLOCKS",
+     "help": "Adds a Recently Added tab of the newest titles beside the Continue Watching tab.\nWhere: Home screen, beside the Continue Watching tab.",
+     "enable": "!Skin.HasSetting(hide_continue)",
+     "kind": "toggle",
+     "key": "hide_recent",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7183",
+     "label": "Watchlist Tab",
+     "heading": "HOME BLOCKS",
+     "help": "Adds a Watchlist tab to the Continue Watching pop up: films and shows with a tag you choose, or one of your lists in its own order.\nWhere: Home screen, the tab at the screen edge and the pop up it opens.",
+     "enable": "!Skin.HasSetting(hide_continue)",
+     "kind": "cycle",
+     "key": "watchlist_source",
+     "values": [
+      {
+       "value": "tag",
+       "label": "Tag"
+      },
+      {
+       "value": "list",
+       "label": "List"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7184",
+     "label": "Watchlist Tag",
+     "heading": "HOME BLOCKS",
+     "help": "The tag the Watchlist reads. Titles carrying it in the library show in the tab, newest added first; tags set in Jellyfin come across with Jellyfin for Kodi.\nWhere: Home screen, the Watchlist pop up.",
+     "enable": "!Skin.HasSetting(hide_continue) + String.IsEqual(Skin.String(watchlist_source),tag)",
+     "kind": "text",
+     "key": "watchlist_tag"
+    },
+    {
+     "id": "7185",
+     "label": "Watchlist List",
+     "heading": "HOME BLOCKS",
+     "help": "Which of your lists the Watchlist shows. Its films and episodes play from the tab; a whole show or season opens its page.\nWhere: Home screen, the Watchlist pop up.",
+     "enable": "!Skin.HasSetting(hide_continue) + String.IsEqual(Skin.String(watchlist_source),list)",
+     "kind": "tv",
+     "reason": "uses the TV's list picker"
+    },
+    {
+     "id": "7186",
+     "label": "Home Row 1",
+     "heading": "HOME BLOCKS",
+     "help": "Adds a row of posters to Home under the main menu, from the source you pick: recently added, in progress, unwatched, random films or one of your lists. While any Home row is on, the main menu sits at the top to make room.\nWhere: Home screen, under the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's row picker"
+    },
+    {
+     "id": "7187",
+     "label": "Home Row 2",
+     "heading": "HOME BLOCKS",
+     "help": "A further row of posters on Home, under the one before, with its own source.\nWhere: Home screen, under the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's row picker"
+    },
+    {
+     "id": "7188",
+     "label": "Home Row 3",
+     "heading": "HOME BLOCKS",
+     "help": "A further row of posters on Home, under the one before, with its own source.\nWhere: Home screen, under the main menu.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's row picker"
+    },
+    {
+     "id": "7189",
+     "label": "Focused Title as Backdrop",
+     "heading": "HOME BLOCKS",
+     "help": "While a Home row or a Continue Watching pop up row has focus, the title under the cursor fills the background with its fanart and shows its logo. Off, the background stays as set.\nWhere: Home.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "home_hero",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7190",
+     "label": "Declutter When Idle",
+     "heading": "DECLUTTER",
+     "help": "After the set time with no key pressed and no mouse movement, Home fades to its background and keeps only the pieces you tick below. Any key or mouse movement brings it all back, and that first press also does its usual job. Kodi's own screensaver needs a longer delay than this, or it starts first.\nWhere: Home.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "declutter",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7191",
+     "label": "Declutter After",
+     "heading": "DECLUTTER",
+     "help": "How long Home waits with no key pressed and no mouse movement before it declutters.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "cycle",
+     "key": "declutter_delay",
+     "values": [
+      {
+       "value": "120",
+       "label": "2 Minutes"
+      },
+      {
+       "value": "300",
+       "label": "5 Minutes"
+      },
+      {
+       "value": "600",
+       "label": "10 Minutes"
+      },
+      {
+       "value": "30",
+       "label": "30 Seconds"
+      },
+      {
+       "value": "",
+       "label": "1 Minute"
+      }
+     ],
+     "empty_label": "1 Minute"
+    },
+    {
+     "id": "7217",
+     "label": "Dim While Decluttered",
+     "heading": "DECLUTTER",
+     "help": "How dark the background is while Home is decluttered. As Usual keeps the Dim level from the Background page.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "cycle",
+     "key": "declutter_dim",
+     "values": [
+      {
+       "value": "0",
+       "label": "0% (none)"
+      },
+      {
+       "value": "25",
+       "label": "25%"
+      },
+      {
+       "value": "50",
+       "label": "50%"
+      },
+      {
+       "value": "75",
+       "label": "75%"
+      },
+      {
+       "value": "90",
+       "label": "90%"
+      },
+      {
+       "value": "",
+       "label": "As Usual"
+      }
+     ],
+     "empty_label": "As Usual"
+    },
+    {
+     "id": "7192",
+     "label": "Keep Clock, Date and Weather",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_drop_clock",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7193",
+     "label": "Keep Stats",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_drop_stats",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7194",
+     "label": "Keep Coming Up List",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_keep_comingup",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7198",
+     "label": "Coming Up While Decluttered",
+     "heading": "DECLUTTER",
+     "help": "How many of the next slots the Coming up list keeps while Home is decluttered, each with its day heading and Ends At line. All keeps the whole list.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter) + Skin.HasSetting(declutter_keep_comingup)",
+     "kind": "cycle",
+     "key": "declutter_comingup_count",
+     "values": [
+      {
+       "value": "1",
+       "label": "Next 1"
+      },
+      {
+       "value": "2",
+       "label": "Next 2"
+      },
+      {
+       "value": "3",
+       "label": "Next 3"
+      },
+      {
+       "value": "5",
+       "label": "Next 5"
+      },
+      {
+       "value": "",
+       "label": "All"
+      }
+     ],
+     "empty_label": "All"
+    },
+    {
+     "id": "7195",
+     "label": "Keep Background Captions",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_keep_captions",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7196",
+     "label": "Keep Corner Bar",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_keep_cornerbar",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7197",
+     "label": "Keep Logo and Version",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_keep_logo",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7141",
+     "label": "Sleep Timer in the Power Menu",
+     "heading": "POWER MENU",
+     "help": "Offers the sleep timer rows: set a timer, sleep when this finishes, or cancel it.\nWhere: the power menu.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_sleep_timer",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_sleep_timer_off.png",
+      "preview/hide_sleep_timer_on.png"
+     ]
+    },
+    {
+     "id": "7142",
+     "label": "Show Sleep Countdown on Screen",
+     "heading": "POWER MENU",
+     "help": "Shows how long is left while a sleep timer is set.\nWhere: the video player's on screen display and seek bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_sleep_countdown",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_sleep_countdown_off.png",
+      "preview/hide_sleep_countdown_on.png"
+     ]
+    },
+    {
+     "id": "7104",
+     "label": "Show Logo",
+     "heading": "AROUND THE SCREEN",
+     "help": "Shows the skin logo.\nWhere: Home screen, top left corner.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_logo",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7106",
+     "label": "Show Date and Time",
+     "heading": "AROUND THE SCREEN",
+     "help": "Shows the time and date.\nWhere: Home screen, top right corner.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_datetime",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7122",
+     "label": "Show Weather Widget (beside the clock)",
+     "heading": "AROUND THE SCREEN",
+     "help": "Shows the current temperature and conditions once Kodi has fetched the weather.\nWhere: Home screen, top right, under the date.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_weather_widget",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7105",
+     "label": "Show Version Footer",
+     "heading": "AROUND THE SCREEN",
+     "help": "Shows the skin's version number.\nWhere: Home screen, bottom left.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_version",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7115",
+     "label": "Show Loading Splash on Home",
+     "heading": "AROUND THE SCREEN",
+     "help": "Shows a brief loading splash while Kodi starts, before handing over to Home.\nWhere: the first screen when Kodi starts.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_loading",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_loading_off.png",
+      "preview/hide_loading_on.png"
+     ]
+    },
+    {
+     "id": "7319",
+     "label": "Show Greeting (beside the clock)",
+     "heading": "AROUND THE SCREEN",
+     "help": "Puts Good morning, Good afternoon or Good evening in front of the time, by the hour, with your profile name when Kodi has more than one profile. It goes with the clock, so Show Date and Time off hides it too, and with the main menu at the top and five or more tiles there is no room beside the clock, so the time shows alone there.\nWhere: Home screen, top right, beside the time.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_greeting",
+     "store": "bool",
+     "shown_on_when_set": true
+    }
+   ]
+  },
+  {
+   "key": "background",
+   "id": "7005",
+   "label": "Background",
+   "help": "Background: the picture or slideshow behind Home, how dark it is, a time schedule, its caption, and whether other screens show it too.",
+   "rows": [
+    {
+     "id": "7130",
+     "label": "Time Schedule",
+     "heading": null,
+     "help": "Swaps the whole background setup at set times of day, with 2, 3 or 4 slots, or Off.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_schedule_slots",
+     "values": [
+      {
+       "value": "",
+       "label": "Off"
+      },
+      {
+       "value": "4",
+       "label": "4 Time Slots"
+      },
+      {
+       "value": "3",
+       "label": "3 Time Slots"
+      },
+      {
+       "value": "2",
+       "label": "2 Time Slots"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7131",
+     "label": "Editing",
+     "heading": null,
+     "help": "Chooses which schedule slot the rows below are changing, and previews it.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "picks which slot the TV is editing, not a setting"
+    },
+    {
+     "id": "7132",
+     "label": "Slot Start Time",
+     "heading": null,
+     "help": "Sets when the slot being edited starts. It runs until the next slot starts.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's time picker"
+    },
+    {
+     "id": "7116",
+     "label": "Background",
+     "heading": null,
+     "help": "Chooses the background: off, a picture, recently watched, random from the library, a folder, or a genre. A new install starts on recently watched, which shows the library at random until something has been watched.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_mode",
+     "values": [
+      {
+       "value": "image",
+       "label": "Static Image"
+      },
+      {
+       "value": "recent",
+       "label": "Slideshow: Recently Watched"
+      },
+      {
+       "value": "random",
+       "label": "Slideshow: Random Library"
+      },
+      {
+       "value": "folder",
+       "label": "Slideshow: Folder"
+      },
+      {
+       "value": "genre",
+       "label": "Slideshow: By Genre"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7110",
+     "label": "Choose Image…",
+     "heading": null,
+     "help": "Picks the picture to use as the background.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's image browser"
+    },
+    {
+     "id": "7111",
+     "label": "Clear Image",
+     "heading": null,
+     "help": "Removes the chosen background picture.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "clears the image chosen on the TV"
+    },
+    {
+     "id": "7120",
+     "label": "Folder (tap any picture in it)",
+     "heading": null,
+     "help": "Picks the folder for the slideshow: choose any picture in it and the whole folder is used.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's folder browser"
+    },
+    {
+     "id": "7125",
+     "label": "Content",
+     "heading": null,
+     "help": "Chooses whether the genre slideshow draws on films, TV or both. Changing it clears the genre.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_genre_type",
+     "values": [
+      {
+       "value": "tvshows",
+       "label": "TV Shows"
+      },
+      {
+       "value": "both",
+       "label": "Movies + TV Shows"
+      },
+      {
+       "value": "",
+       "label": "Movies"
+      }
+     ],
+     "empty_label": "Movies",
+     "also": [
+      "Skin.Reset(bg_genre)"
+     ]
+    },
+    {
+     "id": "7126",
+     "label": "Genre",
+     "heading": null,
+     "help": "Picks the genre the slideshow draws from.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's genre picker"
+    },
+    {
+     "id": "7145",
+     "label": "Unwatched films only",
+     "heading": null,
+     "help": "Draws only films never watched, and no TV, in random mode.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_unwatched",
+     "store": "string",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7121",
+     "label": "Follow Focused Tile",
+     "heading": null,
+     "help": "Movies, TV Shows and Music show fanart of their own kind while focused.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_follow_tile",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7114",
+     "label": "Dim",
+     "heading": null,
+     "help": "Darkens the background so text on top stays readable.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_dim",
+     "values": [
+      {
+       "value": "0",
+       "label": "0% (none)"
+      },
+      {
+       "value": "25",
+       "label": "25%"
+      },
+      {
+       "value": "50",
+       "label": "50%"
+      },
+      {
+       "value": "75",
+       "label": "75%"
+      },
+      {
+       "value": "90",
+       "label": "90%"
+      },
+      {
+       "value": "",
+       "label": "60% (default)"
+      }
+     ],
+     "empty_label": "60% (default)"
+    },
+    {
+     "id": "7138",
+     "label": "Slow Zoom",
+     "heading": null,
+     "help": "Zooms the background slowly in and out; slow boxes may stutter.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_zoom",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7133",
+     "label": "Show On All Screens",
+     "heading": null,
+     "help": "Draws the same background behind every screen, not just Home.\nWhere: behind every screen of the skin.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_all_windows",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/bg_all_windows_off.png",
+      "preview/bg_all_windows_on.png"
+     ]
+    },
+    {
+     "id": "7134",
+     "label": "Dim On Other Screens",
+     "heading": null,
+     "help": "Darkens the background on screens other than Home, where lists sit on top of it.\nWhere: behind every screen except Home.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_windows_dim",
+     "values": [
+      {
+       "value": "0",
+       "label": "0% (none)"
+      },
+      {
+       "value": "25",
+       "label": "25%"
+      },
+      {
+       "value": "50",
+       "label": "50%"
+      },
+      {
+       "value": "60",
+       "label": "60%"
+      },
+      {
+       "value": "90",
+       "label": "90%"
+      },
+      {
+       "value": "",
+       "label": "75% (default)"
+      }
+     ],
+     "empty_label": "75% (default)",
+     "pictures": [
+      "preview/bg_windows_dim_0.png",
+      "preview/bg_windows_dim_25.png",
+      "preview/bg_windows_dim_50.png",
+      "preview/bg_windows_dim_60.png",
+      "preview/bg_windows_dim_90.png",
+      "preview/bg_windows_dim_default.png"
+     ]
+    },
+    {
+     "id": "7135",
+     "label": "Keep Playing Video Behind Menus",
+     "heading": null,
+     "help": "Keeps a playing video showing behind the menus when you leave the player.\nWhere: behind every screen while video plays.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_video_behind",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/bg_video_behind_off.png",
+      "preview/bg_video_behind_on.png"
+     ]
+    },
+    {
+     "id": "7117",
+     "label": "Slideshow Interval",
+     "heading": null,
+     "help": "Sets how long each picture stays before the slideshow moves on.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_slideshow_interval",
+     "values": [
+      {
+       "value": "10",
+       "label": "10s"
+      },
+      {
+       "value": "30",
+       "label": "30s"
+      },
+      {
+       "value": "60",
+       "label": "1 min"
+      },
+      {
+       "value": "120",
+       "label": "2 min"
+      },
+      {
+       "value": "300",
+       "label": "5 min"
+      },
+      {
+       "value": "",
+       "label": "20s"
+      }
+     ],
+     "empty_label": "20s"
+    },
+    {
+     "id": "7118",
+     "label": "Caption Position",
+     "heading": null,
+     "help": "Places the caption naming the current picture in a corner or bottom centre, or turns it off.\nWhere: Home screen, over the background.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_label_position",
+     "values": [
+      {
+       "value": "topleft",
+       "label": "Top Left"
+      },
+      {
+       "value": "topright",
+       "label": "Top Right"
+      },
+      {
+       "value": "bottomleft",
+       "label": "Bottom Left"
+      },
+      {
+       "value": "bottomright",
+       "label": "Bottom Right"
+      },
+      {
+       "value": "bottomcenter",
+       "label": "Bottom Centre"
+      },
+      {
+       "value": "off",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7146",
+     "label": "Show when last watched",
+     "heading": null,
+     "help": "Adds when the title was last watched after the caption.\nWhere: Home screen, the background caption.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_lastplayed",
+     "store": "string",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7147",
+     "label": "Add To List button beside the title",
+     "heading": null,
+     "help": "Adds an Add To List button beside the caption.\nWhere: Home screen, beside the background caption.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_add_button",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7148",
+     "label": "Previous and next buttons at the screen edges",
+     "heading": null,
+     "help": "Adds previous and next buttons for stepping through the slideshow by hand.\nWhere: Home screen, the left and right edges.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_step_buttons",
+     "store": "bool",
+     "shown_on_when_set": true
+    }
+   ]
+  },
+  {
+   "key": "media",
+   "id": "7002",
+   "label": "Library",
+   "help": "Library: poster size, the press and hold menu, the default sort order, side menu collections and the fields in the info bar.",
+   "rows": [
+    {
+     "id": "7220",
+     "label": "Thumbnail Size",
+     "heading": "GALLERY VIEW",
+     "help": "Sets the poster size in the gallery view: small, medium, large or extra large.\nWhere: the video library screens, gallery view.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "gallery_size",
+     "values": [
+      {
+       "value": "small",
+       "label": "Small"
+      },
+      {
+       "value": "large",
+       "label": "Large"
+      },
+      {
+       "value": "xlarge",
+       "label": "Extra Large"
+      },
+      {
+       "value": "",
+       "label": "Medium"
+      }
+     ],
+     "empty_label": "Medium",
+     "pictures": [
+      "preview/gallery_size_default.png",
+      "preview/gallery_size_large.png",
+      "preview/gallery_size_small.png",
+      "preview/gallery_size_xlarge.png"
+     ]
+    },
+    {
+     "id": "7221",
+     "label": "Small-grid Columns: (lower if your TV crops the right edge)",
+     "heading": "GALLERY VIEW",
+     "help": "Sets 11 or 12 columns for small posters. Use 11 if your TV crops the right edge.\nWhere: the library gallery view, small size.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "small_cols",
+     "values": [
+      {
+       "value": "",
+       "label": "12"
+      },
+      {
+       "value": "11",
+       "label": "11"
+      }
+     ],
+     "empty_label": "12"
+    },
+    {
+     "id": "7222",
+     "label": "Compact Posters (strict 2:3, use if TV crops bottom)",
+     "heading": "GALLERY VIEW",
+     "help": "Uses strict 2:3 posters, shorter than usual. Use it if your TV crops the bottom.\nWhere: the video library screens, gallery view.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "compact_posters",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/compact_posters_off.png",
+      "preview/compact_posters_on.png"
+     ]
+    },
+    {
+     "id": "7318",
+     "label": "Rounded Corners",
+     "heading": "GALLERY VIEW",
+     "help": "Rounds the corners of the posters and thumbnails. Square as before until switched on.\nWhere: the Movies and TV Shows gallery, the video, music and add-on info screens, the version manager and the full screen info card.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "rounded_corners",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/rounded_corners_off.png",
+      "preview/rounded_corners_on.png"
+     ]
+    },
+    {
+     "id": "7223",
+     "label": "Position",
+     "heading": "CONTEXT MENU",
+     "help": "Opens the press and hold menu at the left edge, or centred over the list.\nWhere: the press and hold menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "context_menu_pos",
+     "values": [
+      {
+       "value": "",
+       "label": "Centre"
+      },
+      {
+       "value": "left",
+       "label": "Left Edge"
+      }
+     ],
+     "empty_label": "Centre",
+     "pictures": [
+      "preview/context_menu_pos_default.png",
+      "preview/context_menu_pos_left.png"
+     ]
+    },
+    {
+     "id": "7230",
+     "label": "Movies",
+     "heading": "DEFAULT SORT ORDER",
+     "help": "Sets the order Movies always opens in, even after a genre filter.\nWhere: the Movies library screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "default_sort_movies",
+     "values": [
+      {
+       "value": "title",
+       "label": "Title"
+      },
+      {
+       "value": "year",
+       "label": "Year"
+      },
+      {
+       "value": "rating",
+       "label": "Rating"
+      },
+      {
+       "value": "dateadded",
+       "label": "Date Added"
+      },
+      {
+       "value": "lastplayed",
+       "label": "Last Played"
+      },
+      {
+       "value": "",
+       "label": "Leave as Kodi has it"
+      }
+     ],
+     "empty_label": "Leave as Kodi has it"
+    },
+    {
+     "id": "7231",
+     "label": "Direction",
+     "heading": "DEFAULT SORT ORDER",
+     "help": "Sets the direction of the Movies sort. Automatic is A to Z for Title and newest first for the rest.\nWhere: the Movies library screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "default_sort_movies_dir",
+     "values": [
+      {
+       "value": "asc",
+       "label": "Ascending"
+      },
+      {
+       "value": "desc",
+       "label": "Descending"
+      },
+      {
+       "value": "",
+       "label": "Automatic"
+      }
+     ],
+     "empty_label": "Automatic"
+    },
+    {
+     "id": "7232",
+     "label": "TV Shows",
+     "heading": "DEFAULT SORT ORDER",
+     "help": "Sets the order TV Shows always opens in, even after a genre filter.\nWhere: the TV Shows library screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "default_sort_tvshows",
+     "values": [
+      {
+       "value": "title",
+       "label": "Title"
+      },
+      {
+       "value": "year",
+       "label": "Year"
+      },
+      {
+       "value": "rating",
+       "label": "Rating"
+      },
+      {
+       "value": "dateadded",
+       "label": "Date Added"
+      },
+      {
+       "value": "lastplayed",
+       "label": "Last Played"
+      },
+      {
+       "value": "",
+       "label": "Leave as Kodi has it"
+      }
+     ],
+     "empty_label": "Leave as Kodi has it"
+    },
+    {
+     "id": "7233",
+     "label": "Direction",
+     "heading": "DEFAULT SORT ORDER",
+     "help": "Sets the direction of the TV Shows sort. Automatic is A to Z for Title and newest first for the rest.\nWhere: the TV Shows library screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "default_sort_tvshows_dir",
+     "values": [
+      {
+       "value": "asc",
+       "label": "Ascending"
+      },
+      {
+       "value": "desc",
+       "label": "Descending"
+      },
+      {
+       "value": "",
+       "label": "Automatic"
+      }
+     ],
+     "empty_label": "Automatic"
+    },
+    {
+     "id": "7224",
+     "label": "Collections in the library side menu",
+     "heading": "DEFAULT SORT ORDER",
+     "help": "Adds Collections and a row for each collection to the filters.\nWhere: the library side menu, filter section.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "library_collections",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/library_collections_off.png",
+      "preview/library_collections_on.png"
+     ]
+    },
+    {
+     "id": "7200",
+     "label": "Info bar at top of screen (off = bottom)",
+     "heading": "INFO BAR POSITION",
+     "help": "Puts the info bar for the focused title at the top of the screen instead of the bottom.\nWhere: the library screens.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "infobar_top",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/infobar_top_off.png",
+      "preview/infobar_top_on.png"
+     ]
+    },
+    {
+     "id": "7201",
+     "label": "Genre",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows the genre of the focused title.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_genre",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_genre_off.png",
+      "preview/hide_genre_on.png"
+     ]
+    },
+    {
+     "id": "7202",
+     "label": "Duration",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows the running time of the focused title.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_duration",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_duration_off.png",
+      "preview/hide_duration_on.png"
+     ]
+    },
+    {
+     "id": "7203",
+     "label": "Star Rating",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows the star rating of the focused title.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_rating",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_rating_off.png",
+      "preview/hide_rating_on.png"
+     ]
+    },
+    {
+     "id": "7204",
+     "label": "Age Rating (PG / U / 12 / etc)",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows the age certificate of the focused title, such as PG or 12.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_mpaa",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_mpaa_off.png",
+      "preview/hide_mpaa_on.png"
+     ]
+    },
+    {
+     "id": "7205",
+     "label": "Resolution (4K / 1080p)",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows the video resolution of the focused title, such as 4K or 1080p.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_resolution",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_resolution_off.png",
+      "preview/hide_resolution_on.png"
+     ]
+    },
+    {
+     "id": "7206",
+     "label": "Age (years since release)",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows how many years ago the focused title came out.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_age",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/show_age_off.png",
+      "preview/show_age_on.png"
+     ]
+    },
+    {
+     "id": "7207",
+     "label": "Last Played Date",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows when the focused title was last played.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_lastplayed",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7209",
+     "label": "\"Ends at\" Time",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows the time the focused title would finish if you started it now.\nWhere: the library info bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_endsat",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_endsat_off.png",
+      "preview/hide_endsat_on.png"
+     ]
+    },
+    {
+     "id": "7210",
+     "label": "4K Badge",
+     "heading": "VISIBLE FIELDS",
+     "help": "Marks 4K and 8K films with a badge on the poster, so they stand out while you browse.\nWhere: the movies gallery, top left of the poster.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_badge_4k",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/show_badge_4k_off.png",
+      "preview/show_badge_4k_on.png"
+     ]
+    },
+    {
+     "id": "7211",
+     "label": "HDR Badge",
+     "heading": "VISIBLE FIELDS",
+     "help": "Marks HDR films with a badge on the poster: HDR, DV for Dolby Vision or HLG.\nWhere: the movies gallery, top left of the poster.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_badge_hdr",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/show_badge_hdr_off.png",
+      "preview/show_badge_hdr_on.png"
+     ]
+    },
+    {
+     "id": "7212",
+     "label": "Resolution Badge",
+     "heading": "VISIBLE FIELDS",
+     "help": "Marks films below 4K with their resolution on the poster: 1080, 720 or SD. 4K and 8K films have the 4K Badge of their own.\nWhere: the movies gallery, top left of the poster.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_badge_res",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/show_badge_res_off.png",
+      "preview/show_badge_res_on.png"
+     ]
+    },
+    {
+     "id": "7213",
+     "label": "Show Studio or Network Logo",
+     "heading": "VISIBLE FIELDS",
+     "help": "Shows the studio or TV network as a logo on the information screen. Needs Kodi's Studio Icons pack, which switching this on offers to install.\nWhere: the information screen, top right.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_studio_logo",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "also_on": [
+      "Skin.SetString(studio_command,on)"
+     ],
+     "also_off": [
+      "Skin.SetString(studio_command,off)"
+     ]
+    },
+    {
+     "id": "7214",
+     "label": "More Like This",
+     "heading": "VISIBLE FIELDS",
+     "help": "Adds a row of titles from your library on the information screen: the same collection, the same director or the same genre. Shows use their genre.\nWhere: the information screen, under the plot.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "more_like",
+     "values": [
+      {
+       "value": "collection",
+       "label": "Same Collection"
+      },
+      {
+       "value": "director",
+       "label": "Same Director"
+      },
+      {
+       "value": "genre",
+       "label": "Same Genre"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7215",
+     "label": "Cast Opens Actor Page",
+     "heading": "VISIBLE FIELDS",
+     "help": "Selecting someone in the cast opens a page of their films and shows in your library, newest first; Back returns to the title. Off, it opens the library filtered to them.\nWhere: the information screen, the cast.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "actor_page",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7216",
+     "label": "Play Choices for Shows",
+     "heading": "VISIBLE FIELDS",
+     "help": "Adds Play This Show to a show's hold menu in the library: play the next unwatched episode, play from the first episode, or add the whole show to the queue. OK still opens the show.\nWhere: the library, a show's hold menu.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_play_menu",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7218",
+     "label": "Decade and Several Genres",
+     "heading": "VISIBLE FIELDS",
+     "help": "Adds a Decade row to the library's slide out, from the 2020s back to Before 1950, and lets the genre picker tick several genres: titles in any ticked genre show. Both stack with Search; Decade and Age replace each other.\nWhere: the library, the slide out filters.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "filter_extras",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7316",
+     "label": "Show Title Age on the Info Screens",
+     "heading": "INFO SCREENS",
+     "help": "Shows how old the title is, in years, on the info screens. Titles under a year old show nothing.\nWhere: the video info screen and the full screen info card.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_media_age",
+     "store": "bool",
+     "shown_on_when_set": false
+    }
+   ]
+  },
+  {
+   "key": "lists",
+   "id": "7007",
+   "label": "Lists and Favourites",
+   "help": "Lists and Favourites: what porting a list does to the queue, the Lists screen buttons, moving lists between boxes, and the Favourites filter.",
+   "rows": [
+    {
+     "id": "7234",
+     "label": "Porting",
+     "heading": "LISTS",
+     "help": "Sets what porting a list does to the current queue: clear it, keep it, or ask each time.\nWhere: the Lists screen, when you port a list.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "list_port_clear",
+     "values": [
+      {
+       "value": "clear",
+       "label": "Clear the queue"
+      },
+      {
+       "value": "keep",
+       "label": "Keep the queue"
+      },
+      {
+       "value": "",
+       "label": "Ask each time"
+      }
+     ],
+     "empty_label": "Ask each time"
+    },
+    {
+     "id": "7235",
+     "label": "Action Buttons at the Top of the Lists Screen",
+     "heading": "LISTS",
+     "help": "Puts the action buttons in a band under the header instead of at the foot.\nWhere: the Lists screen.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "lists_actions_top",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7238",
+     "label": "Move and remove buttons on list items",
+     "heading": "LISTS",
+     "help": "Adds move up, move down and remove buttons to the focused item.\nWhere: the Lists screen, the focused item row.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "lists_quick_buttons",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7239",
+     "label": "Offer to Power Down After Port by Time",
+     "heading": "LISTS",
+     "help": "After Port by Time fills the queue, asks whether to power the box down once the last item finishes, with ten seconds' warning in which any key keeps it on. Stopping it yourself or playing something else calls it off.\nWhere: a question after Port by Time, then the sleep timer on Home.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "lists_time_sleep",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7236",
+     "label": "Export Lists…",
+     "heading": "LISTS",
+     "help": "Copies all your lists to a folder you choose, ready to import on another box.\nWhere: nothing on screen, a lists.json file.",
+     "enable": null,
+     "kind": "action",
+     "name": "export_lists"
+    },
+    {
+     "id": "7237",
+     "label": "Import Lists…",
+     "heading": "LISTS",
+     "help": "Merges lists from a file exported on another box, matched by name. Nothing here is removed.\nWhere: the Lists screen.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "importing lists is done on the TV"
+    },
+    {
+     "id": "7124",
+     "label": "Default Favourites Filter",
+     "heading": "FAVOURITES",
+     "help": "Sets the filter the Favourites screen opens on: All, Movies, TV, Music, Apps or Other.\nWhere: the Favourites screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "fav_default_category",
+     "values": [
+      {
+       "value": "movies",
+       "label": "Movies"
+      },
+      {
+       "value": "tvshows",
+       "label": "TV"
+      },
+      {
+       "value": "music",
+       "label": "Music"
+      },
+      {
+       "value": "apps",
+       "label": "Apps"
+      },
+      {
+       "value": "other",
+       "label": "Other"
+      },
+      {
+       "value": "all",
+       "label": "All"
+      }
+     ],
+     "empty_label": "All"
+    }
+   ]
+  },
+  {
+   "key": "video",
+   "id": "7004",
+   "label": "Playback",
+   "help": "Playback: the video player's on screen display, the dim behind its settings dialogs, and Kodi's own playback buffer.",
+   "rows": [
+    {
+     "id": "7302",
+     "label": "OSD Position",
+     "heading": "VIDEO OSD",
+     "help": "Puts the player controls at the top or bottom of the screen. Changing it reloads the skin.\nWhere: the video player's on screen display and seek bar.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "osd_position",
+     "values": [
+      {
+       "value": "top",
+       "label": "Top"
+      },
+      {
+       "value": "",
+       "label": "Bottom"
+      }
+     ],
+     "empty_label": "Bottom",
+     "also": [
+      "Skin.SetBool(settings_reload)",
+      "ReloadSkin()"
+     ],
+     "pictures": [
+      "preview/osd_position_default.png",
+      "preview/osd_position_top.png"
+     ]
+    },
+    {
+     "id": "7303",
+     "label": "Show Thumbnail on OSD",
+     "heading": "VIDEO OSD",
+     "help": "Shows the poster of what is playing alongside the controls.\nWhere: the video player's on screen display.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_osd_thumb",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_osd_thumb_off.png",
+      "preview/hide_osd_thumb_on.png"
+     ]
+    },
+    {
+     "id": "7304",
+     "label": "Video Dim Behind Settings",
+     "heading": "VIDEO OSD",
+     "help": "Sets how much the video is darkened behind the settings dialogs opened while it plays.\nWhere: the player's audio, video and subtitle settings.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "video_dim",
+     "values": [
+      {
+       "value": "0",
+       "label": "Off"
+      },
+      {
+       "value": "25",
+       "label": "25%"
+      },
+      {
+       "value": "50",
+       "label": "50%"
+      },
+      {
+       "value": "90",
+       "label": "90%"
+      },
+      {
+       "value": "",
+       "label": "75% (default)"
+      }
+     ],
+     "empty_label": "75% (default)",
+     "pictures": [
+      "preview/video_dim_0.png",
+      "preview/video_dim_25.png",
+      "preview/video_dim_50.png",
+      "preview/video_dim_90.png",
+      "preview/video_dim_default.png"
+     ]
+    },
+    {
+     "id": "7305",
+     "label": "Show Buffer Level on OSD",
+     "heading": "VIDEO OSD",
+     "help": "Shows how much of the video is buffered ahead.\nWhere: the video player's on screen display and seek bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_osd_buffer",
+     "store": "bool",
+     "shown_on_when_set": false,
+     "pictures": [
+      "preview/hide_osd_buffer_off.png",
+      "preview/hide_osd_buffer_on.png"
+     ]
+    },
+    {
+     "id": "7313",
+     "label": "Show Full Buffer Button on OSD",
+     "heading": "VIDEO OSD",
+     "help": "Shows the Buffer All button, off by default. Off also puts buffering back to Kodi's defaults.\nWhere: the video player's on screen display.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_osd_fullbuffer",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/hide_osd_fullbuffer_off.png",
+      "preview/hide_osd_fullbuffer_on.png"
+     ]
+    },
+    {
+     "id": "7323",
+     "label": "Show Chapter Marks",
+     "heading": "VIDEO OSD",
+     "help": "Adds a progress bar to the on screen display with a mark at each chapter start, and the same marks on the seek bar.\nWhere: the video player's on screen display and seek bar.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_chapter_marks",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/show_chapter_marks_off.png",
+      "preview/show_chapter_marks_on.png"
+     ]
+    },
+    {
+     "id": "7324",
+     "label": "Show Sleep Button",
+     "heading": "VIDEO OSD",
+     "help": "Adds a moon button to the on screen display that opens the sleep timer. Needs the sleep timer on in Home Screen.\nWhere: the video player's on screen display, left of the buttons.",
+     "enable": "!Skin.HasSetting(hide_sleep_timer)",
+     "kind": "toggle",
+     "key": "show_osd_sleep_button",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/show_osd_sleep_button_off.png",
+      "preview/show_osd_sleep_button_on.png"
+     ]
+    },
+    {
+     "id": "7325",
+     "label": "Close Info Panel After",
+     "heading": "VIDEO OSD",
+     "help": "Closes the info panel you open with Info during a video after this many seconds. Off leaves it open until you close it.\nWhere: the full screen info card.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "fsinfo_close",
+     "values": [
+      {
+       "value": "05",
+       "label": "5s"
+      },
+      {
+       "value": "10",
+       "label": "10s"
+      },
+      {
+       "value": "20",
+       "label": "20s"
+      },
+      {
+       "value": "30",
+       "label": "30s"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7326",
+     "label": "Title Logo on Info Panel",
+     "heading": "VIDEO OSD",
+     "help": "Shows a film's logo in place of its title on the info panel, when the film has one. Episodes and other videos keep their title.\nWhere: the full screen info card.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "fsinfo_logo",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7327",
+     "label": "Show Start Badge",
+     "heading": "VIDEO OSD",
+     "help": "For a few seconds after a video starts, shows its picture mode (Dolby Vision, HDR10, HLG or SDR), its resolution and its age rating.\nWhere: the top right of the video, as it starts.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_start_badge",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/show_start_badge_off.png",
+      "preview/show_start_badge_on.png"
+     ]
+    },
+    {
+     "id": "7328",
+     "label": "Next Episode Card",
+     "heading": "VIDEO OSD",
+     "help": "Near the end of an episode, shows the next one with Play Now: OK plays it at once, Back hides the card. Unwatched skips what you have seen; In Order does not. A show's info screen can choose its own.\nWhere: bottom right of the video, as the credits start.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "next_card",
+     "values": [
+      {
+       "value": "unwatched",
+       "label": "Unwatched"
+      },
+      {
+       "value": "inorder",
+       "label": "In Order"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7329",
+     "label": "At the Latest",
+     "heading": "VIDEO OSD",
+     "help": "The card goes up when a chapter starts in the last few minutes, which is usually the credits, or this long before the end, whichever is sooner. Never before 92% of the episode, so it still counts as watched.\nWhere: bottom right of the video.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "next_card_secs",
+     "values": [
+      {
+       "value": "90",
+       "label": "90s Before End"
+      },
+      {
+       "value": "",
+       "label": "60s Before End"
+      },
+      {
+       "value": "120",
+       "label": "2m Before End"
+      },
+      {
+       "value": "30",
+       "label": "30s Before End"
+      }
+     ],
+     "empty_label": "60s Before End"
+    },
+    {
+     "id": "7306",
+     "label": "Buffer Size",
+     "heading": "PLAYBACK BUFFER",
+     "help": "Cycles the size of Kodi's playback buffer. Kodi uses about three times this in memory.\nWhere: nothing on screen, every video Kodi plays.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's cache picker"
+    },
+    {
+     "id": "7307",
+     "label": "Fill Rate (Read Factor)",
+     "heading": "PLAYBACK BUFFER",
+     "help": "Cycles how fast Kodi fills the buffer, as a multiple of the video's bitrate, or adaptive.\nWhere: nothing on screen, every video Kodi plays.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's cache picker"
+    },
+    {
+     "id": "7308",
+     "label": "What Gets Buffered",
+     "heading": "PLAYBACK BUFFER",
+     "help": "Cycles what Kodi buffers: network shares and internet, internet streams only, everything, or nothing.\nWhere: nothing on screen, every video Kodi plays.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's cache picker"
+    },
+    {
+     "id": "7309",
+     "label": "Reset Buffering to Kodi Defaults",
+     "heading": "PLAYBACK BUFFER",
+     "help": "Puts all of Kodi's buffer settings back to their defaults.\nWhere: nothing on screen, every video Kodi plays.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "runs on the TV"
+    },
+    {
+     "id": "7334",
+     "label": "Skip Intro Pill",
+     "heading": "PLAYBACK BUFFER",
+     "help": "While an intro or recap your Jellyfin server has marked is playing, shows Skip Intro or Skip Recap with a bar that empties as it plays. OK skips to its end, Back hides it. The markers come from the Intro Skipper or TheIntroDB plugin on the server, Jellyfin 10.10 or later. Switching it on offers to turn the Jellyfin add-on's own skip buttons off, so the two do not overlap. A show can have its own choice under This Show on its info screen.\nWhere: bottom right of the video.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "skip_pill",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "also_on": [
+      "Skin.SetString(skip_command,check)"
+     ],
+     "also_off": [
+      "Skin.SetString(skip_command,release)"
+     ],
+     "pictures": [
+      "preview/skip_pill_off.png",
+      "preview/skip_pill_on.png"
+     ]
+    },
+    {
+     "id": "7335",
+     "label": "Skip Credits Too",
+     "heading": "PLAYBACK BUFFER",
+     "help": "Also shows Skip Credits during end credits the server has marked. Not while the Next Episode Card is on, since the card already covers the credits.\nWhere: bottom right of the video.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "skip_pill_outro",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "pictures": [
+      "preview/skip_pill_outro_off.png",
+      "preview/skip_pill_outro_on.png"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "radarr",
+   "id": "7008",
+   "label": "Radarr",
+   "help": "Radarr: send the films on one chosen list to Radarr for removal.",
+   "rows": [
+    {
+     "id": "7400",
+     "label": "Address",
+     "heading": null,
+     "help": "Sets the web address of your Radarr server.\nWhere: nothing on screen, used by Remove from Radarr on the Lists screen.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "kept by the helper, not a skin string; sub item 4 decides"
+    },
+    {
+     "id": "7401",
+     "label": "API key",
+     "heading": null,
+     "help": "Sets Radarr's API key. It is kept in the skin's data folder and shown here only as Set or Not set.\nWhere: nothing on screen.",
+     "enable": null,
+     "kind": "secret",
+     "name": "radarr_key"
+    },
+    {
+     "id": "7402",
+     "label": "List to remove from",
+     "heading": null,
+     "help": "Chooses the one list that gets a Remove from Radarr button, or none.\nWhere: the Lists screen, on that list.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's list picker"
+    },
+    {
+     "id": "7403",
+     "label": "Dry run",
+     "heading": null,
+     "help": "While on, Remove from Radarr removes nothing and only logs what it would have done.\nWhere: the Radarr log.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "kept by the helper, not a skin string; sub item 4 decides"
+    },
+    {
+     "id": "7404",
+     "label": "Test Connection",
+     "heading": null,
+     "help": "Asks Radarr whether the address and key work. It changes nothing.\nWhere: a pop up notification.",
+     "enable": null,
+     "kind": "action",
+     "name": "radarr_test"
+    },
+    {
+     "id": "7405",
+     "label": "View Log",
+     "heading": null,
+     "help": "Shows the newest lines of the Radarr log, newest first.\nWhere: a text window over these settings.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "opens a window on the TV"
+    }
+   ]
+  },
+  {
+   "key": "addons",
+   "id": "7009",
+   "label": "Add-ons",
+   "help": "Add-ons: settings for the add-ons Functional works with: JellyStat's figures and its control of the lists, and Engage's Coming up blocks on Home.",
+   "rows": [
+    {
+     "id": "7137",
+     "label": "Show JellyStat Stats",
+     "heading": "JELLYSTAT",
+     "help": "Shows JellyStat's viewing figures, hours watched overall and this month, once JellyStat has published them.\nWhere: Home screen, the stats column, under the TV counts.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "hide_jellystat",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7406",
+     "label": "Let JellyStat manage the lists",
+     "heading": "JELLYSTAT",
+     "help": "Lets the JellyStat dashboard view and edit the skin's lists. It listens only on this box.\nWhere: nothing on the TV, the lists in JellyStat's dashboard.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "lists_api_off",
+     "store": "bool",
+     "shown_on_when_set": false
+    },
+    {
+     "id": "7149",
+     "label": "Next Engage slot under the stats",
+     "heading": "ENGAGE AND COMING UP",
+     "help": "Shows the next Engage slot, its name and when it is due, as a small Coming up block.\nWhere: Home screen, the stats column, under the counts.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_engage",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7150",
+     "label": "Next few Engage slots down the left",
+     "heading": "ENGAGE AND COMING UP",
+     "help": "Shows the next few Engage slots as a list, each with its name and when it is due.\nWhere: Home screen, the Coming up list on the left.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "show_engage_list",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7179",
+     "label": "Coming up: show when queued slots really start",
+     "heading": "ENGAGE AND COMING UP",
+     "help": "For Engage slots queued behind each other, shows when each will really start, from the slot before and whatever is playing. Display only: Engage still prompts at the set time.\nWhere: Home screen, the Coming up list on the left.",
+     "enable": "Skin.HasSetting(show_engage_list)",
+     "kind": "toggle",
+     "key": "coming_up_estimate",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7180",
+     "label": "Coming up: Ends At line after each run",
+     "heading": "ENGAGE AND COMING UP",
+     "help": "Adds an Ends At line after each run of back to back Engage slots, giving when the run ends. Which runs get one is a per slot switch in Engage's Manage slots.\nWhere: Home screen, the Coming up list on the left.",
+     "enable": "Skin.HasSetting(show_engage_list)",
+     "kind": "toggle",
+     "key": "coming_up_ends",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7181",
+     "label": "Coming up: scroll through the week with Down",
+     "heading": "ENGAGE AND COMING UP",
+     "help": "Focus the Coming up list and press Down to scroll on through the next seven days, a day at a time. It goes back to the top when you move away.\nWhere: Home screen, the Coming up list on the left.",
+     "enable": "Skin.HasSetting(show_engage_list)",
+     "kind": "toggle",
+     "key": "coming_up_scroll",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7240",
+     "label": "Coming up: Start early button",
+     "heading": "ENGAGE AND COMING UP",
+     "help": "Adds a Start early button beside the Coming up heading. It starts the next slot due today now and queues the slots that follow straight on from it, so none of them starts again at its set time. Press Up from the top of the list to reach it. Needs Engage 1.11.13 or later.\nWhere: Home screen, the Coming up list on the left.",
+     "enable": "Skin.HasSetting(show_engage_list)",
+     "kind": "toggle",
+     "key": "coming_up_start_early",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7407",
+     "label": "Lyrics on the Music Screen",
+     "heading": "LYRICS",
+     "help": "Shows CU LRC Lyrics' lyrics in the skin's own look, the line being sung large; off, they keep a plain panel like the add-on's own. Switching on offers to install CU LRC Lyrics and start it with Kodi; off offers to leave, disable or uninstall it.\nWhere: the music screen.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "music_lyrics",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "also_on": [
+      "Skin.SetString(lyrics_command,on)"
+     ],
+     "also_off": [
+      "Skin.SetString(lyrics_command,off)"
+     ]
+    },
+    {
+     "id": "7339",
+     "label": "Type from a Phone",
+     "heading": "PHONE",
+     "help": "Puts a code on the keyboard dialog that opens a small page on this box, for typing into the field on the TV. Plain HTTP on your own network: anyone there with the code can type, and the text is not encrypted, so not for passwords or a shared network. Off by default.\nWhere: the keyboard dialog, a card beside it.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "phone_keyboard",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7340",
+     "label": "Port",
+     "heading": "PHONE",
+     "help": "The port the phone page listens on, 8766 until changed: 1024 to 65535, anything else falls back to 8766. Change it if something else on this box already uses it.\nWhere: the address in the code.",
+     "enable": "Skin.HasSetting(phone_keyboard)",
+     "kind": "tv",
+     "reason": "changing the port would cut off the page itself"
+    }
+   ]
+  }
+ ]
+}

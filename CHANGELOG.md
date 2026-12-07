@@ -13,6 +13,10 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- Groundwork for changing Skin Settings from a browser: the skin now
+  ships a description of every Skin Settings row (its page, label, help
+  and choices), made from the settings window itself, ready for the
+  page that comes later. Nothing on screen changes yet.
 - New: Kids Mode and Adult Mode, on the Main Menu page of Skin Settings
   in the master profile, each a tick list of the profiles children use
   and the profiles kept for grown ups. In a Kids profile a child can only
