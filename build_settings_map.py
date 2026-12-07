@@ -428,8 +428,13 @@ def classify(control, variables, strings, expressions):
         key = next(iter(keys))
         builtins = sorted(b for _, b in clicks)
         if builtins == sorted(["Skin.SetString(%s,1)" % key, "Skin.Reset(%s)" % key]):
-            return {"kind": "toggle", "key": key, "store": "string",
-                    "shown_on_when_set": not selected.startswith("!")}
+            # the ! here negates IsEmpty, not the key: "!String.IsEmpty"
+            # is shown on while the string is set
+            sense = {"!String.IsEmpty(Skin.String(%s))" % key: True,
+                     "String.IsEmpty(Skin.String(%s))" % key: False}.get(selected.replace(" ", ""))
+            if sense is None:
+                return None
+            return {"kind": "toggle", "key": key, "store": "string", "shown_on_when_set": sense}
         return None
 
     # A cycle: conditional clicks on one key, plus unconditional extras.

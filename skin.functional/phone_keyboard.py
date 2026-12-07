@@ -43,6 +43,9 @@ page under SETTINGS_PATHS, from a web_settings.SettingsSite with its own
 token, while that switch is on; with it off those paths are 404. Either
 page can be on without the other, and an empty token never matches, so
 with only the settings page on the keyboard page cannot be opened.
+Changes from the settings page are posted to SETTINGS_SET as JSON, with
+the token in the body, and wait for the service's main loop to apply them
+(sub item 3).
 </remarks>
 """
 import hashlib
@@ -65,6 +68,15 @@ POST_GAP = 0.25                    # seconds between accepted texts
 # <summary>WEB-SETTINGS: the paths of the settings page, served only while
 # its switch is on (web_settings.py).</summary>
 SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state")
+
+# <summary>WEB-SETTINGS: the path a change from the settings page is posted to.</summary>
+SETTINGS_SET = "/settings/set"
+
+# <summary>WEB-SETTINGS: seconds a change waits for the main loop to apply
+# it, then seconds the box has to read back the new value.</summary>
+SET_APPLY_WAIT = 2.0
+SET_READ_WAIT = 1.0
+SET_READ_STEP = 0.1
 CONNECTION_MAX = 20.0              # seconds one connection may last in all, however it trickles
 # version: (data codewords, ec codewords per block, blocks as (count, data per block) groups)
 # for error correction level M, versions 1 to 10
@@ -693,34 +705,16 @@ class _Handler(BaseHTTPRequestHandler):
                     (("Content-Security-Policy", policy), ("X-Frame-Options", "DENY")))
 
     def do_POST(self):  # noqa: N802 (http.server API)
-        """<summary>Takes the text, as JSON only, and hands it on.</summary>"""
-        if urllib.parse.urlsplit(self.path).path != "/type":
+        """<summary>Takes the text, or a settings change, as JSON only, and hands it on.</summary>"""
+        path = urllib.parse.urlsplit(self.path).path
+        if path == SETTINGS_SET:
+            self._settings_set()
+            return
+        if path != "/type":
             self._json(404, {"error": "not found"})
             return
-        kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-        if kind != "application/json":
-            # JSON only: a form post from a page elsewhere would need no
-            # preflight, a JSON one needs one this server never answers
-            self._json(415, {"error": "json only"})
-            return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = -1
-        if length < 0:
-            self._json(400, {"error": "bad request"})
-            return
-        if length > BODY_MAX:
-            self._json(413, {"error": "too long"})
-            return
-        try:
-            raw = self.rfile.read(min(length, BODY_MAX)) if length else b""
-            data = json.loads(raw.decode("utf-8") or "{}")
-        except (ValueError, UnicodeDecodeError, OSError):
-            self._json(400, {"error": "bad request"})
-            return
-        if not isinstance(data, dict):
-            self._json(400, {"error": "bad request"})
+        data = self._read_json()
+        if data is None:
             return
         token = data.get("t", "")
         text = data.get("text", "")
@@ -742,6 +736,93 @@ class _Handler(BaseHTTPRequestHandler):
             return
         self.server.deliver(text, done)
         self._json(200, {"ok": True})
+
+    def _read_json(self):
+        """
+        <summary>Reads a POST body that must be a JSON object.</summary>
+        <returns>The decoded dict, or None once an error reply has been sent:
+        415 for any other content type, 400 for a bad length or body, 413
+        over BODY_MAX.</returns>
+        """
+        kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if kind != "application/json":
+            # JSON only: a form post from a page elsewhere would need no
+            # preflight, a JSON one needs one this server never answers
+            self._json(415, {"error": "json only"})
+            return None
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0:
+            self._json(400, {"error": "bad request"})
+            return None
+        if length > BODY_MAX:
+            self._json(413, {"error": "too long"})
+            return None
+        try:
+            raw = self.rfile.read(min(length, BODY_MAX)) if length else b""
+            data = json.loads(raw.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError, OSError, RecursionError):
+            # RecursionError: a body of a few thousand [ fits under BODY_MAX
+            self._json(400, {"error": "bad request"})
+            return None
+        if not isinstance(data, dict):
+            self._json(400, {"error": "bad request"})
+            return None
+        return data
+
+    def _settings_set(self):
+        """
+        <summary>WEB-SETTINGS: one change from the settings page, applied and read back.</summary>
+        <remarks>JSON {"t": token, "id": "7104", "value": true}. 404 while the
+        page is off, 403 for a wrong token, 404 for a row the page may not
+        change, 422 for a value the row does not take, 409 for a greyed row,
+        a value not offered now or a Kids or Adult profile, 429 with
+        QUEUE_MAX changes already waiting, 503 when the main loop did not
+        get to it in SET_APPLY_WAIT. Applied, it answers 200 with saved true
+        only once a read of the box shows the new value, else saved false,
+        and the fresh state either way. Turning the page itself off answers
+        at once, since the server is about to stop. Counts as use for the
+        idle switch off. Nothing is logged.</remarks>
+        """
+        site = getattr(self.server, "settings", None)
+        if site is None:
+            self._json(404, {"error": "not found"})
+            return
+        data = self._read_json()
+        if data is None:
+            return
+        token = data.get("t", "")
+        if not isinstance(token, str) or not self._token_ok(token, site.token):
+            self._json(403, {"error": "expired"})
+            return
+        site.touch()
+        row_id = data.get("id")
+        job, reason = site.submit(row_id, data.get("value"))
+        if job is None:
+            code = {"unknown": 404, "value": 422, "busy": 429}[reason]
+            self._json(code, {"error": reason})
+            return
+        if not job.done.wait(SET_APPLY_WAIT) and site.drop(job):
+            self._json(503, {"error": "busy"})
+            return
+        if job.result != "applied":
+            code = {"greyed": 409, "blocked": 409, "failed": 503}.get(job.result, 422)
+            self._json(code, {"error": "busy" if job.result == "failed" else job.result})
+            return
+        if job.row.get("off_only"):
+            self._json(200, {"saved": True, "closing": True})
+            return
+        deadline = time.monotonic() + SET_READ_WAIT
+        state = site.state()
+        while not site.matches(state, row_id, job.value) and time.monotonic() < deadline:
+            time.sleep(SET_READ_STEP)
+            state = site.state()
+        if state is None:
+            self._json(200, {"saved": False})
+            return
+        self._json(200, {"saved": site.matches(state, row_id, job.value), "state": state})
 
 
 class _Server(ThreadingHTTPServer):

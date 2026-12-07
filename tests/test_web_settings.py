@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """
 <summary>
-Tests for Skin Settings from a browser, sub item 2 (roadmap item 50): the
-read only page. web_settings.py on its own (the public map, the two Kodi
+Tests for Skin Settings from a browser, sub items 2 and 3 (roadmap item
+50): the page, and changes to toggle and cycle rows from it. web_settings.py on its own (the public map, the two Kodi
 queries, the state of each row, the accent, the token), the routes on a real
 phone keyboard server bound to loopback (tokens, 404 while off, the page's
 security policy, no empty token ever opening the keyboard), and the switch
 in service.py (on and off, the Kids and Adult guard, the idle switch off,
-never restored from a backup).
+never restored from a backup). Sub item 3: the builtins each change becomes,
+checked against the TV's own onclick in SkinSettings.xml; every refusal
+(unknown row, wrong value, greyed, value not offered, Kids or Adult
+profile, queue full, main loop silent); the read back; and the service's
+ticker that applies the queue.
 </summary>
 <remarks>
 No Kodi is needed: the xbmc modules are stubbed for service.py, and the
@@ -24,8 +28,11 @@ import json
 import os
 import re
 import sys
+import threading
+import time
 import types
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIN = os.path.join(ROOT, "skin.functional")
@@ -116,10 +123,11 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(rows["7317"]["on"])
 
     def test_string_toggle(self):
-        """<summary>Unwatched films only reads its 1 or empty string.</summary>"""
-        cond = "!String.IsEmpty(Skin.String(bg_unwatched))"
-        self.assertTrue(web_settings.SettingsSite(MAP, fake_rpc({cond: True})).state()["rows"]["7145"]["on"]
-                        == row("7145")["shown_on_when_set"])
+        """<summary>Unwatched films only and Show when last watched are on while their string is set, as the TV's selected says.</summary>"""
+        for rid, key in (("7145", "bg_unwatched"), ("7146", "bg_lastplayed")):
+            cond = "!String.IsEmpty(Skin.String(%s))" % key
+            self.assertTrue(web_settings.SettingsSite(MAP, fake_rpc({cond: True})).state()["rows"][rid]["on"], rid)
+            self.assertFalse(web_settings.SettingsSite(MAP, fake_rpc()).state()["rows"][rid]["on"], rid)
 
     def test_cycle_and_text_values(self):
         """<summary>A cycle and a text row carry the raw string, as stored.</summary>"""
@@ -310,14 +318,422 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.get(server, "/settings?t=kb-token-123")[0], 403)
         self.assertEqual(self.get(server, "/?t=kb-token-123")[0], 200)
 
-    def test_no_writes(self):
-        """<summary>Sub item 2 is read only: a POST to any settings path is 404.</summary>"""
+    def test_posts_only_to_set(self):
+        """<summary>A POST to any settings path but /settings/set is 404.</summary>"""
         site = web_settings.SettingsSite(MAP, fake_rpc())
         server = self.start(site=site)
         body = json.dumps({"t": site.token, "id": "7104", "value": True}).encode("utf-8")
-        for path in ("/settings", "/settings/set", "/settings/state"):
+        for path in ("/settings", "/settings/state", "/settings/map"):
             self.assertEqual(self.get(server, path + "?t=" + site.token, "POST", body,
                                       {"Content-Type": "application/json"})[0], 404, path)
+
+
+def first_toggle(store="bool", shown=True):
+    """
+    <summary>The first writable toggle in the shipped map of a given store and sense.</summary>
+    <param name="store">"bool" or "string".</param>
+    <param name="shown">The row's shown_on_when_set.</param>
+    <returns>The row.</returns>
+    """
+    return next(r for p in MAP["pages"] for r in p["rows"]
+                if r["kind"] == "toggle" and r.get("store") == store
+                and r.get("shown_on_when_set") == shown and not r.get("enable") and not r.get("off_only"))
+
+
+class FakeBox:
+    """
+    <summary>A skin settings store the fake builtins write and the fake JSON-RPC reads.</summary>
+    <remarks>Understands Skin.SetBool, Skin.SetString and Skin.Reset, the
+    only writes the page makes; every builtin run is kept in .ran.</remarks>
+    """
+
+    def __init__(self):
+        """<summary>An empty store.</summary>"""
+        self.bools, self.strings, self.ran = set(), {}, []
+        self.greyed = set()
+
+    def run(self, builtin):
+        """
+        <summary>Runs one builtin against the store.</summary>
+        <param name="builtin">The builtin text.</param>
+        """
+        self.ran.append(builtin)
+        m = re.match(r"^Skin\.(SetBool|SetString|Reset)\(([A-Za-z0-9_]+)(?:,(.*))?\)$", builtin)
+        if not m:
+            return
+        kind, key, value = m.groups()
+        if kind == "SetBool":
+            self.bools.add(key)
+        elif kind == "SetString":
+            self.strings[key] = value
+        else:
+            self.bools.discard(key)
+            self.strings.pop(key, None)
+
+    def check(self, cond):
+        """
+        <summary>Evaluates a condition: false only for those put in .greyed.</summary>
+        <param name="cond">The condition text.</param>
+        <returns>A bool.</returns>
+        """
+        return cond not in self.greyed
+
+    def rpc(self, method, params):
+        """
+        <summary>Answers the two state calls from the store.</summary>
+        <param name="method">GetInfoBooleans or GetInfoLabels.</param>
+        <param name="params">Its parameters.</param>
+        <returns>A JSON-RPC reply dict.</returns>
+        """
+        if method == "XBMC.GetInfoBooleans":
+            out = {}
+            for b in params["booleans"]:
+                m = re.match(r"^Skin\.HasSetting\((\w+)\)$", b)
+                n = re.match(r"^!String\.IsEmpty\(Skin\.String\((\w+)\)\)$", b)
+                out[b] = (m.group(1) in self.bools) if m else bool(self.strings.get(n.group(1))) if n \
+                    else b not in self.greyed
+            return {"result": out}
+        return {"result": {l: self.strings.get(l[12:-1], "") if l.startswith("Skin.String(") else ""
+                           for l in params["labels"]}}
+
+
+def tv_onclicks():
+    """
+    <summary>Every onclick builtin on each control in SkinSettings.xml, by id.</summary>
+    <returns>{id: [builtin text]}.</returns>
+    """
+    tree = ET.parse(os.path.join(SKIN, "xml", "SkinSettings.xml"))
+    return {c.get("id"): [(o.text or "").strip() for o in c.findall("onclick")]
+            for c in tree.iter("control") if c.get("id")}
+
+
+class WriteTests(unittest.TestCase):
+    """<summary>Sub item 3 in web_settings.py: what a change becomes and when it is refused.</summary>"""
+
+    def site(self, box=None):
+        """
+        <summary>A site over a fake box.</summary>
+        <param name="box">A FakeBox, or None for a fresh one.</param>
+        <returns>(site, box).</returns>
+        """
+        box = box or FakeBox()
+        return web_settings.SettingsSite(MAP, box.rpc), box
+
+    def test_every_toggle_and_cycle_is_writable(self):
+        """<summary>Every toggle and cycle row on the page passes the safe text check.</summary>"""
+        rows = [r for p in web_settings.public_map(MAP)["pages"] for r in p["rows"]]
+        want = [r["id"] for r in rows if r["kind"] in ("toggle", "cycle")]
+        self.assertGreater(len(want), 100)
+        self.assertEqual([r["id"] for r in rows if web_settings.writable(r)], want)
+
+    def test_unsafe_map_text_is_never_writable(self):
+        """<summary>A key or value that could end a builtin makes the row unwritable.</summary>"""
+        for bad in ("red),Quit(", "a,b", 'a"', "$INFO[x]", "a[b]", "a b"):
+            cyc = {"kind": "cycle", "key": "accent_color", "values": [{"value": bad}]}
+            self.assertFalse(web_settings.writable(cyc), bad)
+            self.assertFalse(web_settings.writable({"kind": "toggle", "key": bad}), bad)
+        for kind in ("text", "tv", "action", "secret", "hidden"):
+            self.assertFalse(web_settings.writable({"kind": kind, "key": "abc"}), kind)
+
+    def test_builtins_match_the_tv(self):
+        """<summary>Every write a cycle or string toggle makes is one the TV's own row makes.</summary>"""
+        clicks = tv_onclicks()
+        checked = 0
+        for page in web_settings.public_map(MAP)["pages"]:
+            for r in page["rows"]:
+                if r["kind"] == "cycle":
+                    for v in r["values"]:
+                        first = web_settings.builtins_for(r, v["value"])[0]
+                        self.assertIn(first, clicks[r["id"]], (r["id"], v["value"]))
+                        checked += 1
+                elif r["kind"] == "toggle" and r.get("store") == "string":
+                    for on in (True, False):
+                        self.assertIn(web_settings.builtins_for(r, on)[0], clicks[r["id"]], r["id"])
+                        checked += 1
+                elif r["kind"] == "toggle":
+                    self.assertIn("Skin.ToggleSetting(%s)" % r["key"], clicks[r["id"]], r["id"])
+                if r["kind"] in ("toggle", "cycle"):
+                    # the whole sequence, in the TV's order, with its one write swapped for ToggleSetting
+                    tv = clicks[r["id"]]
+                    for value in ([True, False] if r["kind"] == "toggle" else [v["value"] for v in r["values"]]):
+                        ours = web_settings.builtins_for(r, value)
+                        extras = [b for b in ours if not re.match(r"^Skin\.(SetBool|Reset|SetString)\(%s[,)]" % r["key"], b)]
+                        write_at = len(extras) if r["kind"] == "toggle" else 0
+                        self.assertEqual(ours[:write_at] + ours[write_at + 1:], extras, (r["id"], value))
+                        positions = [tv.index(b) for b in extras]
+                        self.assertEqual(positions, sorted(positions), (r["id"], value))
+                        if extras and r["kind"] == "toggle":
+                            self.assertLess(max(positions), tv.index("Skin.ToggleSetting(%s)" % r["key"]), r["id"])
+        self.assertGreater(checked, 100)
+
+    def test_string_toggle_sense_matches_selected(self):
+        """<summary>Every toggle's sense agrees with its row's selected condition on the TV.</summary>"""
+        tree = ET.parse(os.path.join(SKIN, "xml", "SkinSettings.xml"))
+        selected = {c.get("id"): (c.findtext("selected") or "").replace(" ", "") for c in tree.iter("control")}
+        for page in MAP["pages"]:
+            for r in page["rows"]:
+                if r["kind"] != "toggle":
+                    continue
+                on_when_set = {"Skin.HasSetting(%s)" % r["key"]: True, "!Skin.HasSetting(%s)" % r["key"]: False,
+                               "!String.IsEmpty(Skin.String(%s))" % r["key"]: True,
+                               "String.IsEmpty(Skin.String(%s))" % r["key"]: False}.get(selected[r["id"]])
+                self.assertIsNotNone(on_when_set, r["id"])
+                self.assertEqual(r["shown_on_when_set"], on_when_set, r["id"])
+
+    def test_toggle_sense_and_side_effects(self):
+        """<summary>On and off follow shown_on_when_set; also_on and also_off follow the key.</summary>"""
+        plain = first_toggle()
+        self.assertEqual(web_settings.builtins_for(plain, True), ["Skin.SetBool(%s)" % plain["key"]])
+        self.assertEqual(web_settings.builtins_for(plain, False), ["Skin.Reset(%s)" % plain["key"]])
+        inverse = first_toggle(shown=False)
+        self.assertEqual(web_settings.builtins_for(inverse, True), ["Skin.Reset(%s)" % inverse["key"]])
+        self.assertEqual(web_settings.builtins_for(inverse, False), ["Skin.SetBool(%s)" % inverse["key"]])
+        lyrics = row("7407")
+        self.assertEqual(web_settings.builtins_for(lyrics, True),
+                         ["Skin.SetString(lyrics_command,on)", "Skin.SetBool(music_lyrics)"])
+        self.assertEqual(web_settings.builtins_for(lyrics, False),
+                         ["Skin.SetString(lyrics_command,off)", "Skin.Reset(music_lyrics)"])
+        self.assertEqual(web_settings.builtins_for(row("7145"), True), ["Skin.SetString(bg_unwatched,1)"])
+        self.assertEqual(web_settings.builtins_for(row("7145"), False), ["Skin.Reset(bg_unwatched)"])
+
+    def test_cycle_side_effects(self):
+        """<summary>A cycle's also runs after the write; an empty value is a reset.</summary>"""
+        self.assertEqual(web_settings.builtins_for(row("7302"), "top"),
+                         ["Skin.SetString(osd_position,top)", "Skin.SetBool(settings_reload)", "ReloadSkin()"])
+        self.assertEqual(web_settings.builtins_for(row("7125"), ""),
+                         ["Skin.Reset(bg_genre_type)", "Skin.Reset(bg_genre)"])
+
+    def test_submit_refusals(self):
+        """<summary>Anything but a known writable row with a value it takes is refused before it is queued.</summary>"""
+        site, _box = self.site()
+        tv = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "tv")
+        text = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "text")
+        hidden = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "hidden")
+        secret = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "secret")
+        for rid in ("9999", 7300, None, tv["id"], text["id"], hidden["id"], secret["id"]):
+            self.assertEqual(site.submit(rid, "red"), (None, "unknown"), rid)
+        tog = first_toggle()["id"]
+        for value in ("true", 1, None, "on"):
+            self.assertEqual(site.submit(tog, value), (None, "value"), value)
+        for value in ("Red", "red),Quit()", "red,1", None, True, " red"):
+            self.assertEqual(site.submit("7300", value), (None, "value"), value)
+        self.assertEqual(site.submit("7346", True), (None, "value"), "the page can never switch itself on")
+        self.assertIsNotNone(site.submit("7346", False)[0])
+
+    def test_queue_is_bounded(self):
+        """<summary>QUEUE_MAX changes may wait; the next is refused as busy.</summary>"""
+        site, _box = self.site()
+        tog = first_toggle()["id"]
+        for _ in range(web_settings.QUEUE_MAX):
+            self.assertIsNotNone(site.submit(tog, True)[0])
+        self.assertEqual(site.submit(tog, True), (None, "busy"))
+
+    def test_run_pending_applies_and_checks_on_the_box(self):
+        """<summary>Applied in order; greyed, not offered and profile locked changes are refused and run nothing.</summary>"""
+        site, box = self.site()
+        job, _ = site.submit("7302", "top")
+        self.assertEqual(site.run_pending(box.check, box.run), 1)
+        self.assertEqual(job.result, "applied")
+        self.assertTrue(job.done.is_set())
+        self.assertEqual(box.strings.get("osd_position"), "top")
+
+        box.ran.clear()
+        greyed = row("7113")
+        box.greyed.add(greyed["enable_check"])
+        job, _ = site.submit("7113", greyed["values"][0]["value"] if greyed["kind"] == "cycle" else True)
+        site.run_pending(box.check, box.run)
+        self.assertEqual(job.result, "greyed")
+        self.assertEqual(box.ran, [])
+
+        custom = next(v for v in row("7300")["values"] if v["value"] == "custom")
+        box.greyed.add(custom["when"])
+        job, _ = site.submit("7300", "custom")
+        site.run_pending(box.check, box.run)
+        self.assertEqual(job.result, "value")
+        self.assertEqual(box.ran, [])
+
+        job, _ = site.submit("7300", "red")
+        site.run_pending(box.check, box.run, blocked=True)
+        self.assertEqual(job.result, "blocked")
+        self.assertEqual(box.ran, [])
+
+    def test_failed_builtin_still_answers(self):
+        """<summary>A builtin that raises leaves its job failed and done, so the handler is not left waiting.</summary>"""
+        site, box = self.site()
+        job, _ = site.submit("7300", "red")
+
+        def boom(_builtin):
+            """<summary>Raises as a broken builtin call would.</summary><param name="_builtin">Ignored.</param>"""
+            raise RuntimeError("no")
+
+        with self.assertRaises(RuntimeError):
+            site.run_pending(box.check, boom)
+        self.assertTrue(job.done.is_set())
+        self.assertEqual(job.result, "failed")
+
+    def test_dropped_job_never_runs(self):
+        """<summary>A change the handler gave up on is not applied later.</summary>"""
+        site, box = self.site()
+        job, _ = site.submit("7300", "red")
+        self.assertTrue(site.drop(job))
+        self.assertEqual(site.run_pending(box.check, box.run), 0)
+        self.assertEqual(box.ran, [])
+        job, _ = site.submit("7300", "red")
+        site.run_pending(box.check, box.run)
+        self.assertFalse(site.drop(job), "too late to drop once run")
+
+    def test_offered_values(self):
+        """<summary>A cycle with a conditional value reports what may be chosen now.</summary>"""
+        site, box = self.site()
+        box.strings["accent_custom"] = "FF336699"
+        self.assertIn("custom", site.state()["rows"]["7300"]["offered"])
+        del box.strings["accent_custom"]
+        self.assertNotIn("custom", site.state()["rows"]["7300"]["offered"])
+        self.assertNotIn("offered", site.state()["rows"]["7302"])
+
+    def test_nothing_logged(self):
+        """<summary>web_settings.py has no way to log a row, a value or an address.</summary>"""
+        with open(os.path.join(SKIN, "web_settings.py"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertNotRegex(text, r"\b(xbmc\.log|_dlog|print|logging)\b")
+
+
+class SetRouteTests(ServerTests):
+    """<summary>POST /settings/set on a real server, with a thread standing in for the main loop.</summary>"""
+
+    def loop(self, site, box, blocked=False):
+        """
+        <summary>Runs run_pending every 50 ms until the test ends, as the service's ticker does.</summary>
+        <param name="site">The SettingsSite.</param>
+        <param name="box">The FakeBox.</param>
+        <param name="blocked">Passed to run_pending.</param>
+        """
+        stop = threading.Event()
+
+        def run():
+            """<summary>The stand in main loop.</summary>"""
+            while not stop.wait(0.05):
+                site.run_pending(box.check, box.run, blocked)
+
+        worker = threading.Thread(target=run, daemon=True)
+        worker.start()
+        self.addCleanup(stop.set)
+
+    def post(self, server, site, rid, value, token=None, kind="application/json"):
+        """
+        <summary>Posts one change.</summary>
+        <param name="server">The PhoneServer.</param>
+        <param name="site">The SettingsSite, for its token.</param>
+        <param name="rid">The row id.</param>
+        <param name="value">The value.</param>
+        <param name="token">The token to send; the site's when None.</param>
+        <param name="kind">The Content-Type.</param>
+        <returns>(status, decoded body).</returns>
+        """
+        body = json.dumps({"t": site.token if token is None else token, "id": rid, "value": value})
+        status, _h, raw = self.get(server, "/settings/set", "POST", body.encode("utf-8"), {"Content-Type": kind})
+        return status, json.loads(raw.decode("utf-8") or "{}")
+
+    def test_off_and_tokens(self):
+        """<summary>404 while the page is off; 403 for a wrong or keyboard token; 415 for a form post.</summary>"""
+        box = FakeBox()
+        site = web_settings.SettingsSite(MAP, box.rpc)
+        off = self.start(keyboard_token="kbtoken1234")
+        self.assertEqual(self.post(off, site, "7300", "red")[0], 404)
+        server = self.start(keyboard_token="kbtoken1234", site=site)
+        self.assertEqual(self.post(server, site, "7300", "red", token="kbtoken1234")[0], 403)
+        self.assertEqual(self.post(server, site, "7300", "red", token="")[0], 403)
+        self.assertEqual(self.post(server, site, "7300", "red", kind="application/x-www-form-urlencoded")[0], 415)
+        self.assertEqual(self.post(server, site, "7300", "red", kind="text/plain")[0], 415)
+        self.assertEqual(box.ran, [])
+
+    def test_saved_once_read_back(self):
+        """<summary>A change is applied by the loop and answered saved with the fresh state.</summary>"""
+        box = FakeBox()
+        site = web_settings.SettingsSite(MAP, box.rpc)
+        server = self.start(site=site)
+        self.loop(site, box)
+        site.last_used -= 100
+        status, body = self.post(server, site, "7302", "top")
+        self.assertEqual(status, 200)
+        self.assertTrue(body["saved"])
+        self.assertEqual(body["state"]["rows"]["7302"]["value"], "top")
+        self.assertLess(site.idle_for(), 50, "a change counts as use")
+        tog = first_toggle(shown=False)
+        status, body = self.post(server, site, tog["id"], False)
+        self.assertTrue(body["saved"])
+        self.assertIn(tog["key"], box.bools)
+        self.assertFalse(body["state"]["rows"][tog["id"]]["on"])
+
+    def test_not_confirmed_is_not_saved(self):
+        """<summary>When the box does not show the new value, the answer says not saved.</summary>"""
+        box = FakeBox()
+        box.run = lambda builtin: box.ran.append(builtin)   # runs, but nothing changes
+        site = web_settings.SettingsSite(MAP, box.rpc)
+        server = self.start(site=site)
+        self.loop(site, box)
+        old = phone_keyboard.SET_READ_WAIT
+        phone_keyboard.SET_READ_WAIT = 0.3
+        self.addCleanup(setattr, phone_keyboard, "SET_READ_WAIT", old)
+        status, body = self.post(server, site, "7302", "top")
+        self.assertEqual(status, 200)
+        self.assertFalse(body["saved"])
+
+    def test_refusals(self):
+        """<summary>Unknown row 404, wrong value 422, greyed and profile locked 409, nothing run for any.</summary>"""
+        box = FakeBox()
+        site = web_settings.SettingsSite(MAP, box.rpc)
+        server = self.start(site=site)
+        self.loop(site, box)
+        text = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "text")
+        self.assertEqual(self.post(server, site, text["id"], "x")[0], 404)
+        self.assertEqual(self.post(server, site, "9999", True)[0], 404)
+        self.assertEqual(self.post(server, site, "7300", "red),Quit()")[0], 422)
+        self.assertEqual(self.post(server, site, "7346", True)[0], 422)
+        box.greyed.add(row("7113")["enable_check"])
+        value = row("7113")["values"][0]["value"] if row("7113")["kind"] == "cycle" else True
+        self.assertEqual(self.post(server, site, "7113", value), (409, {"error": "greyed"}))
+        self.assertEqual(box.ran, [])
+
+    def test_profile_lock(self):
+        """<summary>With a Kids or Adult profile active the loop refuses every change.</summary>"""
+        box = FakeBox()
+        site = web_settings.SettingsSite(MAP, box.rpc)
+        server = self.start(site=site)
+        self.loop(site, box, blocked=True)
+        self.assertEqual(self.post(server, site, "7300", "red"), (409, {"error": "blocked"}))
+        self.assertEqual(box.ran, [])
+
+    def test_silent_loop_is_503_and_never_applied(self):
+        """<summary>With no main loop running, the change times out and is not applied later.</summary>"""
+        box = FakeBox()
+        site = web_settings.SettingsSite(MAP, box.rpc)
+        server = self.start(site=site)
+        old = phone_keyboard.SET_APPLY_WAIT
+        phone_keyboard.SET_APPLY_WAIT = 0.2
+        self.addCleanup(setattr, phone_keyboard, "SET_APPLY_WAIT", old)
+        self.assertEqual(self.post(server, site, "7300", "red")[0], 503)
+        site.run_pending(box.check, box.run)
+        self.assertEqual(box.ran, [])
+
+    def test_turning_the_page_off(self):
+        """<summary>The page may switch itself off, and is answered at once as closing.</summary>"""
+        box = FakeBox()
+        box.bools.add("web_settings")
+        site = web_settings.SettingsSite(MAP, box.rpc)
+        server = self.start(site=site)
+        self.loop(site, box)
+        self.assertEqual(self.post(server, site, "7346", False), (200, {"saved": True, "closing": True}))
+        self.assertNotIn("web_settings", box.bools)
+
+    def test_keyboard_post_unchanged(self):
+        """<summary>The keyboard's own POST still answers as it did: 403 with the settings token.</summary>"""
+        site = web_settings.SettingsSite(MAP, FakeBox().rpc)
+        server = self.start(keyboard_token="kbtoken1234", site=site)
+        body = json.dumps({"t": site.token, "text": "hi"}).encode("utf-8")
+        self.assertEqual(self.get(server, "/type", "POST", body, {"Content-Type": "application/json"})[0], 403)
+        body = json.dumps({"t": "kbtoken1234", "text": "hi"}).encode("utf-8")
+        self.assertEqual(self.get(server, "/type", "POST", body, {"Content-Type": "application/json"})[0], 409)
 
 
 COND, INFO, PROPS, BUILTINS = {}, {}, {}, []
@@ -438,6 +854,32 @@ class ServiceTests(unittest.TestCase):
         cls = next(c for c in vars(self.service).values()
                    if isinstance(c, type) and "update_phone_keyboard" in vars(c))
         self.assertIn("web_settings", cls.BACKUP_SKIP_KEYS)
+
+    def test_ticker_applies_the_queue(self):
+        """<summary>apply_web_settings runs queued changes as builtins, and refuses them under a profile.</summary>"""
+        h = self.helper()
+        COND["Skin.HasSetting(web_settings)"] = True
+        h._web_wanted()
+        job, _ = h._web_site.submit("7300", "red")
+        h.apply_web_settings()
+        self.assertEqual(job.result, "applied")
+        self.assertEqual(BUILTINS, ["Skin.SetString(accent_color,red)"])
+        BUILTINS.clear()
+        COND[h.WEB_PROFILE_GUARD] = True
+        job, _ = h._web_site.submit("7300", "red")
+        h.apply_web_settings()
+        self.assertEqual(job.result, "blocked")
+        self.assertEqual(BUILTINS, [])
+
+    def test_ticker_is_fast_and_off_is_quiet(self):
+        """<summary>The ticker is in the fast list, and does nothing with the page off.</summary>"""
+        with open(os.path.join(SKIN, "service.py"), encoding="utf-8") as fh:
+            text = fh.read()
+        fast = text[text.index("    fast = ("):text.index("    failures = {}")]
+        self.assertIn("helper.apply_web_settings,", fast)
+        h = self.helper()
+        h.apply_web_settings()
+        self.assertEqual(BUILTINS, [])
 
     def test_token_never_stored(self):
         """<summary>The settings token is never written to a skin string or a property by name.</summary>"""

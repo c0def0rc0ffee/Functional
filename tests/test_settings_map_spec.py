@@ -486,7 +486,9 @@ class ToggleTests(unittest.TestCase):
             r = rows[rid]
             sel = c.find("selected")
             seltxt = (sel.text or "").strip() if sel is not None else ""
-            sense = not seltxt.startswith("!")
+            # for a string toggle the ! negates IsEmpty: shown on while the string is set
+            sense = (seltxt.startswith("!String.IsEmpty") if t[1] == "string"
+                     else not seltxt.startswith("!"))
             got = (r["kind"], r.get("key"), r.get("store"), r.get("shown_on_when_set"))
             if got != ("toggle", t[0], t[1], sense):
                 bad.append((rid, got, ("toggle", t[0], t[1], sense)))

@@ -1,9 +1,9 @@
 """
 <summary>
-WEB-SETTINGS (roadmap item 50, sub item 2): Skin Settings from a browser,
-read only for now. The page, the map it is drawn from, and the state of
-every row, served by the phone keyboard's server (phone_keyboard.py) under
-/settings while Settings From a Browser is on.
+WEB-SETTINGS (roadmap item 50, sub items 2 and 3): Skin Settings from a
+browser. The page, the map it is drawn from, the state of every row, and
+changes to toggle and cycle rows, served by the phone keyboard's server
+(phone_keyboard.py) under /settings while Settings From a Browser is on.
 </summary>
 <remarks>
 SettingsSite holds one switch on's worth of the page: its token, made fresh
@@ -18,13 +18,25 @@ poll is two calls however many rows there are, and the tests can drive it
 with no Kodi. Kodi does not evaluate $EXP in those calls, which is why the
 map carries enable_check, the condition written out in full.
 
-Nothing here writes a setting. The page draws every value with textContent,
-never as HTML, since a tile label is whatever someone typed on the TV.
+Writes (sub item 3) take two steps on two threads. The server's handler
+calls submit, which checks the shape of the change against the map and
+queues a Job; the handler then waits on the job. service.py's main loop
+calls run_pending every tick, which checks the row's enable condition and
+any condition on the chosen value on the box, then runs the same builtins
+the TV's own onclick would, built only from the map's keys and values.
+The handler reads the row back and only then says saved. Text rows,
+actions and the Radarr key are not written here (sub item 4).
+
+The page draws every value with textContent, never as HTML, since a tile
+label is whatever someone typed on the TV. Nothing here logs a row, a value
+or an address.
 </remarks>
 """
 import json
+import queue
 import re
 import secrets
+import threading
 import time
 
 # <summary>Seconds with no request before the page switches itself off
@@ -34,7 +46,23 @@ IDLE_SECS = 30 * 60
 # <summary>The kinds of row the page shows a value for.</summary>
 VALUE_KINDS = ("toggle", "cycle", "text")
 
+# <summary>The kinds of row the page may change (sub item 3).</summary>
+WRITE_KINDS = ("toggle", "cycle")
+
+# <summary>Changes that may wait for the main loop at once; more are refused
+# as too many rather than queued without end.</summary>
+QUEUE_MAX = 4
+
+# <summary>What the TV stores in a string toggle when it turns on
+# (SkinSettings.xml rows 7145 and 7146: Skin.SetString(key,1)).</summary>
+STRING_ON = "1"
+
 _HEX8 = re.compile(r"^[0-9A-Fa-f]{8}$")
+# a key or cycle value goes inside a builtin's brackets, so only these:
+# a comma, bracket, quote, dollar or square bracket could end the builtin
+# or start another, and the map is held to this when it is loaded
+_SAFE_KEY = re.compile(r"^[A-Za-z0-9_]+$")
+_SAFE_VALUE = re.compile(r"^[A-Za-z0-9_.]*$")
 
 
 def new_token():
@@ -77,6 +105,8 @@ def queries(data):
                 booleans.append(toggle_condition(row))
             elif row["kind"] in ("cycle", "text"):
                 labels.append("Skin.String(%s)" % row["key"])
+            if row["kind"] == "cycle":
+                booleans.extend(v["when"] for v in row["values"] if v.get("when"))
     return list(dict.fromkeys(booleans)), list(dict.fromkeys(labels))
 
 
@@ -115,7 +145,9 @@ def build_state(data, booleans, labels):
     <param name="data">The public map.</param>
     <param name="booleans">The GetInfoBooleans answer, condition to bool.</param>
     <param name="labels">The GetInfoLabels answer, info string to text.</param>
-    <returns>{"accent": "#RRGGBB", "rows": {id: {"enabled": bool, and "on" or "value"}}}.</returns>
+    <returns>{"accent": "#RRGGBB", "rows": {id: {"enabled": bool, and "on" or "value"}}};
+    a cycle with a value offered only under a condition also carries
+    "offered", the values that may be chosen now.</returns>
     """
     rows = {}
     for page in data["pages"]:
@@ -127,8 +159,76 @@ def build_state(data, booleans, labels):
                 entry["on"] = is_set == row.get("shown_on_when_set", True)
             elif row["kind"] in ("cycle", "text"):
                 entry["value"] = labels.get("Skin.String(%s)" % row["key"], "")
+            if row["kind"] == "cycle" and any(v.get("when") for v in row["values"]):
+                entry["offered"] = [v["value"] for v in row["values"]
+                                    if not v.get("when") or booleans.get(v["when"], False)]
             rows[row["id"]] = entry
     return {"accent": accent(data, labels), "rows": rows}
+
+
+def writable(row):
+    """
+    <summary>Whether the page may change a row, and the map's text for it is safe to put in a builtin.</summary>
+    <param name="row">A row from the public map.</param>
+    <returns>True for a toggle or cycle whose key and every value pass
+    _SAFE_KEY and _SAFE_VALUE; False for anything else, which is then
+    refused as if it were not on the page.</returns>
+    """
+    if row.get("kind") not in WRITE_KINDS or not _SAFE_KEY.match(row.get("key") or ""):
+        return False
+    if row["kind"] == "cycle":
+        return all(isinstance(v.get("value"), str) and _SAFE_VALUE.match(v["value"])
+                   for v in row.get("values", []))
+    return True
+
+
+def builtins_for(row, value):
+    """
+    <summary>The builtins that set a row to a value, as the TV's own onclick would.</summary>
+    <param name="row">A writable row.</param>
+    <param name="value">For a toggle, True for on as the TV shows it; for a
+    cycle, one of the row's values.</param>
+    <returns>A list of builtin strings in the TV's order: for a toggle the
+    row's also_on or also_off first, then the write (SkinSettings.xml sets
+    the command channel before Skin.ToggleSetting); for a cycle the write,
+    then the row's also.</returns>
+    <remarks>A toggle shown on when its key is not set (shown_on_when_set
+    false) is turned on by resetting the key. also_on follows the key
+    becoming set and also_off its reset, as build_settings_map.py reads
+    them from the onclick conditions. An empty cycle value is a reset, as
+    on the TV.</remarks>
+    """
+    key = row["key"]
+    if row["kind"] == "toggle":
+        is_set = bool(value) == row.get("shown_on_when_set", True)
+        if is_set:
+            first = ("Skin.SetString(%s,%s)" % (key, STRING_ON) if row.get("store") == "string"
+                     else "Skin.SetBool(%s)" % key)
+            return list(row.get("also_on", [])) + [first]
+        return list(row.get("also_off", [])) + ["Skin.Reset(%s)" % key]
+    first = "Skin.SetString(%s,%s)" % (key, value) if value else "Skin.Reset(%s)" % key
+    return [first] + list(row.get("also", []))
+
+
+class Job:
+    """
+    <summary>One change from the page, waiting for the main loop.</summary>
+    <remarks>The handler thread waits on done; run_pending sets result to
+    "applied" or a refusal and sets done. A job the handler gave up on is
+    marked dropped under the site's lock and is never applied.</remarks>
+    """
+
+    def __init__(self, row, value):
+        """
+        <summary>Holds one checked change.</summary>
+        <param name="row">The map row.</param>
+        <param name="value">The value, already checked against the row.</param>
+        """
+        self.row = row
+        self.value = value
+        self.result = None
+        self.dropped = False
+        self.done = threading.Event()
 
 
 class SettingsSite:
@@ -153,6 +253,9 @@ class SettingsSite:
         self.data = public_map(data)
         self._map_bytes = json.dumps(self.data, ensure_ascii=False).encode("utf-8")
         self._booleans, self._labels = queries(self.data)
+        self._rows = {r["id"]: r for p in self.data["pages"] for r in p["rows"]}
+        self._jobs = queue.Queue(QUEUE_MAX)
+        self._lock = threading.Lock()
         self._rpc = rpc
         self._clock = clock
         self.last_used = clock()
@@ -186,6 +289,108 @@ class SettingsSite:
             return None
         return build_state(self.data, b, l)
 
+    def submit(self, row_id, value):
+        """
+        <summary>Checks one change from the page against the map and queues it.</summary>
+        <param name="row_id">The row's id, as text.</param>
+        <param name="value">For a toggle, true or false (on as the TV shows
+        it); for a cycle, a string.</param>
+        <returns>(Job, None) once queued, or (None, reason) with reason one of
+        "unknown" (no such row, or not one the page may change), "value"
+        (not a value this row takes) or "busy" (QUEUE_MAX already waiting).</returns>
+        <remarks>Only the shape is checked here. Whether the row is greyed,
+        and whether a value offered under a condition is offered now, are
+        checked on the box by run_pending, next to the write.</remarks>
+        """
+        row = self._rows.get(row_id) if isinstance(row_id, str) else None
+        if row is None or not writable(row):
+            return None, "unknown"
+        if row["kind"] == "toggle":
+            if not isinstance(value, bool) or (row.get("off_only") and value):
+                return None, "value"
+        elif not isinstance(value, str) or value not in [v["value"] for v in row["values"]]:
+            return None, "value"
+        job = Job(row, value)
+        try:
+            self._jobs.put_nowait(job)
+        except queue.Full:
+            return None, "busy"
+        return job, None
+
+    def drop(self, job):
+        """
+        <summary>Gives up on a job the main loop has not reached.</summary>
+        <param name="job">A job from submit.</param>
+        <returns>True when it was dropped and will never be applied; False
+        when it had already been run.</returns>
+        """
+        with self._lock:
+            if job.done.is_set():
+                return False
+            job.dropped = True
+            return True
+
+    def run_pending(self, check, run, blocked=False):
+        """
+        <summary>Applies every queued change, called from service.py's main loop.</summary>
+        <param name="check">Callable (condition) to bool, evaluated on the box.</param>
+        <param name="run">Callable (builtin) that runs one builtin.</param>
+        <param name="blocked">True while a Kids or Adult profile is active:
+        every waiting change is refused.</param>
+        <exception cref="Exception">Whatever run raises; that job is left
+        "failed" and done, the rest stay queued for the next call.</exception>
+        <returns>How many changes were applied.</returns>
+        <remarks>A row whose enable condition is false is refused as
+        "greyed", a value whose when condition is false as "value", exactly
+        as the TV would not let either be picked. Nothing is logged.</remarks>
+        """
+        applied = 0
+        while True:
+            try:
+                job = self._jobs.get_nowait()
+            except queue.Empty:
+                return applied
+            with self._lock:
+                if job.dropped:
+                    continue
+                row = job.row
+                cond = row.get("enable_check") or row.get("enable")
+                when = ""
+                if row["kind"] == "cycle":
+                    when = next((v.get("when") or "" for v in row["values"] if v["value"] == job.value), "")
+                if blocked:
+                    job.result = "blocked"
+                elif cond and not check(cond):
+                    job.result = "greyed"
+                elif when and not check(when):
+                    job.result = "value"
+                else:
+                    job.result = "failed"
+                    try:
+                        for builtin in builtins_for(row, job.value):
+                            run(builtin)
+                        job.result = "applied"
+                        applied += 1
+                    finally:
+                        # set even if a builtin raised, so the handler answers at once
+                        job.done.set()
+                job.done.set()
+
+    def matches(self, state, row_id, value):
+        """
+        <summary>Whether a read of the box shows a row at the value asked for.</summary>
+        <param name="state">A state dict from state(), or None.</param>
+        <param name="row_id">The row's id.</param>
+        <param name="value">The value submitted.</param>
+        <returns>True when the box agrees.</returns>
+        """
+        entry = (state or {}).get("rows", {}).get(row_id)
+        if not entry:
+            return False
+        if "on" in entry:
+            return entry["on"] == value
+        return entry.get("value") == value
+
     def page(self, nonce):
         """
         <summary>The page's HTML for one response.</summary>
@@ -208,6 +413,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sa
 a{color:var(--text)}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:0;background:var(--panel);padding:8px 12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip:focus{left:8px;top:8px;z-index:2}
 header{padding:16px 20px;border-bottom:4px solid var(--accent)}
 h1{font-size:1.35em;margin:0}
@@ -235,14 +441,21 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
 .row.greyed{border-left-color:var(--dim);border-left-style:dashed}
 .greyednote{color:var(--dim);margin:6px 0 0;font-weight:600}
 .row.greyed .name,.row.greyed .value{color:var(--dim)}
+.ctl{display:flex;align-items:center;gap:10px}
+.ctl input[type=checkbox]{width:28px;height:28px;margin:8px;accent-color:var(--accent)}
+.ctl select{font:inherit;min-height:44px;padding:8px 10px;border-radius:8px;border:2px solid var(--dim);background:var(--bg);color:var(--text)}
+.ctl :disabled{opacity:.6}
+.msg{margin:6px 0 0;font-weight:600}
+.msg.bad{color:#FFB4A9}
 [hidden]{display:none!important}
 @media (max-width:760px){.wrap{display:block}nav{position:static;max-height:none;padding:8px 12px}nav ul{display:flex;flex-wrap:wrap;gap:4px}main{padding:8px 12px 60px}}
 </style></head><body>
 <a class="skip" href="#settings">Skip to the settings</a>
 <header>
 <h1>Skin Settings</h1>
-<p id="notice">Shown as they are on the TV right now. Changing them from here comes in a later update; for now use the remote.</p>
+<p id="notice">Shown as they are on the TV right now. Switches and choices change on the TV as soon as you pick them; text boxes and actions are still changed with the remote.</p>
 <p id="status" role="status" aria-live="polite">Loading.</p>
+<p id="saved" class="vh" role="status" aria-live="polite"></p>
 </header>
 <div class="wrap">
 <nav aria-label="Settings pages"><ul id="pages"></ul></nav>
@@ -256,12 +469,13 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
 <script nonce="@@NONCE@@">
 (function(){
  'use strict';
- var token=@@TOKEN@@, map=null, rows={}, timer=null, dead=false;
- var statusEl=document.getElementById('status');
+ var token=@@TOKEN@@, map=null, rows={}, timer=null, dead=false, last=null;
+ var statusEl=document.getElementById('status'), savedEl=document.getElementById('saved');
  function q(path){return '/settings/'+path+'?t='+encodeURIComponent(token);}
  function el(tag,cls,text){var e=document.createElement(tag);if(cls){e.className=cls;}if(text!=null){e.textContent=text;}return e;}
  function say(text){if(statusEl.textContent!==text){statusEl.textContent=text;}}
- function stop(text){dead=true;if(timer){clearTimeout(timer);}say(text);}
+ function stop(text){dead=true;if(timer){clearTimeout(timer);}say(text);
+  Object.keys(rows).forEach(function(id){if(rows[id].ctl){rows[id].ctl.disabled=true;}});}
  function get(path){
   return fetch(q(path),{cache:'no-store',credentials:'omit'}).then(function(r){
    if(r.status===403||r.status===404){throw 'gone';}
@@ -282,31 +496,96 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
    var heading=null;
    page.rows.forEach(function(row){
     if(row.heading&&row.heading!==heading){heading=row.heading;sec.appendChild(el('h3',null,heading));}
-    var box=el('div','row'), top=el('div','top');
-    top.appendChild(el('span','name',row.label));
-    var val=el('span','value'); top.appendChild(val); box.appendChild(top);
+    var box=el('div','row'), top=el('div','top'), ctl=null, val=el('span','value');
+    if(row.kind==='toggle'||row.kind==='cycle'){
+     var name=el('label','name',row.label); name.htmlFor='c-'+row.id; top.appendChild(name);
+     var wrap=el('span','ctl');
+     if(row.kind==='toggle'){
+      ctl=el('input'); ctl.type='checkbox'; ctl.setAttribute('role','switch');
+      val.setAttribute('aria-hidden','true'); wrap.appendChild(val);
+     }else{
+      ctl=el('select');
+      row.values.forEach(function(v){var o=el('option',null,v.label); o.value=v.value; ctl.appendChild(o);});
+     }
+     ctl.id='c-'+row.id; wrap.appendChild(ctl); top.appendChild(wrap);
+     ctl.addEventListener('change',function(){send(row.id);});
+    }else{
+     top.appendChild(el('span','name',row.label)); top.appendChild(val);
+    }
+    box.appendChild(top);
+    var msg=el('p','msg'); msg.hidden=true; box.appendChild(msg);
     var greyedNote=el('p','greyednote','Greyed out on the TV: it depends on another setting.'); greyedNote.hidden=true; box.appendChild(greyedNote);
     if(row.help){box.appendChild(el('p','help',row.help));}
     if(row.kind==='tv'){box.appendChild(el('p','note','Change this on the TV: '+row.reason+'.'));}
     else if(row.kind==='action'||row.kind==='secret'){box.appendChild(el('p','note','From the TV for now.'));}
     box.dataset.find=(row.label+' '+(row.help||'')+' '+(row.heading||'')+' '+page.label).toLowerCase();
-    rows[row.id]={row:row,box:box,val:val,greyed:greyedNote};
+    rows[row.id]={row:row,box:box,val:val,ctl:ctl,msg:msg,greyed:greyedNote,busy:false};
     sec.appendChild(box);
    });
    list.appendChild(sec);
   });
  }
+ function valueText(r,s){
+  if(r.row.kind==='toggle'){return s.on?'On':'Off';}
+  if(r.row.kind==='cycle'){return cycleLabel(r.row,s.value||'')||'(none)';}
+  if(r.row.kind==='text'){return s.value?s.value:'(empty)';}
+  return '';
+ }
+ function showRow(r,s){
+  var text=valueText(r,s);
+  if(r.val.textContent!==text){r.val.textContent=text;}
+  var greyed=s.enabled===false;
+  r.box.classList.toggle('greyed',greyed);
+  r.greyed.hidden=!greyed;
+  if(!r.ctl||r.busy){return;}
+  r.ctl.disabled=greyed;
+  if(r.row.kind==='toggle'){
+   r.ctl.checked=!!s.on;
+   if(r.row.off_only){r.ctl.disabled=greyed||!s.on;}
+  }else{
+   var v=s.value||'', known=r.row.values.some(function(x){return x.value===v;});
+   if(!known&&v===''&&r.row.empty_label){
+    // nothing stored reads as the row's default, which is also a listed value (accent: Blue)
+    var same=r.row.values.filter(function(x){return x.label===r.row.empty_label;})[0];
+    if(same){v=same.value;known=true;}
+   }
+   if(!known){var o=r.ctl.querySelector('option[data-odd]');if(!o){o=el('option');o.dataset.odd='1';r.ctl.insertBefore(o,r.ctl.firstChild);}o.value=v;o.textContent=text;}
+   else{var odd=r.ctl.querySelector('option[data-odd]');if(odd){odd.remove();}}
+   Array.prototype.forEach.call(r.ctl.options,function(o){o.disabled=!!(s.offered&&!o.dataset.odd&&s.offered.indexOf(o.value)<0);});
+   if(r.ctl.value!==v){r.ctl.value=v;}
+  }
+ }
  function show(state){
+  last=state;
   document.documentElement.style.setProperty('--accent',state.accent);
-  Object.keys(rows).forEach(function(id){
-   var r=rows[id], s=state.rows[id]||{}, text='';
-   if(r.row.kind==='toggle'){text=s.on?'On':'Off';}
-   else if(r.row.kind==='cycle'){text=cycleLabel(r.row,s.value||'')||'(none)';}
-   else if(r.row.kind==='text'){text=s.value?s.value:'(empty)';}
-   if(r.val.textContent!==text){r.val.textContent=text;}
-   var greyed=s.enabled===false;
-   r.box.classList.toggle('greyed',greyed);
-   r.greyed.hidden=!greyed;
+  Object.keys(rows).forEach(function(id){showRow(rows[id],state.rows[id]||{});});
+ }
+ function note(r,text,bad){
+  r.msg.textContent=text; r.msg.hidden=!text; r.msg.classList.toggle('bad',!!bad);
+  savedEl.textContent=text;
+ }
+ var WHY={greyed:'it is greyed out on the TV right now',blocked:'a Kids or Adult profile is in use on the TV',
+  value:'that choice is not available right now',unknown:'it cannot be changed from here',busy:'the TV was busy, try again'};
+ function send(id){
+  var r=rows[id], value=r.row.kind==='toggle'?r.ctl.checked:r.ctl.value;
+  if(dead){return;}
+  if(r.busy){note(r,'Still saving the last change. Try again in a moment.',true);return;}
+  // left enabled while saving, so focus stays on it; a second change waits
+  r.busy=true; note(r,'Saving.',false);
+  fetch('/settings/set',{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({t:token,id:id,value:value})}).then(function(res){
+   return res.json().catch(function(){return {};}).then(function(body){return {code:res.status,body:body};});
+  }).then(function(a){
+   r.busy=false;
+   if(a.code===200&&a.body.closing){note(r,'Settings From a Browser is now off.',false);stop('This page is now off. Turn Settings From a Browser on again on the TV and use the new code.');return;}
+   if(a.code===403||(a.code===404&&a.body.error!=='unknown')){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');return;}
+   if(a.body.state){show(a.body.state);}else if(last){showRow(r,last.rows[id]||{});}
+   if(a.code===200&&a.body.saved){note(r,'Saved: '+r.row.label+' is now '+valueText(r,(a.body.state.rows||{})[id]||{})+'.',false);}
+   else if(a.code===200){note(r,'Sent, but the TV has not shown '+r.row.label+' as changed yet. Check it on the TV.',true);}
+   else{note(r,'Not saved: '+r.row.label+' did not change, because '+(WHY[a.body.error]||WHY.busy)+'.',true);}
+  },function(){
+   r.busy=false; if(last){showRow(r,last.rows[id]||{});}
+   note(r,'Not saved: could not reach the TV.',true);
   });
  }
  function poll(){

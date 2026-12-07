@@ -13660,6 +13660,26 @@ class FunctionalHelper(xbmc.Monitor):
             _dlog("settings page: switched on")
         return True
 
+    def apply_web_settings(self):
+        """
+        <summary>
+        Fast ticker, WEB-SETTINGS (item 50, sub item 3): applies the changes
+        the settings page has queued, so a change lands within a tick.
+        </summary>
+        <remarks>
+        The builtins run here, on the service's own thread, never on the
+        server's. In a Kids or Adult profile every waiting change is refused
+        (WEB_PROFILE_GUARD), ahead of _web_wanted switching the page off.
+        web_settings.SettingsSite.run_pending checks each row's enable
+        condition on the box and logs nothing.
+        </remarks>
+        """
+        site = self._web_site
+        if site is None:
+            return
+        blocked = bool(xbmc.getCondVisibility(self.WEB_PROFILE_GUARD))
+        site.run_pending(xbmc.getCondVisibility, xbmc.executebuiltin, blocked)
+
     def _web_announce(self, server):
         """
         <summary>WEB-SETTINGS: write the settings page's code and publish it
@@ -15508,6 +15528,8 @@ def run():
         helper.update_random_command,
         helper.update_profile_mode_command,
         helper.update_profile_switch_lock,
+        # WEB-SETTINGS: a change from the settings page lands within a tick.
+        helper.apply_web_settings,
         helper.update_kids_play,
         helper.update_kids_fence,
         helper.update_age_command,

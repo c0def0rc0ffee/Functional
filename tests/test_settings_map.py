@@ -125,7 +125,11 @@ class SettingsMapTest(unittest.TestCase):
                 self.assertIn("Skin.SetString(%s,1)" % r["key"], builtins, r["id"])
                 self.assertIn("Skin.Reset(%s)" % r["key"], builtins, r["id"])
             self.assertIn(r["key"], selected, r["id"])
-            self.assertEqual(r["shown_on_when_set"], not selected.startswith("!"), r["id"])
+            # a bool is on when set unless negated; for a string the ! negates
+            # IsEmpty, so "!String.IsEmpty" is on while the string is set
+            on_when_set = (not selected.startswith("!") if r["store"] == "bool"
+                           else selected.startswith("!String.IsEmpty"))
+            self.assertEqual(r["shown_on_when_set"], on_when_set, r["id"])
 
     def test_cycles_offer_exactly_the_tv_values(self):
         """<summary>A cycle row offers every value the TV's chain can set on
