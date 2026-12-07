@@ -1,6 +1,6 @@
 <p align="center"><img src="screenshots/banner.png" width="100%" alt="Functional, a Kodi skin. The banner reads Functional, a clean, configurable Kodi skin, beside three blue tiles: a poster grid, a play button with a clock, and a list."></p>
 
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="#highlights">Highlights</a> · <a href="INSTALL.md">Install guide</a> · <a href="docs/FEATURES.md">Every feature</a> · <a href="docs/SETTINGS.md">Settings</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#highlights">Highlights</a> · <a href="INSTALL.md">Install guide</a> · <a href="#kids-and-adult-modes">Kids and Adult modes</a> · <a href="docs/FEATURES.md">Every feature</a> · <a href="docs/SETTINGS.md">Settings</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.0.1-blue" alt="Version 1.0.1">
@@ -64,6 +64,10 @@ Nine pages of skin settings, a line under the page list on what the focused sett
 
 <p align="center"><img src="screenshots/skin-settings.jpg" width="820" alt="Skin Settings on the Overall page with Accent Colour focused, its description below the page list, and a small live preview of the Home screen in the bottom left corner."></p>
 
+### Kids and Adult modes
+
+Choose in the master profile which profiles children use and which are kept for grown ups. In a Kids profile a child can find and play films and shows and nothing else: the hold menu offers Resume and Play, the power menu only the sleep timer, and everything else waits behind the **Parent** button and the master code, which locks again after ten minutes. The Profile button becomes **Grown Ups** in Kids, or offers the other Kids profiles when there are several, and **Back to Master** in Adult. Nothing of one profile's Home shows in the next. **Set Up Kids and Adult Modes** checks every chosen profile and says what is missing. Both modes need a master lock code, and Adult needs Kodi's login screen on. The details are in [docs/SETTINGS.md](docs/SETTINGS.md).
+
 ## And also
 
 - **Lists**: named lists of anything playable, sent to the queue in order or shuffled
@@ -76,6 +80,7 @@ Nine pages of skin settings, a line under the page list on what the focused sett
 - **Export Log**: a copy of Kodi's log with addresses, hosts, paths, names and keys taken out, for a fault report
 - **Type from a Phone**: a code on the keyboard opens a page on the box, and what you type on the phone lands in the field (off by default)
 - **Skip Intro pill** for intros and recaps your Jellyfin server has marked (needs the Intro Skipper or TheIntroDB server plugin; off by default)
+- **Profile button** on the Home corner bar, shown while Kodi has more than one profile
 - **Your own main menu**: eight slots, each any skin screen or any Favourite, at the top, centre or bottom
 - **Optional extras**, each off until you switch it on: Hide from Continue Watching, a Watchlist tab, Home rows, a studio or network logo, More like this, an actor page, the focused title as the Home backdrop, lyrics on the music screen, a Home that fades to its background when idle, and a Decade filter with several genres at once
 
@@ -84,6 +89,7 @@ Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md). Every setting, pa
 ## Good to know
 
 - Kodi 21 (Omega) only.
+- Kids and Adult modes rest on Kodi's own profiles and locks: set a master lock code first. A new profile starts on Estuary with your installed add-ons switched off; switch them on and choose Functional in that profile.
 - PVR, Live TV and Games are not skinned; switch to Estuary for those.
 - Film and TV artwork in the screenshots belongs to its owners and is shown only to illustrate the skin with a real library.
 

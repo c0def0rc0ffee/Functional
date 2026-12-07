@@ -11,6 +11,33 @@
 
 Newest first. Releases before 0.12.0 are described in their GitHub release notes.
 
+## Unreleased
+
+- New: Kids Mode and Adult Mode, on the Main Menu page of Skin Settings
+  in the master profile, each a tick list of the profiles children use
+  and the profiles kept for grown ups. In a Kids profile a child can only
+  find and play films and shows: the hold menu offers Resume, Play from
+  beginning and Play, the power menu the sleep timer, and the library
+  keeps to the film and TV lists. Everything else waits behind the Parent
+  button and the master code, which locks again on leaving Skin Settings
+  or after ten minutes. Both modes need a master lock code.
+- New: the Profile button, a round icon on the Home corner bar while
+  Kodi has more than one profile, opens Kodi's profile picker. In Kids it
+  is Grown Ups, asking the master code, and with several Kids profiles it
+  also offers the others; in Adult it is Back to Master. Show Profile
+  Button on the Main Menu page hides it.
+- New: Set Up Kids and Adult Modes checks every chosen profile and says
+  what is missing. Adult needs Kodi's login screen on, as without it Kodi
+  starts in the last profile used without asking its code.
+- New: Christmas Snow and Snow Speed on the Overall page; the snow now
+  falls at half its old rate by default.
+- Fixed: nothing of one profile's Home (tiles, background, rows,
+  Favourites and Lists) shows in the next profile after a switch.
+- Fixed: switching to Functional during a seasonal theme could fall back
+  to the old skin.
+- Fixed: with the corner bar and a background caption both on the top
+  edge, the corner bar could not take focus.
+
 ## 1.0.1 (04/12/2026)
 
 - New: a Start early button for the Coming up list. Coming up: Start
