@@ -1404,11 +1404,14 @@
 				<!-- PROFILE-BUTTON, 06/12/2026: <summary>Switch profile: in the
 				     master profile logs off to Kodi's profile picker, the same as Log
 				     off in the power menu; in Kids (Grown Ups) and Adult (Back to
-				     Master) it loads the master profile (PROFILE-MODE below). Shown only while Kodi has more than one
+				     Master) it loads the master profile (PROFILE-MODE below); in Kids with
+				     other Kids profiles on the box it offers those and Grown Ups,
+				     and nothing else (KIDS-MULTI). Shown only while Kodi has more than one
 				     profile, and then on until Skin.HasSetting(hide_profile_button).</summary>
 				     <remarks>A locked profile still asks for its lock code in the
-				     picker, and the way back from Kids or Adult asks the master code,
-				     so the button opens no profile its owner has locked.</remarks> -->
+				     picker, the way back from Kids or Adult asks the master code,
+				     and a sister Kids profile asks its own code if it has one, so
+				     the button opens no profile its owner has locked.</remarks> -->
 				<control type="button" id="$PARAM[id_profile]">
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
 					<visible>Integer.IsGreater(System.ProfileCount,1) + [[!Skin.HasSetting(hide_profile_button) + !$PARAM[flip_profile]] | [Skin.HasSetting(hide_profile_button) + $PARAM[flip_profile]]]</visible>
@@ -1420,7 +1423,8 @@
 					<!-- PROFILE-MODE, 07/12/2026: <summary>The press goes to the helper,
 					     which logs off to the picker in the master profile, and in the
 					     Kids or Adult profile loads the master with Kodi's code prompt
-					     (Grown Ups, Back to Master).</summary> <remarks>profile_switching
+					     (Grown Ups, Back to Master), or in Kids with other Kids profiles
+					     asks which (KIDS-MULTI).</summary> <remarks>profile_switching
 					     disables the button for about ten seconds after a press, so a
 					     second press cannot land mid switch.</remarks> -->
 					<enable>String.IsEmpty(Window(home).Property(profile_switching))</enable>

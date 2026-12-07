@@ -2598,6 +2598,141 @@ PROFILE_MODE_KEYS = (("kids_mode_profile", "kids_mode_active"),
                      ("adult_mode_profile", "adult_mode_active"))
 
 
+# <summary>Between the profile names stored in kids_mode_profile and
+# adult_mode_profile (KIDS-MULTI, 07/12/2026).</summary>
+# <remarks>Written with spaces round it so the Skin Settings row reads well;
+# read by splitting on the bar alone. A profile whose name holds a bar
+# cannot be chosen (see _profile_mode_pick). A value from before, one name
+# and no bar, reads as a list of one.</remarks>
+PROFILE_LIST_SEP = " | "
+
+
+def profile_list(text):
+    """
+    <summary>
+    Read a stored kids_mode_profile or adult_mode_profile value into names.
+    </summary>
+    <param name="text">The skin string's text.</param>
+    <returns>The names in order, trimmed, without blanks or repeats.</returns>
+    """
+    names = []
+    for part in (text or "").split("|"):
+        name = part.strip()
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def join_profiles(names):
+    """
+    <summary>
+    Turn profile names into the stored value (KIDS-MULTI).
+    </summary>
+    <param name="names">Profile names, none holding a bar.</param>
+    <returns>The names joined with PROFILE_LIST_SEP, "" for none.</returns>
+    """
+    return PROFILE_LIST_SEP.join(names)
+
+
+def profile_mode_lists(text):
+    """
+    <summary>
+    Read the chosen Kids and Adult profiles from the master profile's skin
+    settings file.
+    </summary>
+    <param name="text">The master's settings.xml as text, or None when the file does not exist.</param>
+    <returns>A dict of setting key (kids_mode_profile, adult_mode_profile)
+    to a list of names, or None when the file exists but cannot be read
+    whole.</returns>
+    """
+    lists = {key: [] for key, _flag in PROFILE_MODE_KEYS}
+    if text is None:
+        return lists
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    for node in root.iter("setting"):
+        if node.get("id") in lists:
+            lists[node.get("id")] = profile_list(node.text)
+    return lists
+
+
+def setup_rows(entries, kids, adult, has_locks, login, checks):
+    """
+    <summary>
+    Work out the guided setup's report rows and whether the box is ready
+    (KIDS-SETUP, KIDS-MULTI).
+    </summary>
+    <param name="entries">profile_entries' list, or None when profiles.xml could not be read.</param>
+    <param name="kids">The Kids profiles' names.</param>
+    <param name="adult">The Adult profiles' names.</param>
+    <param name="has_locks">System.HasLocks: a master lock code is set.</param>
+    <param name="login">System.HasLoginScreen: Kodi's login screen is on.</param>
+    <param name="checks">Called as checks(entry, is_kids), giving profile_checks' rows.</param>
+    <returns>(rows, ready). Each row is (text, state): text is a string id;
+    ("check", id) for one check under a profile; or (label id, name) for a
+    chosen profile's own line. state is ok, missing, unknown or off.</returns>
+    <remarks>
+    Kids is the point of the setup, so no Kids profile is missing and not
+    ready; no Adult profile is just off. Every chosen profile gets its own
+    line and checks. Kids is ready only when every check could be made: a
+    new profile with no files yet reads as unknown, not as ready. With any
+    Adult profile, the login screen must be on (32086): with it off Kodi
+    starts in the last profile used without asking its code (checked live,
+    PROFILE-CLEAN).
+    </remarks>
+    """
+    rows = [(32067, "ok" if has_locks else "missing")]
+    ready = bool(has_locks)
+    for label_id, none_id, names, is_kids in ((32088, 32068, kids, True),
+                                               (32089, 32069, adult, False)):
+        if not names:
+            rows.append((none_id, "missing" if is_kids else "off"))
+            ready = ready and not is_kids
+            continue
+        for name in names:
+            entry = next((e for e in (entries or []) if e["name"] == name), None)
+            rows.append(((label_id, name), "ok" if entry else "unknown"))
+            for check_id, state in checks(entry, is_kids):
+                rows.append((("check", check_id), state))
+                ready = ready and state != "missing" and not (is_kids and state == "unknown")
+        if not is_kids:
+            rows.append((("check", 32086), "ok" if login else "missing"))
+            ready = ready and bool(login)
+    return rows, ready
+
+
+def kids_siblings(kids, me):
+    """
+    <summary>
+    The other Kids profiles the Kids Profile button may offer (KIDS-MULTI).
+    </summary>
+    <param name="kids">Every Kids profile chosen in the master.</param>
+    <param name="me">This profile's name.</param>
+    <returns>The chosen Kids profiles other than this one, in order.</returns>
+    """
+    return [name for name in kids if name and name != me]
+
+
+def pickable_profiles(labels, me, taken):
+    """
+    <summary>
+    The profiles a Kids or Adult tick list offers (KIDS-MULTI).
+    </summary>
+    <param name="labels">Every profile's name, from Profiles.GetProfiles.</param>
+    <param name="me">This profile's name: the master, never offered.</param>
+    <param name="taken">Names already in the other mode.</param>
+    <returns>The names left, in Kodi's order, without blanks, those taken,
+    and any the stored list would not keep exactly: one holding a bar (the
+    separator), a double quote (Skin.SetString drops it) or a space at
+    either end (the list is trimmed), since such a name would be stored as
+    another and its profile would silently not get its mode.</returns>
+    """
+    return [n for n in labels if n and n != me and n not in taken
+            and "|" not in n and '"' not in n and n == n.strip()]
+
+
 def profile_mode_flags(text, profile, is_master):
     """
     <summary>
@@ -2618,21 +2753,18 @@ def profile_mode_flags(text, profile, is_master):
     moment; None tells the caller to leave the flags as they are and look
     again later, so a half written file never lifts kids mode. The master
     profile never carries a flag, whatever is chosen. Should one profile be
-    named for both modes, Kids wins: the safe side.
+    named for both modes, Kids wins: the safe side. Each mode holds a list
+    of profiles (KIDS-MULTI); a profile is in a mode when it is on its list.
     </remarks>
     """
     flags = {flag: False for _key, flag in PROFILE_MODE_KEYS}
     if text is None or is_master or not profile:
         return flags
-    try:
-        root = ET.fromstring(text)
-    except ET.ParseError:
+    lists = profile_mode_lists(text)
+    if lists is None:
         return None
-    chosen = {}
-    for node in root.iter("setting"):
-        chosen[node.get("id")] = (node.text or "").strip()
     for key, flag in PROFILE_MODE_KEYS:
-        flags[flag] = chosen.get(key, "") == profile
+        flags[flag] = profile in lists[key]
     if flags["kids_mode_active"]:
         flags["adult_mode_active"] = False
     return flags
@@ -2739,7 +2871,8 @@ def profile_checks(entry, is_kids, read_text, addon_enabled):
     </summary>
     <param name="entry">The profile's dict from profile_entries, or None when
     it could not be found.</param>
-    <param name="is_kids">True for the Kids profile, False for Adult.</param>
+    <param name="is_kids">True for a Kids profile, False for an Adult one;
+    called once for each chosen profile.</param>
     <param name="read_text">Callable taking a special:// path, returning the
     file's text or None.</param>
     <param name="addon_enabled">Callable taking (profile folder, add-on id),
@@ -3082,6 +3215,8 @@ class FunctionalHelper(xbmc.Monitor):
         self._tiles_seen = None          # last (toggles, addon, slots) the tiles were published from
         # KIDS-MODE: (master file stamp, profile, is master) last turned into flags
         self._profile_mode_seen = None
+        # KIDS-MULTI: every Kids profile chosen in the master, as last read
+        self._kids_profiles = []
         # PARENT-MODE: when Parent mode was first seen on, None while it is off
         self._parent_since = None
         # PARENT-MODE: Skin Settings has been open during this Parent mode
@@ -12685,7 +12820,8 @@ class FunctionalHelper(xbmc.Monitor):
         frame of every later start, before this service is up. A file that
         cannot be read whole leaves the flags alone and is tried again on
         the next tick. Also publishes Window(home).Property(profile_is_master)
-        for the settings rows that only the master may use.
+        for the settings rows that only the master may use, and keeps the
+        list of Kids profiles for the Profile button (KIDS-MULTI).
         </remarks>
         """
         is_master = self._is_master_profile()
@@ -12709,6 +12845,10 @@ class FunctionalHelper(xbmc.Monitor):
             except (OSError, UnicodeDecodeError):
                 return
         flags = profile_mode_flags(text, profile, is_master)
+        lists = profile_mode_lists(text) if flags is not None else None
+        if lists is not None:
+            # KIDS-MULTI: the Profile button in Kids offers the others
+            self._kids_profiles = lists["kids_mode_profile"]
         if flags is None:
             _dlog("profile modes: master settings unreadable, flags left as they are",
                   xbmc.LOGWARNING)
@@ -12742,16 +12882,18 @@ class FunctionalHelper(xbmc.Monitor):
     def _profile_mode_pick(self, kind):
         """
         <summary>
-        Worker: let the master profile choose the Kids or the Adult profile,
-        or turn that mode off.
+        Worker: let the master profile tick the profiles that are Kids, or
+        Adult; none ticked turns that mode off.
         </summary>
         <param name="kind">"kids" or "adult".</param>
         <remarks>
         Refused outside the master profile, and refused while Kodi has no
         master lock code, since without one Kodi locks nothing and neither
-        mode has a wall behind it. The list is every profile but the master
-        and the one already chosen for the other mode, with Off first; the
-        current choice is preselected.
+        mode has a wall behind it. The list is every profile but the master,
+        those already in the other mode and any whose name holds a bar (the
+        stored list's separator); the current ones come ticked (KIDS-MULTI).
+        A cancel changes nothing; confirming with none ticked turns the mode
+        off.
         </remarks>
         """
         dialog = xbmcgui.Dialog()
@@ -12764,26 +12906,25 @@ class FunctionalHelper(xbmc.Monitor):
             dialog.ok(heading, _L(32060))
             return
         me = xbmc.getInfoLabel("System.ProfileName")
-        taken = xbmc.getInfoLabel("Skin.String({0})".format(other))
+        taken = profile_list(xbmc.getInfoLabel("Skin.String({0})".format(other)))
         rows = _result_rows(_jsonrpc("Profiles.GetProfiles"), "profiles")
-        names = [r.get("label") for r in rows
-                 if r.get("label") and r.get("label") not in (me, taken)]
+        names = pickable_profiles([r.get("label") for r in rows], me, taken)
         if not names:
             dialog.ok(heading, _L(32061))
             return
-        current = xbmc.getInfoLabel("Skin.String({0})".format(key))
-        options = [_L(32062)] + names
-        pre = options.index(current) if current in names else 0
-        picked = dialog.select(heading, options, preselect=pre)
-        if picked < 0:
+        current = profile_list(xbmc.getInfoLabel("Skin.String({0})".format(key)))
+        pre = [i for i, name in enumerate(names) if name in current]
+        picked = dialog.multiselect(heading, names, preselect=pre)
+        if picked is None:
             return
-        if picked == 0:
+        chosen = [names[i] for i in sorted(picked)]
+        if not chosen:
             _reset_skin_string(key)
             _dlog("profile modes: {0} mode off".format(kind))
         else:
-            _set_skin_string(key, names[picked - 1])
-            # the profile's name stays out of the log, which can be exported
-            _dlog("profile modes: {0} mode given to a profile".format(kind))
+            _set_skin_string(key, join_profiles(chosen))
+            # the profiles' names stay out of the log, which can be exported
+            _dlog("profile modes: {0} mode given to {1} profile(s)".format(kind, len(chosen)))
 
     # ---- Kids mode fence, Parent mode and the Profile button (KIDS-FENCE,
     # PARENT-MODE, PROFILE-MODE, roadmap item 45, 07/12/2026) ---------------
@@ -12991,11 +13132,20 @@ class FunctionalHelper(xbmc.Monitor):
         Refused while the lockout from an earlier press is still on. The
         master's name comes from Profiles.GetProfiles, where Kodi lists the
         master first; it is quoted, so a name with a comma still works, and
-        kept out of the log.
+        kept out of the log. In a Kids profile with other Kids profiles on
+        the box, the press opens _kids_switch_pick instead (KIDS-MULTI).
         </remarks>
         """
         win = _home_window()
         if win.getProperty("profile_switching"):
+            return
+        me = xbmc.getInfoLabel("System.ProfileName")
+        others = kids_siblings(self._kids_profiles, me)
+        if (xbmc.getCondVisibility("Skin.HasSetting(kids_mode_active)")
+                and not self._is_master_profile() and others):
+            # KIDS-MULTI: the other Kids profiles, or Grown Ups; asked off
+            # the main loop, and the lockout only once a choice is made
+            self._spawn_dialog(lambda: self._kids_switch_pick(others))
             return
         win.setProperty("profile_switching", "1")
         self._profile_switch_at = time.time()
@@ -13004,6 +13154,43 @@ class FunctionalHelper(xbmc.Monitor):
         if not moded or self._is_master_profile():
             _dlog("profile button: log off to the picker")
             xbmc.executebuiltin("System.LogOff")
+            return
+        rows = _result_rows(_jsonrpc("Profiles.GetProfiles"), "profiles")
+        master = rows[0].get("label") if rows else ""
+        if not master:
+            _dlog("profile button: no master profile name, log off instead")
+            xbmc.executebuiltin("System.LogOff")
+            return
+        _dlog("profile button: back to the master profile")
+        xbmc.executebuiltin('LoadProfile("{0}",prompt)'.format(master.replace('"', "")))
+
+    def _kids_switch_pick(self, others):
+        """
+        <summary>
+        Worker: the Kids Profile button with other Kids profiles on the box:
+        one of them, or Grown Ups, with the master code (KIDS-MULTI).
+        </summary>
+        <param name="others">The other Kids profiles' names.</param>
+        <remarks>
+        Nothing else is offered: not the master by name, not Adult, not
+        Kodi's own profile list. LoadProfile with prompt asks a code only for
+        a profile that has one: a sister Kids profile with no lock code of
+        its own is one press, and one with a code still asks it. The setup
+        does not check this. Cancel changes nothing and leaves no lockout.
+        </remarks>
+        """
+        options = list(others) + [_L(32090)]
+        picked = xbmcgui.Dialog().select(_L(32091), options)
+        if picked < 0:
+            return
+        win = _home_window()
+        if win.getProperty("profile_switching"):
+            return
+        win.setProperty("profile_switching", "1")
+        self._profile_switch_at = time.time()
+        if picked < len(others):
+            _dlog("profile button: to another Kids profile")
+            xbmc.executebuiltin('LoadProfile("{0}",prompt)'.format(others[picked].replace('"', "")))
             return
         rows = _result_rows(_jsonrpc("Profiles.GetProfiles"), "profiles")
         master = rows[0].get("label") if rows else ""
@@ -13023,9 +13210,11 @@ class FunctionalHelper(xbmc.Monitor):
         """
         <summary>
         Worker: check this box is ready for Kids and Adult modes, show what is
-        ready, missing or could not be checked, then offer one switch into the
-        Kids profile to finish. With an Adult profile chosen, Kodi's login
-        screen being off is a missing row (32086) and the box is not ready.
+        ready, missing or could not be checked for every chosen Kids and Adult
+        profile, then offer a switch into a Kids profile to finish: a yes or
+        no with one Kids profile, a pick of which (32087) with several. With
+        any Adult profile chosen, Kodi's login screen being off is a missing
+        row (32086) and the box is not ready.
         </summary>
         <remarks>
         Master profile only. The skin cannot create profiles, Jellyfin users
@@ -13045,40 +13234,36 @@ class FunctionalHelper(xbmc.Monitor):
         dialog = xbmcgui.Dialog()
         heading = _L(32066)
         entries = profile_entries(_read_text(self.PROFILES_FILE))
-        kids = xbmc.getInfoLabel("Skin.String(kids_mode_profile)")
-        adult = xbmc.getInfoLabel("Skin.String(adult_mode_profile)")
-        has_locks = xbmc.getCondVisibility("System.HasLocks")
-        rows = [(_L(32067), "ok" if has_locks else "missing")]
-        ready = has_locks
-        for label_id, name, is_kids in ((32068, kids, True), (32069, adult, False)):
-            entry = next((e for e in (entries or []) if e["name"] == name), None) if name else None
-            if not name:
-                # Kids is the point of the setup; Adult is optional.
-                rows.append((_L(label_id), "missing" if is_kids else "off"))
-                ready = ready and not is_kids
-                continue
-            rows.append((_L(label_id), "ok" if entry else "unknown"))
-            for check_id, state in profile_checks(entry, is_kids, _read_text, _addon_enabled):
-                rows.append(("    " + _L(check_id), state))
-                # Kids is ready only when every check could be made: a new
-                # profile with no files yet reads as unknown, not as ready.
-                ready = ready and state != "missing" and not (is_kids and state == "unknown")
-            if not is_kids:
-                # PROFILE-CLEAN, 07/12/2026: with the login screen off Kodi
-                # starts in the last profile used without asking its code
-                # (checked live), so an Adult box must keep it on.
-                login = xbmc.getCondVisibility("System.HasLoginScreen")
-                rows.append(("    " + _L(32086), "ok" if login else "missing"))
-                ready = ready and login
+        kids = profile_list(xbmc.getInfoLabel("Skin.String(kids_mode_profile)"))
+        # Kids wins for a name on both lists, as in profile_mode_flags, so
+        # the report does not ask Adult's checks of a Kids profile
+        adult = [n for n in profile_list(xbmc.getInfoLabel("Skin.String(adult_mode_profile)"))
+                 if n not in kids]
+        rows, ready = setup_rows(
+            entries, kids, adult,
+            xbmc.getCondVisibility("System.HasLocks"),
+            xbmc.getCondVisibility("System.HasLoginScreen"),
+            lambda entry, is_kids: profile_checks(entry, is_kids, _read_text, _addon_enabled))
         words = {"ok": _L(32076), "missing": _L(32077), "unknown": _L(32078), "off": _L(32062)}
-        lines = ["{0}: {1}".format(text, words[state]) for text, state in rows]
+        lines = ["{0}: {1}".format(
+            _L(text) if isinstance(text, int) else
+            ("    " + _L(text[1]) if text[0] == "check" else "{0} ({1})".format(_L(text[0]), text[1])),
+            words[state]) for text, state in rows]
         lines += ["", _L(32079), "", _L(32080), "", _L(32081), "", _L(32082), "", _L(32083)]
         if not ready:
             lines += ["", _L(32085)]
         dialog.textviewer(heading, "\n".join(lines))
         _dlog("kids setup: report shown, ready={0}".format(ready))
-        if ready and kids and dialog.yesno(heading, _L(32084)):
-            xbmc.executebuiltin('LoadProfile("{0}",prompt)'.format(kids.replace('"', "")))
+        if not (ready and kids):
+            return
+        if len(kids) == 1:
+            target = kids[0] if dialog.yesno(heading, _L(32084)) else ""
+        else:
+            # KIDS-MULTI: several Kids profiles, so ask which to finish in
+            picked = dialog.select(_L(32087), kids)
+            target = kids[picked] if picked >= 0 else ""
+        if target:
+            xbmc.executebuiltin('LoadProfile("{0}",prompt)'.format(target.replace('"', "")))
 
     HOME_FOCUS_TICKS = 12      # fast ticks update_home_focus keeps looking, about three seconds
     HOME_MENU_ID = 9000        # Home.xml: the tile row

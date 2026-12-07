@@ -2292,9 +2292,9 @@
 					<onclick>Skin.ToggleSetting(hide_round_buttons)</onclick>
 					<onleft>7023</onleft>
 				</control>
-				<!-- KIDS-MODE, roadmap item 45, 06/12/2026: <summary>Which profile on
-				     this box is the Kids one and which the Adult one. Each row
-				     opens the helper's picker (profile_mode_command); the
+				<!-- KIDS-MODE, roadmap item 45, 06/12/2026: <summary>Which profiles on
+				     this box are Kids and which Adult. Each row opens the
+				     helper's tick list (profile_mode_command, KIDS-MULTI); the
 				     choice is stored here, in the master's skin settings, and
 				     each profile's helper reads it.</summary> <remarks>Shown only in
 				     the master profile itself (profile_is_master, from the

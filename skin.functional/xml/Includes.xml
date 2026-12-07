@@ -1701,14 +1701,16 @@
 	</variable>
 
 	<!-- KIDS-MODE: <summary>The value shown on the Kids Mode row (7343) of Skin
-	     Settings: the profile chosen in kids_mode_profile.</summary>
+	     Settings: the profiles chosen in kids_mode_profile, kept with " | "
+	     between them (KIDS-MULTI).</summary>
 	     <remarks>Off (32062) while nothing is chosen.</remarks> -->
 	<variable name="ProfileModeKidsLabel">
 		<value condition="!String.IsEmpty(Skin.String(kids_mode_profile))">$INFO[Skin.String(kids_mode_profile)]</value>
 		<value>$LOCALIZE[32062]</value>
 	</variable>
 	<!-- KIDS-MODE: <summary>The value shown on the Adult Mode row (7344) of Skin
-	     Settings: the profile chosen in adult_mode_profile.</summary>
+	     Settings: the profiles chosen in adult_mode_profile, kept with " | "
+	     between them (KIDS-MULTI).</summary>
 	     <remarks>Off (32062) while nothing is chosen.</remarks> -->
 	<variable name="ProfileModeAdultLabel">
 		<value condition="!String.IsEmpty(Skin.String(adult_mode_profile))">$INFO[Skin.String(adult_mode_profile)]</value>

@@ -191,6 +191,7 @@ def _helper(service):
     """
     helper = object.__new__(service.FunctionalHelper)
     helper._profile_mode_seen = None
+    helper._kids_profiles = []
     return helper
 
 
@@ -298,11 +299,13 @@ def test_tiles(service):
 
 
 class _Dialog:
-    """<summary>Stand in for xbmcgui.Dialog: records ok and select, answers select with a set value.</summary>"""
-    # <summary>Every ok and select call, in order, as (kind, heading, payload).</summary>
+    """<summary>Stand in for xbmcgui.Dialog: records ok, select and multiselect, answering each with a set value.</summary>"""
+    # <summary>Every ok, select and multiselect call, in order, as a tuple led by its kind; see each method for the rest.</summary>
     calls = []
     # <summary>The index select returns; -1 is a cancel.</summary>
     answer = -1
+    # <summary>What multiselect returns: a list of indexes, or None for a cancel.</summary>
+    multi = None
 
     def ok(self, heading, text):
         """
@@ -324,6 +327,17 @@ class _Dialog:
         """
         _Dialog.calls.append(("select", list(options), preselect))
         return _Dialog.answer
+
+    def multiselect(self, heading, options, preselect=None):
+        """
+        <summary>Records a tick list.</summary>
+        <param name="heading">The heading, ignored.</param>
+        <param name="options">The list offered, recorded.</param>
+        <param name="preselect">The rows ticked to start with, recorded.</param>
+        <returns>The set multi answer.</returns>
+        """
+        _Dialog.calls.append(("multiselect", list(options), list(preselect or [])))
+        return _Dialog.multi
 
 
 def test_picker(service):
@@ -352,18 +366,25 @@ def test_picker(service):
     check(not STATE["builtins"], "no master lock: nothing is stored")
 
     STATE["conds"]["System.HasLocks"] = True
-    _Dialog.calls, _Dialog.answer = [], 1
+    STATE["labels"]["Skin.String(kids_mode_profile)"] = "Guest"
+    _Dialog.calls, _Dialog.multi = [], [0, 1]
     helper._profile_mode_pick("kids")
-    sel = [c for c in _Dialog.calls if c[0] == "select"]
-    check(sel and sel[0][1] == ["s32062", "Kids", "Guest"],
-          "the list is Off then every profile but the master and the Adult one, got %r" % (sel,))
-    check(any(b.startswith('Skin.SetString(kids_mode_profile,"Kids")') for b in STATE["builtins"]),
-          "picking a profile stores it as kids_mode_profile")
+    sel = [c for c in _Dialog.calls if c[0] == "multiselect"]
+    check(sel and sel[0][1] == ["Kids", "Guest"] and sel[0][2] == [1],
+          "a tick list of every profile but the master and the Adult ones, the current one ticked, got %r" % (sel,))
+    check(any(b.startswith('Skin.SetString(kids_mode_profile,"Kids | Guest")') for b in STATE["builtins"]),
+          "ticking two stores both as kids_mode_profile")
 
     STATE["builtins"].clear()
-    _Dialog.calls, _Dialog.answer = [], 0
+    _Dialog.calls, _Dialog.multi = [], []
     helper._profile_mode_pick("kids")
-    check("Skin.Reset(kids_mode_profile)" in STATE["builtins"], "picking Off clears kids_mode_profile")
+    check("Skin.Reset(kids_mode_profile)" in STATE["builtins"], "ticking none clears kids_mode_profile")
+
+    STATE["builtins"].clear()
+    _Dialog.calls, _Dialog.multi = [], None
+    helper._profile_mode_pick("kids")
+    check(not STATE["builtins"], "a cancel changes nothing")
+    STATE["labels"].pop("Skin.String(kids_mode_profile)", None)
 
     STATE["builtins"].clear()
     _Dialog.calls = []
@@ -659,6 +680,7 @@ def test_profile_button(service):
     PUBLISHED.clear()
     helper = object.__new__(service.FunctionalHelper)
     helper._profile_switch_at = None
+    helper._kids_profiles = []
     is_master = [True]
     helper._is_master_profile = lambda: is_master[0]
     real_rpc = service._jsonrpc
@@ -835,11 +857,167 @@ def test_setup_login(service):
     """<summary>Checks the guided setup marks Adult not ready while Kodi's login screen is off.</summary>
     <param name="service">The imported service module.</param>"""
     print("running test_setup_login")
-    text = open(os.path.join(os.path.dirname(XML), "service.py")).read()
-    body = text[text.index("    def _profile_setup(self):"):text.index("    HOME_FOCUS_TICKS")]
-    check('xbmc.getCondVisibility("System.HasLoginScreen")' in body and "_L(32086)" in body
-          and "ready = ready and login" in body, "Adult needs the login screen on to be ready")
-    check(body.index("if not is_kids:") < body.index("_L(32086)"), "only for Adult")
+    checks = lambda entry, is_kids: [(32070, "ok")]
+    entries = [{"name": "Kids"}, {"name": "Grown"}]
+    rows, ready = service.setup_rows(entries, ["Kids"], ["Grown"], True, False, checks)
+    check(not ready and (("check", 32086), "missing") in rows, "Adult with the login screen off: a missing row, not ready")
+    rows, ready = service.setup_rows(entries, ["Kids"], ["Grown"], True, True, checks)
+    check(ready and (("check", 32086), "ok") in rows, "with it on: ready")
+    rows, ready = service.setup_rows(entries, ["Kids"], [], True, False, checks)
+    check(ready and all(r[0] != ("check", 32086) for r in rows), "only for Adult: Kids alone never asks for it")
+
+
+def test_kids_multi(service):
+    """<summary>Checks several profiles per mode (KIDS-MULTI): the stored list, the flags, the tick list's offer, the setup rows, and the Kids Profile button offering only the other Kids profiles and Grown Ups.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_kids_multi")
+    check(service.profile_list("A | B |  | A|C") == ["A", "B", "C"], "the stored list reads trimmed, in order, without repeats")
+    check(service.profile_list("Kids") == ["Kids"] and service.profile_list("") == [], "a value from before is a list of one")
+    check(service.join_profiles(["A", "B"]) == "A | B" and service.join_profiles([]) == "", "names join with the bar")
+    xml_text = ('<settings version="2"><setting id="kids_mode_profile">Ann | Ben</setting>'
+                '<setting id="adult_mode_profile">Grown | Ben</setting></settings>')
+    flags = lambda who: service.profile_mode_flags(xml_text, who, False)
+    check(flags("Ann") == {"kids_mode_active": True, "adult_mode_active": False}, "a second listed Kids profile is Kids")
+    check(flags("Grown") == {"kids_mode_active": False, "adult_mode_active": True}, "a listed Adult profile is Adult")
+    check(flags("Ben")["kids_mode_active"] and not flags("Ben")["adult_mode_active"], "on both lists, Kids wins")
+    check(not any(flags("Guest").values()), "a profile on neither list is neither")
+    check(not any(service.profile_mode_flags(xml_text, "Ann", True).values()), "the master never carries a flag")
+    check(service.profile_mode_flags("<settings", "Ann", False) is None, "a half written file leaves the flags alone")
+    check(service.pickable_profiles(["Main", "Ann", 'A"B', " Ben", "Cal "], "Main", []) == ["Ann"],
+          "a name with a quote or an end space is not offered, since it would be stored as another")
+    check(service.pickable_profiles(["Main", "Ann", "", "A|B", "Grown"], "Main", ["Grown"]) == ["Ann"],
+          "the tick list leaves out the master, blanks, the other mode's profiles and names with a bar")
+    check(service.kids_siblings(["Ann", "Ben"], "Ann") == ["Ben"] and service.kids_siblings(["Ann"], "Ann") == [],
+          "the Kids Profile button offers only the other Kids profiles")
+
+    # The setup: every chosen profile gets its own line and checks, and the login row comes once.
+    entries = [{"name": "Ann"}, {"name": "Ben"}, {"name": "Grown"}]
+    ok_checks = lambda entry, is_kids: [(32070, "ok")]
+    rows, ready = service.setup_rows(entries, ["Ann", "Ben"], ["Grown"], True, True, ok_checks)
+    labels = [r[0] for r in rows]
+    check(((32088, "Ann"), "ok") in rows and ((32088, "Ben"), "ok") in rows and ((32089, "Grown"), "ok") in rows,
+          "each Kids and Adult profile has its own line")
+    check(labels.count(("check", 32086)) == 1 and ready, "one login screen row, and ready")
+    rows, ready = service.setup_rows(entries, ["Ann", "Ben"], [], True, False,
+                                     lambda entry, is_kids: [(32070, "missing" if entry["name"] == "Ben" else "ok")])
+    check(not ready and (32069, "off") in rows, "one Kids profile not ready makes the box not ready; no Adult is off")
+    rows, ready = service.setup_rows(entries, [], [], True, True, ok_checks)
+    check(not ready and (32068, "missing") in rows, "no Kids profile is missing")
+    rows, ready = service.setup_rows(entries, ["Ann"], ["Grown"], True, False, ok_checks)
+    check(not ready, "an Adult profile with the login screen off is not ready")
+
+    # The Kids Profile button.
+    service.xbmcgui.Dialog = _Dialog
+    service._L = lambda sid: "s%d" % sid
+    STATE["labels"].clear()
+    STATE["conds"].clear()
+    STATE["builtins"].clear()
+    PUBLISHED.clear()
+    service._PUBLISHED_STATE.update({"dirty": False, "retired": False})
+    rows_rpc = {"result": {"profiles": [{"label": "Main"}, {"label": "Ann"}, {"label": "Ben"}, {"label": "Grown"}]}}
+    service._jsonrpc = lambda method, params=None: rows_rpc if method == "Profiles.GetProfiles" else {}
+    helper = _helper(service)
+    helper._kids_profiles = ["Ann", "Ben"]
+    STATE["labels"]["System.ProfileName"] = "Ann"
+    STATE["conds"]["Skin.HasSetting(kids_mode_active)"] = True
+    STATE["conds"]["Skin.HasSetting(kids_mode_active) | Skin.HasSetting(adult_mode_active)"] = True
+    helper._is_master_profile = lambda: False
+    spawned = []
+    helper._spawn_dialog = spawned.append
+    helper._profile_switch()
+    check(len(spawned) == 1 and not STATE["builtins"] and not PUBLISHED.get("profile_switching"),
+          "with another Kids profile the press asks first, with no lockout yet")
+    _Dialog.calls, _Dialog.answer = [], 0
+    spawned[0]()
+    sel = [c for c in _Dialog.calls if c[0] == "select"]
+    check(sel and sel[0][1] == ["Ben", "s32090"], "the list is the other Kids profiles then Grown Ups, nothing else, got %r" % (sel,))
+    check(STATE["builtins"] == ['LoadProfile("Ben",prompt)'] and PUBLISHED.get("profile_switching") == "1",
+          "a Kids profile loads with its own prompt, and the lockout goes on")
+    STATE["builtins"].clear()
+    PUBLISHED.clear()
+    _Dialog.answer = 1
+    helper._kids_switch_pick(["Ben"])
+    check(STATE["builtins"] == ['LoadProfile("Main",prompt)'], "Grown Ups loads the master, which asks its code")
+    STATE["builtins"].clear()
+    PUBLISHED.clear()
+    _Dialog.answer = -1
+    helper._kids_switch_pick(["Ben"])
+    check(not STATE["builtins"] and not PUBLISHED.get("profile_switching"), "a cancel changes nothing and leaves no lockout")
+    helper._kids_profiles = ["Ann"]
+    spawned.clear()
+    helper._profile_switch()
+    check(not spawned and STATE["builtins"] == ['LoadProfile("Main",prompt)'],
+          "the only Kids profile goes straight to Grown Ups, as before")
+    STATE["builtins"].clear()
+    STATE["conds"].clear()
+    PUBLISHED.clear()
+
+    po = open(PO).read()
+    for sid in range(32087, 32092):
+        check('msgctxt "#%d"' % sid in po, "string %d is in strings.po" % sid)
+
+
+def test_setup_worker(service):
+    """
+    <summary>Runs the guided setup worker itself with Kodi faked: a name on
+    both lists is checked as Kids only, and with several Kids profiles the end
+    asks which one to switch into (KIDS-MULTI).</summary>
+    <param name="service">The loaded service module with Kodi stubbed.</param>
+    """
+    print("running test_setup_worker")
+    seen = {}
+
+    def fake_rows(entries, kids, adult, has_locks, login, checks):
+        """<summary>Records the lists the worker passes on.</summary>
+        <returns>No rows, ready.</returns>"""
+        seen["kids"], seen["adult"] = list(kids), list(adult)
+        return [], True
+
+    class _SetupDialog(_Dialog):
+        """<summary>The dialog stub plus the text viewer and yes or no the setup uses.</summary>"""
+
+        def textviewer(self, heading, text):
+            """<summary>Accepts the report.</summary> <param name="heading">Ignored.</param>
+            <param name="text">Ignored.</param>"""
+
+        def yesno(self, heading, text):
+            """<summary>Records the question and says yes.</summary> <param name="heading">Ignored.</param>
+            <param name="text">The question.</param> <returns>True.</returns>"""
+            _Dialog.calls.append(("yesno", text))
+            return True
+
+    real_rows, real_read = service.setup_rows, service._read_text
+    service.setup_rows, service._read_text = fake_rows, (lambda path: None)
+    service.xbmcgui.Dialog = _SetupDialog
+    service._L = lambda sid: "s%d" % sid
+    helper = _helper(service)
+    helper._is_master_profile = lambda: True
+    try:
+        STATE["builtins"].clear()
+        STATE["labels"]["Skin.String(kids_mode_profile)"] = "Ann | Ben"
+        STATE["labels"]["Skin.String(adult_mode_profile)"] = "Ben | Grown"
+        _Dialog.calls, _Dialog.answer = [], 1
+        helper._profile_setup()
+        check(seen.get("kids") == ["Ann", "Ben"] and seen.get("adult") == ["Grown"],
+              "a name on both lists is reported as Kids only, got %r" % (seen,))
+        sel = [c for c in _Dialog.calls if c[0] == "select"]
+        check(sel and sel[0][1] == ["Ann", "Ben"], "several Kids profiles: asks which, got %r" % (sel,))
+        check(STATE["builtins"] == ['LoadProfile("Ben",prompt)'], "and switches to the one picked")
+        STATE["builtins"].clear()
+        _Dialog.calls, _Dialog.answer = [], -1
+        helper._profile_setup()
+        check(not STATE["builtins"], "a cancel at the pick switches nowhere")
+        STATE["labels"]["Skin.String(kids_mode_profile)"] = "Ann"
+        _Dialog.calls = []
+        helper._profile_setup()
+        check([c[0] for c in _Dialog.calls] == ["yesno"] and STATE["builtins"] == ['LoadProfile("Ann",prompt)'],
+              "one Kids profile: a yes or no, then that profile, as before")
+    finally:
+        service.setup_rows, service._read_text = real_rows, real_read
+        STATE["builtins"].clear()
+        STATE["labels"].pop("Skin.String(kids_mode_profile)", None)
+        STATE["labels"].pop("Skin.String(adult_mode_profile)", None)
+
 
 def main():
     """<summary>Runs every test and exits non zero on any failure.</summary>"""
@@ -860,6 +1038,8 @@ def main():
     test_setup(service)
     test_profile_clean(service)
     test_setup_login(service)
+    test_kids_multi(service)
+    test_setup_worker(service)
     if FAILURES:
         print("test_kids_mode: %d check(s) failed" % len(FAILURES))
         sys.exit(1)
