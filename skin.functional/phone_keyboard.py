@@ -45,7 +45,8 @@ page can be on without the other, and an empty token never matches, so
 with only the settings page on the keyboard page cannot be opened.
 Changes from the settings page are posted to SETTINGS_SET as JSON, with
 the token in the body, and wait for the service's main loop to apply them
-(sub item 3).
+(sub item 3). Actions are posted to SETTINGS_ACTION, and the lists file
+is fetched from /settings/lists (sub item 4).
 </remarks>
 """
 import hashlib
@@ -67,10 +68,13 @@ PHONE_THREADS = 8                  # requests served at once; the rest get 503
 POST_GAP = 0.25                    # seconds between accepted texts
 # <summary>WEB-SETTINGS: the paths of the settings page, served only while
 # its switch is on (web_settings.py).</summary>
-SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state")
+SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state", "/settings/lists")
 
 # <summary>WEB-SETTINGS: the path a change from the settings page is posted to.</summary>
 SETTINGS_SET = "/settings/set"
+
+# <summary>WEB-SETTINGS: the path an action from the settings page is posted to (sub item 4).</summary>
+SETTINGS_ACTION = "/settings/action"
 
 # <summary>WEB-SETTINGS: seconds a change waits for the main loop to apply
 # it, then seconds the box has to read back the new value.</summary>
@@ -690,6 +694,20 @@ class _Handler(BaseHTTPRequestHandler):
         if parts.path == "/settings/map":
             self._reply(200, site.map_bytes())
             return
+        if parts.path == "/settings/lists":
+            if self.command == "HEAD":
+                # a prefetcher or scanner must not run the export for nothing
+                self._json(405, {"error": "get only"})
+                return
+            reason, body = site.call("export_lists")
+            if reason:
+                self._json({"unknown": 404, "blocked": 409, "busy": 429}[reason], {"error": reason})
+            elif body is None:
+                self._json(503, {"error": "failed"})
+            else:
+                self._reply(200, body, "application/json; charset=utf-8",
+                            (("Content-Disposition", 'attachment; filename="lists.json"'),))
+            return
         if parts.path == "/settings/state":
             state = site.state()
             if state is None:
@@ -709,6 +727,9 @@ class _Handler(BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         if path == SETTINGS_SET:
             self._settings_set()
+            return
+        if path == SETTINGS_ACTION:
+            self._settings_action()
             return
         if path != "/type":
             self._json(404, {"error": "not found"})
@@ -772,10 +793,70 @@ class _Handler(BaseHTTPRequestHandler):
             return None
         return data
 
+    def _settings_site_and_body(self):
+        """
+        <summary>WEB-SETTINGS: the site and the JSON body of a POST, once the token is checked.</summary>
+        <returns>(site, body), or (None, None) once an error reply has been
+        sent: 404 with the page off, the _read_json errors, 403 for a wrong
+        token. Counts as use for the idle switch off.</returns>
+        """
+        site = getattr(self.server, "settings", None)
+        if site is None:
+            self._json(404, {"error": "not found"})
+            return None, None
+        data = self._read_json()
+        if data is None:
+            return None, None
+        token = data.get("t", "")
+        if not isinstance(token, str) or not self._token_ok(token, site.token):
+            self._json(403, {"error": "expired"})
+            return None, None
+        site.touch()
+        return site, data
+
+    def _settings_action(self):
+        """
+        <summary>WEB-SETTINGS: Back Up Now or Test Connection from the settings page.</summary>
+        <remarks>JSON {"t": token, "name": "backup" or "radarr_test"}. Back Up
+        Now is queued for the main loop like a change and answers done once
+        the TV's own button has been pressed; the TV says when the copy is
+        made. Test Connection answers with whether Radarr answered and the
+        TV's own words for it. 404 for any other name, 409 in a Kids or
+        Adult profile, 429 while another is running or the queue is full,
+        503 when the main loop did not get to it. Export Lists is a GET of
+        /settings/lists, so the browser can save the file.</remarks>
+        """
+        site, data = self._settings_site_and_body()
+        if site is None:
+            return
+        name = data.get("name")
+        if name == "radarr_test":
+            reason, result = site.call(name)
+            if reason:
+                self._json({"unknown": 404, "blocked": 409, "busy": 429}[reason], {"error": reason})
+                return
+            ok, text = result
+            self._json(200, {"done": True, "ok": bool(ok), "text": str(text)})
+            return
+        job, reason = site.submit_action(name if isinstance(name, str) else "")
+        if job is None:
+            self._json({"unknown": 404, "busy": 429}[reason], {"error": reason})
+            return
+        if not job.done.wait(SET_APPLY_WAIT) and site.drop(job):
+            self._json(503, {"error": "busy"})
+            return
+        if job.result != "applied":
+            self._json(409 if job.result == "blocked" else 503,
+                       {"error": "blocked" if job.result == "blocked" else "busy"})
+            return
+        self._json(200, {"done": True, "ok": True})
+
     def _settings_set(self):
         """
         <summary>WEB-SETTINGS: one change from the settings page, applied and read back.</summary>
-        <remarks>JSON {"t": token, "id": "7104", "value": true}. 404 while the
+        <remarks>JSON {"t": token, "id": "7104", "value": true}; for a text
+        row the value is text, for the Radarr key the new key, which is
+        never sent back (the state says only whether one is set). 404 while the
         page is off, 403 for a wrong token, 404 for a row the page may not
         change, 422 for a value the row does not take, 409 for a greyed row,
         a value not offered now or a Kids or Adult profile, 429 with
@@ -786,18 +867,9 @@ class _Handler(BaseHTTPRequestHandler):
         at once, since the server is about to stop. Counts as use for the
         idle switch off. Nothing is logged.</remarks>
         """
-        site = getattr(self.server, "settings", None)
+        site, data = self._settings_site_and_body()
         if site is None:
-            self._json(404, {"error": "not found"})
             return
-        data = self._read_json()
-        if data is None:
-            return
-        token = data.get("t", "")
-        if not isinstance(token, str) or not self._token_ok(token, site.token):
-            self._json(403, {"error": "expired"})
-            return
-        site.touch()
         row_id = data.get("id")
         job, reason = site.submit(row_id, data.get("value"))
         if job is None:

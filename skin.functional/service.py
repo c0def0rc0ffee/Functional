@@ -9422,7 +9422,7 @@ class FunctionalHelper(xbmc.Monitor):
             _dlog("radarr log write failed:\n" + traceback.format_exc(),
                   xbmc.LOGERROR)
 
-    def _radarr_request(self, cfg, method, path, query=None):
+    def _radarr_request(self, cfg, method, path, query=None, timeout=None):
         """
         <summary>
         One call to Radarr's v3 API.
@@ -9431,6 +9431,7 @@ class FunctionalHelper(xbmc.Monitor):
         <param name="method">GET or DELETE.</param>
         <param name="path">Path under /api/v3/, such as "movie" or "movie/12".</param>
         <param name="query">Query parameters as a dict, or None.</param>
+        <param name="timeout">Seconds to wait, or None for RADARR_TIMEOUT.</param>
         <returns>The decoded JSON reply, or None for an empty body.</returns>
         <exception cref="RuntimeError">
         Anything other than a clean answer: no connection, a timeout, an
@@ -9455,7 +9456,7 @@ class FunctionalHelper(xbmc.Monitor):
             headers={"X-Api-Key": cfg["key"], "Accept": "application/json"})
         try:
             # no redirects: urllib would carry the key header to the new host
-            with _JELLYFIN_OPENER.open(req, timeout=self.RADARR_TIMEOUT) as resp:
+            with _JELLYFIN_OPENER.open(req, timeout=timeout or self.RADARR_TIMEOUT) as resp:
                 body = resp.read()
         except urllib.error.HTTPError as exc:
             hint = ""
@@ -9464,6 +9465,11 @@ class FunctionalHelper(xbmc.Monitor):
             elif exc.code in (301, 302, 303, 307, 308):
                 hint = ", the address redirects: enter the address it leads to"
             raise RuntimeError("HTTP %d%s" % (exc.code, hint))
+        except ValueError:
+            # http.client names a header value it refuses, and the key is a
+            # header: a key with a control or non latin-1 character must
+            # not come back in the message (UnicodeEncodeError included)
+            raise RuntimeError("the address or key has characters Radarr cannot take")
         except Exception as exc:  # noqa: BLE001
             raise RuntimeError(
                 str(getattr(exc, "reason", "") or exc) or exc.__class__.__name__)
@@ -9772,18 +9778,29 @@ class FunctionalHelper(xbmc.Monitor):
     def _radarr_test(self):
         """<summary>Settings page: ask Radarr for its status and say whether
         the address and key work. Reads only.</summary>"""
+        ok, text = self._radarr_check()
+        self._lists_notify(text, not ok)
+
+    def _radarr_check(self, timeout=None):
+        """
+        <summary>Asks Radarr for its status: the work behind Test Connection.</summary>
+        <param name="timeout">Seconds to wait, or None for RADARR_TIMEOUT.
+        The browser page (WEB-SETTINGS) passes a shorter one.</param>
+        <returns>(ok, text): whether the address and key work, and the
+        words the TV shows for it, which never carry the key.</returns>
+        """
         cfg = dict(self._radarr_config())
         if not cfg["url"] or not cfg["key"]:
-            self._lists_notify(_L(31598), True)
-            return
+            return False, _L(31598)
         try:
-            status = self._radarr_request(cfg, "GET", "system/status")
+            # timeout only when given, so the TV's call is exactly as before
+            extra = {"timeout": timeout} if timeout else {}
+            status = self._radarr_request(cfg, "GET", "system/status", **extra)
             if not isinstance(status, dict) or not status.get("version"):
                 raise RuntimeError("the reply was not Radarr's status")
         except RuntimeError as exc:
-            self._lists_notify(_L(31597) % exc, True)
-            return
-        self._lists_notify(_L(31596) % status["version"])
+            return False, _L(31597) % exc
+        return True, _L(31596) % status["version"]
 
     def _radarr_view_log(self):
         """<summary>Settings page: show the newest lines of the Radarr log,
@@ -13656,9 +13673,74 @@ class FunctionalHelper(xbmc.Monitor):
                 self._phone_trouble("the settings map could not be read ({0})".format(type(exc).__name__),
                                     xbmc.LOGWARNING)
                 return False
-            self._web_site = web_settings.SettingsSite(data, _jsonrpc)
+            self._web_site = web_settings.SettingsSite(data, _jsonrpc, hooks=self._web_hooks())
             _dlog("settings page: switched on")
         return True
+
+    # WEB-SETTINGS (item 50, sub item 4): seconds Test Connection from the
+    # page waits for Radarr, short of the page server's 20 s connection cap.
+    WEB_RADARR_TIMEOUT = 8
+
+    def _web_hooks(self):
+        """
+        <summary>WEB-SETTINGS: what the settings page may ask of the helper beyond skin strings.</summary>
+        <returns>The hooks dict web_settings.SettingsSite takes.</returns>
+        <remarks>secret_set runs on the main loop through apply_web_settings;
+        the rest run on the page server's thread, one at a time. None of
+        them logs the key, the text or an address.</remarks>
+        """
+        return {
+            "secret_set": self._web_secret_set,
+            "secret_state": lambda: {"radarr_key": bool(self._radarr_config().get("key"))},
+            "radarr_test": lambda: self._radarr_check(self.WEB_RADARR_TIMEOUT),
+            "export_lists": self._web_export_lists,
+            "blocked": lambda: bool(xbmc.getCondVisibility(self.WEB_PROFILE_GUARD)),
+        }
+
+    def _web_secret_set(self, name, value):
+        """
+        <summary>WEB-SETTINGS: stores a new Radarr API key sent from the settings page.</summary>
+        <param name="name">The secret row's name; only "radarr_key" is known.</param>
+        <param name="value">The key, already held to letters and digits.</param>
+        <returns>True once radarr.json is written.</returns>
+        <remarks>Runs on the main loop. The TV's own key prompt runs on the
+        dialog thread and writes the same dict and file, so the two could in
+        principle meet; the window is a file write wide, the last writer
+        wins, and a failed write puts the key in memory back as the file
+        has it.</remarks>
+        """
+        if name != "radarr_key":
+            return False
+        cfg = self._radarr_config()
+        old = cfg["key"]
+        cfg["key"] = value
+        if self._radarr_save():
+            return True
+        # not on disk: keep memory as the file is, so nothing uses an unsaved key
+        cfg["key"] = old
+        return False
+
+    def _web_export_lists(self):
+        """
+        <summary>WEB-SETTINGS: lists.json as Export Lists would copy it, for the page to download.</summary>
+        <returns>The file's bytes, or None when it could not be read.</returns>
+        <remarks>Read from disk without saving first, unlike _lists_export:
+        a save runs builtins and moves the kept previous copy aside, neither
+        of which belongs on the page server's thread or should repeat each
+        time the button is pressed. Every edit is saved as it is made, so
+        the file is the lists as they are. Refused while the file on disk
+        is frozen (unreadable).</remarks>
+        """
+        if self._lists_frozen:
+            return None
+        try:
+            # under the save's own lock: a save moves the file aside before
+            # renaming the new one in, and a read between would find nothing
+            with self._lists_io_lock:
+                with open(self._lists_path(), "rb") as fh:
+                    return fh.read()
+        except OSError:
+            return None
 
     def apply_web_settings(self):
         """

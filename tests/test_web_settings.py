@@ -11,7 +11,8 @@ never restored from a backup). Sub item 3: the builtins each change becomes,
 checked against the TV's own onclick in SkinSettings.xml; every refusal
 (unknown row, wrong value, greyed, value not offered, Kids or Adult
 profile, queue full, main loop silent); the read back; and the service's
-ticker that applies the queue.
+ticker that applies the queue. Sub item 4: the text rule, text rows, the
+write only Radarr key, Back Up Now, Test Connection and the lists download.
 </summary>
 <remarks>
 No Kodi is needed: the xbmc modules are stubbed for service.py, and the
@@ -150,10 +151,14 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(site.state()["rows"]["7191"]["enabled"])
 
     def test_tv_action_and_secret_rows_carry_no_value(self):
-        """<summary>The Radarr key and the rows left to the TV never report a value.</summary>"""
+        """<summary>The rows left to the TV and the actions never report a value; the Radarr key only whether one is set.</summary>"""
         rows = web_settings.SettingsSite(MAP, fake_rpc()).state()["rows"]
-        for rid in ("7401", "7400", "7314", "7320"):
+        for rid in ("7400", "7314", "7320"):
             self.assertEqual(set(rows[rid]), {"enabled"}, rid)
+        self.assertEqual(rows["7401"], {"enabled": True, "set": False})
+        hooks = {"secret_state": lambda: {"radarr_key": True}}
+        rows = web_settings.SettingsSite(MAP, fake_rpc(), hooks=hooks).state()["rows"]
+        self.assertEqual(rows["7401"], {"enabled": True, "set": True})
 
     def test_accent(self):
         """<summary>Named, custom, wallpaper and unknown accents.</summary>"""
@@ -420,9 +425,9 @@ class WriteTests(unittest.TestCase):
         return web_settings.SettingsSite(MAP, box.rpc), box
 
     def test_every_toggle_and_cycle_is_writable(self):
-        """<summary>Every toggle and cycle row on the page passes the safe text check.</summary>"""
+        """<summary>Every toggle, cycle, text and secret row on the page passes the safe text check.</summary>"""
         rows = [r for p in web_settings.public_map(MAP)["pages"] for r in p["rows"]]
-        want = [r["id"] for r in rows if r["kind"] in ("toggle", "cycle")]
+        want = [r["id"] for r in rows if r["kind"] in ("toggle", "cycle", "text", "secret")]
         self.assertGreater(len(want), 100)
         self.assertEqual([r["id"] for r in rows if web_settings.writable(r)], want)
 
@@ -432,8 +437,10 @@ class WriteTests(unittest.TestCase):
             cyc = {"kind": "cycle", "key": "accent_color", "values": [{"value": bad}]}
             self.assertFalse(web_settings.writable(cyc), bad)
             self.assertFalse(web_settings.writable({"kind": "toggle", "key": bad}), bad)
-        for kind in ("text", "tv", "action", "secret", "hidden"):
+        for kind in ("tv", "action", "hidden"):
             self.assertFalse(web_settings.writable({"kind": kind, "key": "abc"}), kind)
+        self.assertFalse(web_settings.writable({"kind": "text", "key": "a,b"}))
+        self.assertFalse(web_settings.writable({"kind": "secret", "name": "a)b"}))
 
     def test_builtins_match_the_tv(self):
         """<summary>Every write a cycle or string toggle makes is one the TV's own row makes.</summary>"""
@@ -507,10 +514,11 @@ class WriteTests(unittest.TestCase):
         """<summary>Anything but a known writable row with a value it takes is refused before it is queued.</summary>"""
         site, _box = self.site()
         tv = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "tv")
-        text = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "text")
         hidden = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "hidden")
         secret = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "secret")
-        for rid in ("9999", 7300, None, tv["id"], text["id"], hidden["id"], secret["id"]):
+        action = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "action")
+        # the secret is unknown here because this site has no hook to store it
+        for rid in ("9999", 7300, None, tv["id"], hidden["id"], secret["id"], action["id"]):
             self.assertEqual(site.submit(rid, "red"), (None, "unknown"), rid)
         tog = first_toggle()["id"]
         for value in ("true", 1, None, "on"):
@@ -685,8 +693,9 @@ class SetRouteTests(ServerTests):
         site = web_settings.SettingsSite(MAP, box.rpc)
         server = self.start(site=site)
         self.loop(site, box)
-        text = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "text")
-        self.assertEqual(self.post(server, site, text["id"], "x")[0], 404)
+        action = next(r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "action")
+        self.assertEqual(self.post(server, site, action["id"], "x")[0], 404)
+        self.assertEqual(self.post(server, site, "7401", "abcdefgh12345678")[0], 404, "no hook, no key")
         self.assertEqual(self.post(server, site, "9999", True)[0], 404)
         self.assertEqual(self.post(server, site, "7300", "red),Quit()")[0], 422)
         self.assertEqual(self.post(server, site, "7346", True)[0], 422)
@@ -734,6 +743,237 @@ class SetRouteTests(ServerTests):
         self.assertEqual(self.get(server, "/type", "POST", body, {"Content-Type": "application/json"})[0], 403)
         body = json.dumps({"t": "kbtoken1234", "text": "hi"}).encode("utf-8")
         self.assertEqual(self.get(server, "/type", "POST", body, {"Content-Type": "application/json"})[0], 409)
+
+
+KEY = "abcdef0123456789abcdef0123456789"   # a made up key of Radarr's shape
+
+
+class Hooks:
+    """<summary>Stand ins for service.py's hooks, recording what they were asked.</summary>"""
+
+    def __init__(self):
+        """<summary>No key set, Radarr answering, a small lists file, no profile lock.</summary>"""
+        self.key, self.locked, self.tests = "", False, 0
+        self.lists = b'{"version": 1, "lists": []}'
+
+    def as_dict(self):
+        """
+        <summary>The hooks dict SettingsSite takes.</summary>
+        <returns>The dict.</returns>
+        """
+        return {"secret_set": self.secret_set, "secret_state": lambda: {"radarr_key": bool(self.key)},
+                "radarr_test": self.radarr_test, "export_lists": lambda: self.lists,
+                "blocked": lambda: self.locked}
+
+    def secret_set(self, name, value):
+        """
+        <summary>Stores the key.</summary>
+        <param name="name">The secret's name.</param>
+        <param name="value">The key.</param>
+        <returns>True.</returns>
+        """
+        assert name == "radarr_key"
+        self.key = value
+        return True
+
+    def radarr_test(self):
+        """
+        <summary>Answers as a working Radarr would.</summary>
+        <returns>(True, text).</returns>
+        """
+        self.tests += 1
+        return True, "Connected to Radarr 5.0"
+
+
+class TextAndActionTests(unittest.TestCase):
+    """<summary>Sub item 4 in web_settings.py: text rows, the key and the actions, without a server.</summary>"""
+
+    def site(self):
+        """
+        <summary>A site over a fake box with the stand in hooks.</summary>
+        <returns>(site, box, hooks).</returns>
+        """
+        box, hooks = FakeBox(), Hooks()
+        return web_settings.SettingsSite(MAP, box.rpc, hooks=hooks.as_dict()), box, hooks
+
+    def test_text_rule(self):
+        """<summary>Letters in any script, digits and TEXT_EXTRA pass; anything that could break a builtin does not.</summary>"""
+        for good in ("", "Films", "Rob's Sci-Fi & Co", "Café 2", "Ελληνικά", "a.b:c/d_e@f?g=h&i%j+k",
+                     "x" * web_settings.TEXT_MAX):
+            self.assertTrue(web_settings.text_ok(good), good)
+        for bad in ("a,b", "a(b", "a)b", 'a"b', "$INFO[x]", "a[B]", "a\\b", "a;b", "a{b}", "a<b", "a`b",
+                    "a!b", "a#b", "a*b", "a|b", "a\nb", "a\tb", " a", "a ", "x" * (web_settings.TEXT_MAX + 1),
+                    None, 5, ["a"], "Quit()", "a\u200bb"):
+            self.assertFalse(web_settings.text_ok(bad), repr(bad))
+
+    def test_text_builtins(self):
+        """<summary>Text is a SetString on the row's key; empty is a reset.</summary>"""
+        r = row("7161")
+        self.assertEqual(web_settings.builtins_for(r, "Rob's Films"), ["Skin.SetString(tile1_label,Rob's Films)"])
+        self.assertEqual(web_settings.builtins_for(r, ""), ["Skin.Reset(tile1_label)"])
+        self.assertEqual(web_settings.builtins_for(row("7401"), KEY), [])
+
+    def test_text_row_written_and_greyed(self):
+        """<summary>A text row is written by the loop; a greyed one (7184) is refused and nothing runs.</summary>"""
+        site, box, _h = self.site()
+        job, _ = site.submit("7161", "Sci-Fi")
+        site.run_pending(box.check, box.run)
+        self.assertEqual(job.result, "applied")
+        self.assertEqual(box.strings["tile1_label"], "Sci-Fi")
+        self.assertTrue(site.matches(site.state(), "7161", "Sci-Fi"))
+        self.assertEqual(site.submit("7161", "a,b"), (None, "value"))
+        box.ran.clear()
+        box.greyed.add(row("7184")["enable_check"] if row("7184").get("enable_check") else row("7184")["enable"])
+        job, _ = site.submit("7184", "watchlist")
+        site.run_pending(box.check, box.run)
+        self.assertEqual(job.result, "greyed")
+        self.assertEqual(box.ran, [])
+
+    def test_secret_is_write_only(self):
+        """<summary>The key goes to the hook on the main loop and only "set" ever comes back.</summary>"""
+        site, box, hooks = self.site()
+        for bad in ("short", KEY + "x" * 40, "abc def0123456789", "abcdef01234567,9", 12345678, None,
+                    KEY + "\n", "\n" + KEY):
+            self.assertEqual(site.submit("7401", bad), (None, "value"), repr(bad))
+        job, _ = site.submit("7401", KEY)
+        self.assertEqual(hooks.key, "", "not stored before the main loop runs it")
+        site.run_pending(box.check, box.run)
+        self.assertEqual(job.result, "applied")
+        self.assertEqual(hooks.key, KEY)
+        self.assertEqual(box.ran, [], "no builtin carries the key")
+        state = site.state()
+        self.assertEqual(state["rows"]["7401"], {"enabled": True, "set": True})
+        self.assertNotIn(KEY, json.dumps(state))
+        self.assertTrue(site.matches(state, "7401", KEY))
+
+    def test_profile_lock_refuses_key_and_backup(self):
+        """<summary>A Kids or Adult profile refuses the key and Back Up Now in the loop, and the handler's actions.</summary>"""
+        site, box, hooks = self.site()
+        key_job, _ = site.submit("7401", KEY)
+        backup, _ = site.submit_action("backup")
+        site.run_pending(box.check, box.run, blocked=True)
+        self.assertEqual((key_job.result, backup.result), ("blocked", "blocked"))
+        self.assertEqual((hooks.key, box.ran), ("", []))
+        hooks.locked = True
+        self.assertEqual(site.call("radarr_test"), ("blocked", None))
+        self.assertEqual(site.call("export_lists"), ("blocked", None))
+        self.assertEqual(hooks.tests, 0)
+
+    def test_backup_presses_the_tv_button(self):
+        """<summary>Back Up Now runs the TV's own builtin, and only that name is queued.</summary>"""
+        site, box, _h = self.site()
+        job, _ = site.submit_action("backup")
+        site.run_pending(box.check, box.run)
+        self.assertEqual(job.result, "applied")
+        tv = tv_onclicks()["7314"]
+        self.assertEqual(box.ran, [web_settings.BACKUP_BUILTIN])
+        self.assertIn(web_settings.BACKUP_BUILTIN, tv)
+        for name in ("restore", "radarr_test", "export_lists", "", None):
+            self.assertEqual(site.submit_action(name), (None, "unknown"), name)
+
+    def test_handler_actions(self):
+        """<summary>Test Connection and the lists come from the hooks, one at a time; unknown without a hook.</summary>"""
+        site, _box, hooks = self.site()
+        self.assertEqual(site.call("radarr_test"), (None, (True, "Connected to Radarr 5.0")))
+        self.assertEqual(site.call("export_lists"), (None, hooks.lists))
+        self.assertEqual(site.call("backup"), ("unknown", None))
+        self.assertEqual(site.call("restore"), ("unknown", None))
+        site._action_lock.acquire()
+        try:
+            self.assertEqual(site.call("radarr_test"), ("busy", None))
+        finally:
+            site._action_lock.release()
+        bare = web_settings.SettingsSite(MAP, FakeBox().rpc)
+        self.assertEqual(bare.call("radarr_test"), ("unknown", None))
+        self.assertEqual(bare.call("export_lists"), ("unknown", None))
+
+
+class ActionRouteTests(SetRouteTests):
+    """<summary>Sub item 4 on a real server: text and the key through /settings/set, the actions and the lists.</summary>"""
+
+    def rig(self):
+        """
+        <summary>A server with a site, a box, hooks and a stand in main loop.</summary>
+        <returns>(server, site, box, hooks).</returns>
+        """
+        box, hooks = FakeBox(), Hooks()
+        site = web_settings.SettingsSite(MAP, box.rpc, hooks=hooks.as_dict())
+        server = self.start(site=site)
+        self.loop(site, box)
+        return server, site, box, hooks
+
+    def action(self, server, site, name, token=None):
+        """
+        <summary>Posts one action.</summary>
+        <param name="server">The PhoneServer.</param>
+        <param name="site">The SettingsSite.</param>
+        <param name="name">The action's name.</param>
+        <param name="token">The token to send; the site's when None.</param>
+        <returns>(status, decoded body).</returns>
+        """
+        body = json.dumps({"t": site.token if token is None else token, "name": name}).encode("utf-8")
+        status, _h, raw = self.get(server, "/settings/action", "POST", body, {"Content-Type": "application/json"})
+        return status, json.loads(raw.decode("utf-8") or "{}")
+
+    def test_text_saved_and_refused(self):
+        """<summary>A text row is saved and read back; bad text is 422 and nothing runs.</summary>"""
+        server, site, box, _h = self.rig()
+        status, body = self.post(server, site, "7161", "Rob's Sci-Fi & Co")
+        self.assertEqual((status, body["saved"]), (200, True))
+        self.assertEqual(body["state"]["rows"]["7161"]["value"], "Rob's Sci-Fi & Co")
+        box.ran.clear()
+        for bad in ("a,b", "Quit()", "$INFO[System.Time]", " padded", "x" * 201):
+            self.assertEqual(self.post(server, site, "7161", bad), (422, {"error": "value"}), bad)
+        self.assertEqual(box.ran, [])
+
+    def test_key_never_comes_back(self):
+        """<summary>The key is saved, the answer says set, and the key is in no reply.</summary>"""
+        server, site, _box, hooks = self.rig()
+        body = json.dumps({"t": site.token, "id": "7401", "value": KEY}).encode("utf-8")
+        status, _h, raw = self.get(server, "/settings/set", "POST", body, {"Content-Type": "application/json"})
+        self.assertEqual(status, 200)
+        self.assertTrue(json.loads(raw)["saved"])
+        self.assertEqual(hooks.key, KEY)
+        self.assertNotIn(KEY.encode(), raw)
+        state = self.get(server, "/settings/state?t=" + site.token)[2]
+        self.assertNotIn(KEY.encode(), state)
+        self.assertEqual(self.post(server, site, "7401", "bad key!")[0], 422)
+
+    def test_actions(self):
+        """<summary>Back Up Now and Test Connection answer done; anything else 404; a wrong token 403.</summary>"""
+        server, site, box, hooks = self.rig()
+        self.assertEqual(self.action(server, site, "backup"), (200, {"done": True, "ok": True}))
+        self.assertEqual(box.ran, [web_settings.BACKUP_BUILTIN])
+        self.assertEqual(self.action(server, site, "radarr_test"),
+                         (200, {"done": True, "ok": True, "text": "Connected to Radarr 5.0"}))
+        for name in ("restore", "export_lists", "", 5):
+            self.assertEqual(self.action(server, site, name)[0], 404, name)
+        self.assertEqual(self.action(server, site, "backup", token="wrong")[0], 403)
+        hooks.locked = True
+        self.assertEqual(self.action(server, site, "radarr_test"), (409, {"error": "blocked"}))
+
+    def test_lists_download(self):
+        """<summary>The lists come back as a file to save; refused with a wrong token, in a profile, or with the page off.</summary>"""
+        server, site, _box, hooks = self.rig()
+        status, headers, body = self.get(server, "/settings/lists?t=" + site.token)
+        self.assertEqual((status, body), (200, hooks.lists))
+        self.assertIn("attachment", headers["content-disposition"])
+        self.assertEqual(self.get(server, "/settings/lists?t=wrong")[0], 403)
+        hooks.lists = None
+        self.assertEqual(self.get(server, "/settings/lists?t=" + site.token)[0], 503)
+        hooks.locked = True
+        self.assertEqual(self.get(server, "/settings/lists?t=" + site.token)[0], 409)
+        off = self.start()
+        self.assertEqual(self.get(off, "/settings/lists?t=" + site.token)[0], 404)
+
+    def test_head_never_runs_the_export(self):
+        """<summary>A HEAD of the lists, as a prefetcher sends, is refused without making the file.</summary>"""
+        server, site, _box, hooks = self.rig()
+        made = []
+        hooks.lists = None
+        site._hooks["export_lists"] = lambda: made.append(1) or b"{}"
+        self.assertEqual(self.get(server, "/settings/lists?t=" + site.token, "HEAD")[0], 405)
+        self.assertEqual(made, [])
 
 
 COND, INFO, PROPS, BUILTINS = {}, {}, {}, []
@@ -880,6 +1120,80 @@ class ServiceTests(unittest.TestCase):
         h = self.helper()
         h.apply_web_settings()
         self.assertEqual(BUILTINS, [])
+
+    def test_hooks(self):
+        """<summary>The site gets every hook; the key hook writes radarr.json's dict and nothing else.</summary>"""
+        h = self.helper()
+        hooks = h._web_hooks()
+        self.assertEqual(set(hooks), {"secret_set", "secret_state", "radarr_test", "export_lists", "blocked"})
+        h._radarr = {"url": "http://192.0.2.1:7878", "key": "", "dry_run": True}
+        saved = []
+        h._radarr_save = lambda: saved.append(dict(h._radarr)) or True
+        self.assertFalse(hooks["secret_state"]()["radarr_key"])
+        self.assertTrue(h._web_secret_set("radarr_key", KEY))
+        self.assertEqual(saved[-1]["key"], KEY)
+        self.assertTrue(hooks["secret_state"]()["radarr_key"])
+        self.assertFalse(h._web_secret_set("other", KEY))
+        COND[h.WEB_PROFILE_GUARD] = True
+        self.assertTrue(hooks["blocked"]())
+
+    def test_failed_key_save_is_rolled_back(self):
+        """<summary>A key radarr.json could not take does not stay in memory.</summary>"""
+        h = self.helper()
+        h._radarr = {"url": "", "key": "old0key0old0key0", "dry_run": True}
+        h._radarr_save = lambda: False
+        self.assertFalse(h._web_secret_set("radarr_key", KEY))
+        self.assertEqual(h._radarr["key"], "old0key0old0key0")
+
+    def test_export_reads_without_saving(self):
+        """<summary>The download reads lists.json as it is and never saves from the server thread.</summary>"""
+        import tempfile
+        h = self.helper()
+        with tempfile.NamedTemporaryFile("wb", suffix=".json", delete=False) as fh:
+            fh.write(b'{"version": 1}')
+        self.addCleanup(os.unlink, fh.name)
+        h._lists_path = lambda: fh.name
+        h._lists_io_lock = threading.Lock()
+        h._lists_frozen = False
+        h._lists_save = lambda: self.fail("saved from the server thread")
+        self.assertEqual(h._web_export_lists(), b'{"version": 1}')
+        h._lists_frozen = True
+        self.assertIsNone(h._web_export_lists())
+
+    def test_bad_key_never_in_the_error(self):
+        """<summary>A stored key Python's HTTP client refuses is not repeated in Test Connection's words.</summary>"""
+        h = self.helper()
+        words = self.service._L
+        self.service._L = lambda _sid: "Radarr %s"
+        self.addCleanup(setattr, self.service, "_L", words)
+        secret = "abc\nsecretpart"
+        h._radarr = {"url": "http://192.0.2.1:9", "key": secret, "dry_run": True}
+        ok, text = h._radarr_check(1)
+        self.assertFalse(ok)
+        self.assertNotIn("secretpart", text)
+
+    def test_radarr_check_shares_the_tv_words(self):
+        """<summary>Test Connection from the page uses the TV's check, with the shorter wait, and never the key.</summary>"""
+        h = self.helper()
+        h._radarr = {"url": "http://192.0.2.1:7878", "key": KEY, "dry_run": True}
+        asked = []
+
+        def request(cfg, method, path, query=None, timeout=None):
+            """<summary>Stands in for Radarr.</summary><returns>A status reply.</returns>"""
+            asked.append(timeout)
+            return {"version": "5.0"}
+
+        h._radarr_request = request
+        words = self.service._L
+        # the stubs have no strings: give each one a place for its value
+        self.service._L = lambda _sid: "Radarr %s"
+        self.addCleanup(setattr, self.service, "_L", words)
+        ok, text = h._web_hooks()["radarr_test"]()
+        self.assertTrue(ok)
+        self.assertEqual(asked, [h.WEB_RADARR_TIMEOUT])
+        self.assertNotIn(KEY, text)
+        h._radarr = {"url": "", "key": "", "dry_run": True}
+        self.assertFalse(h._radarr_check()[0])
 
     def test_token_never_stored(self):
         """<summary>The settings token is never written to a skin string or a property by name.</summary>"""

@@ -18,14 +18,18 @@ poll is two calls however many rows there are, and the tests can drive it
 with no Kodi. Kodi does not evaluate $EXP in those calls, which is why the
 map carries enable_check, the condition written out in full.
 
-Writes (sub item 3) take two steps on two threads. The server's handler
+Writes (sub items 3 and 4) take two steps on two threads. The server's handler
 calls submit, which checks the shape of the change against the map and
 queues a Job; the handler then waits on the job. service.py's main loop
 calls run_pending every tick, which checks the row's enable condition and
 any condition on the chosen value on the box, then runs the same builtins
-the TV's own onclick would, built only from the map's keys and values.
-The handler reads the row back and only then says saved. Text rows,
-actions and the Radarr key are not written here (sub item 4).
+the TV's own onclick would, built only from the map's keys and values,
+or for a text row from text held to TEXT_EXTRA. The handler reads the row
+back and only then says saved. The Radarr key (a secret row) goes to a
+hook service.py passes in and is never read back, only whether one is
+set. Of the three actions, Back Up Now is queued like a change; Test
+Connection and Export Lists call hooks on the handler's thread, one at a
+time, refused in a Kids or Adult profile.
 
 The page draws every value with textContent, never as HTML, since a tile
 label is whatever someone typed on the TV. Nothing here logs a row, a value
@@ -46,8 +50,27 @@ IDLE_SECS = 30 * 60
 # <summary>The kinds of row the page shows a value for.</summary>
 VALUE_KINDS = ("toggle", "cycle", "text")
 
-# <summary>The kinds of row the page may change (sub item 3).</summary>
-WRITE_KINDS = ("toggle", "cycle")
+# <summary>The kinds of row the page may change (sub items 3 and 4).</summary>
+WRITE_KINDS = ("toggle", "cycle", "text", "secret")
+
+# <summary>Longest text a text row takes from the page.</summary>
+TEXT_MAX = 200
+
+# <summary>What a text row takes besides letters and digits (any script):
+# the plan's set plus the apostrophe and the hyphen (Rob, 07/12/2026).
+# None of these is special to Kodi's builtin parser or label formatting;
+# a comma, bracket, quote, dollar, backslash or square bracket would be.</summary>
+TEXT_EXTRA = " .:/_@?=&%+'-"
+
+# <summary>A key the page may send for a secret row: letters and digits
+# only, as Radarr's API keys are.</summary>
+_SECRET_RE = re.compile(r"[A-Za-z0-9]{8,64}")   # used with fullmatch: $ would let a trailing newline through
+
+# <summary>The actions the page may run (Rob, 07/12/2026), by map name.</summary>
+ACTIONS = ("backup", "radarr_test", "export_lists")
+
+# <summary>The builtin behind Back Up Now, as on the TV (row 7314).</summary>
+BACKUP_BUILTIN = "Skin.SetString(settings_command,backup)"
 
 # <summary>Changes that may wait for the main loop at once; more are refused
 # as too many rather than queued without end.</summary>
@@ -166,14 +189,28 @@ def build_state(data, booleans, labels):
     return {"accent": accent(data, labels), "rows": rows}
 
 
+def text_ok(value):
+    """
+    <summary>Whether text from the page may go into a text row.</summary>
+    <param name="value">What the page sent.</param>
+    <returns>True for a string of at most TEXT_MAX characters, each a letter
+    or digit or in TEXT_EXTRA, with no space at either end (Kodi would trim
+    it, and text is refused whole, never trimmed).</returns>
+    """
+    return (isinstance(value, str) and len(value) <= TEXT_MAX and value == value.strip()
+            and all(c.isalnum() or c in TEXT_EXTRA for c in value))
+
+
 def writable(row):
     """
     <summary>Whether the page may change a row, and the map's text for it is safe to put in a builtin.</summary>
     <param name="row">A row from the public map.</param>
-    <returns>True for a toggle or cycle whose key and every value pass
-    _SAFE_KEY and _SAFE_VALUE; False for anything else, which is then
-    refused as if it were not on the page.</returns>
+    <returns>True for a toggle, cycle or text row whose key and every value
+    pass _SAFE_KEY and _SAFE_VALUE, and for a secret row by name; False for
+    anything else, which is then refused as if it were not on the page.</returns>
     """
+    if row.get("kind") == "secret":
+        return bool(_SAFE_KEY.match(row.get("name") or ""))
     if row.get("kind") not in WRITE_KINDS or not _SAFE_KEY.match(row.get("key") or ""):
         return False
     if row["kind"] == "cycle":
@@ -187,7 +224,7 @@ def builtins_for(row, value):
     <summary>The builtins that set a row to a value, as the TV's own onclick would.</summary>
     <param name="row">A writable row.</param>
     <param name="value">For a toggle, True for on as the TV shows it; for a
-    cycle, one of the row's values.</param>
+    cycle, one of the row's values; for a text row, text that passed text_ok.</param>
     <returns>A list of builtin strings in the TV's order: for a toggle the
     row's also_on or also_off first, then the write (SkinSettings.xml sets
     the command channel before Skin.ToggleSetting); for a cycle the write,
@@ -196,8 +233,10 @@ def builtins_for(row, value):
     false) is turned on by resetting the key. also_on follows the key
     becoming set and also_off its reset, as build_settings_map.py reads
     them from the onclick conditions. An empty cycle value is a reset, as
-    on the TV.</remarks>
+    on the TV, and so is empty text. A secret row has no builtin.</remarks>
     """
+    if row["kind"] == "secret":
+        return []
     key = row["key"]
     if row["kind"] == "toggle":
         is_set = bool(value) == row.get("shown_on_when_set", True)
@@ -240,9 +279,14 @@ class SettingsSite:
     idle_for passes IDLE_SECS.</remarks>
     """
 
-    def __init__(self, data, rpc, token=None, clock=time.monotonic):
+    def __init__(self, data, rpc, token=None, clock=time.monotonic, hooks=None):
         """
         <summary>Prepares the page for one map and token.</summary>
+        <param name="hooks">service.py's callables, each optional: secret_set
+        (name, value) to bool, run on the main loop; secret_state () to
+        {name: bool}; radarr_test () to (ok, text); export_lists () to bytes
+        or None; blocked () to bool, true in a Kids or Adult profile. A
+        secret row or action whose hook is missing is refused as unknown.</param>
         <param name="data">The parsed settings_map.json.</param>
         <param name="rpc">Callable (method, params) returning the decoded
         JSON-RPC reply, or an empty dict on failure.</param>
@@ -256,6 +300,8 @@ class SettingsSite:
         self._rows = {r["id"]: r for p in self.data["pages"] for r in p["rows"]}
         self._jobs = queue.Queue(QUEUE_MAX)
         self._lock = threading.Lock()
+        self._action_lock = threading.Lock()
+        self._hooks = dict(hooks or {})
         self._rpc = rpc
         self._clock = clock
         self.last_used = clock()
@@ -287,14 +333,21 @@ class SettingsSite:
         l = self._rpc("XBMC.GetInfoLabels", {"labels": self._labels}).get("result")
         if not isinstance(b, dict) or not isinstance(l, dict):
             return None
-        return build_state(self.data, b, l)
+        state = build_state(self.data, b, l)
+        known = self._hooks["secret_state"]() if "secret_state" in self._hooks else {}
+        for rid, row in self._rows.items():
+            if row["kind"] == "secret":
+                # whether one is set, never the value
+                state["rows"][rid]["set"] = bool(known.get(row["name"]))
+        return state
 
     def submit(self, row_id, value):
         """
         <summary>Checks one change from the page against the map and queues it.</summary>
         <param name="row_id">The row's id, as text.</param>
         <param name="value">For a toggle, true or false (on as the TV shows
-        it); for a cycle, a string.</param>
+        it); for a cycle, a string; for a text row, text; for a secret, the
+        new key.</param>
         <returns>(Job, None) once queued, or (None, reason) with reason one of
         "unknown" (no such row, or not one the page may change), "value"
         (not a value this row takes) or "busy" (QUEUE_MAX already waiting).</returns>
@@ -305,12 +358,37 @@ class SettingsSite:
         row = self._rows.get(row_id) if isinstance(row_id, str) else None
         if row is None or not writable(row):
             return None, "unknown"
+        if row["kind"] == "secret" and "secret_set" not in self._hooks:
+            return None, "unknown"
         if row["kind"] == "toggle":
             if not isinstance(value, bool) or (row.get("off_only") and value):
                 return None, "value"
+        elif row["kind"] == "text":
+            if not text_ok(value):
+                return None, "value"
+        elif row["kind"] == "secret":
+            if not isinstance(value, str) or not _SECRET_RE.fullmatch(value):
+                return None, "value"
         elif not isinstance(value, str) or value not in [v["value"] for v in row["values"]]:
             return None, "value"
-        job = Job(row, value)
+        return self._queue(Job(row, value))
+
+    def submit_action(self, name):
+        """
+        <summary>Queues Back Up Now for the main loop.</summary>
+        <param name="name">"backup"; anything else is not queued.</param>
+        <returns>(Job, None), or (None, "unknown") or (None, "busy").</returns>
+        """
+        if name != "backup":
+            return None, "unknown"
+        return self._queue(Job({"kind": "action", "name": name}, None))
+
+    def _queue(self, job):
+        """
+        <summary>Puts a checked job on the queue.</summary>
+        <param name="job">The Job.</param>
+        <returns>(job, None), or (None, "busy") with QUEUE_MAX already waiting.</returns>
+        """
         try:
             self._jobs.put_nowait(job)
         except queue.Full:
@@ -354,6 +432,20 @@ class SettingsSite:
                 if job.dropped:
                     continue
                 row = job.row
+                if row["kind"] in ("secret", "action"):
+                    job.result = "blocked" if blocked else "failed"
+                    try:
+                        if not blocked:
+                            if row["kind"] == "action":
+                                run(BACKUP_BUILTIN)
+                                ok = True
+                            else:
+                                ok = self._hooks["secret_set"](row["name"], job.value)
+                            job.result = "applied" if ok else "failed"
+                            applied += 1 if ok else 0
+                    finally:
+                        job.done.set()
+                    continue
                 cond = row.get("enable_check") or row.get("enable")
                 when = ""
                 if row["kind"] == "cycle":
@@ -389,7 +481,31 @@ class SettingsSite:
             return False
         if "on" in entry:
             return entry["on"] == value
+        if "set" in entry:
+            return entry["set"]
         return entry.get("value") == value
+
+    def call(self, name):
+        """
+        <summary>Runs Test Connection or makes the lists file, on the handler's thread.</summary>
+        <param name="name">"radarr_test" or "export_lists".</param>
+        <returns>(None, result) with the hook's answer: (ok, text) for the
+        test, bytes or None for the lists; or (reason, None) with reason
+        "unknown" (no such action or no hook), "blocked" (Kids or Adult
+        profile) or "busy" (another one running).</returns>
+        <remarks>One at a time: the test can wait on Radarr for seconds,
+        and a page must not be able to fill the server's slots with them.</remarks>
+        """
+        if name not in ("radarr_test", "export_lists") or name not in self._hooks:
+            return "unknown", None
+        if self._hooks.get("blocked", lambda: False)():
+            return "blocked", None
+        if not self._action_lock.acquire(blocking=False):
+            return "busy", None
+        try:
+            return None, self._hooks[name]()
+        finally:
+            self._action_lock.release()
 
     def page(self, nonce):
         """
@@ -446,6 +562,9 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
 .ctl select{font:inherit;min-height:44px;padding:8px 10px;border-radius:8px;border:2px solid var(--dim);background:var(--bg);color:var(--text)}
 .ctl :disabled{opacity:.6}
 .msg{margin:6px 0 0;font-weight:600}
+form.ctl{flex-wrap:wrap}
+.ctl input[type=text],.ctl input[type=password]{font:inherit;min-height:44px;padding:8px 10px;border-radius:8px;border:2px solid var(--dim);background:var(--bg);color:var(--text);width:16em;max-width:100%}
+.ctl button,.act{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--text);background:var(--panel);color:var(--text);cursor:pointer}
 .msg.bad{color:#FFB4A9}
 [hidden]{display:none!important}
 @media (max-width:760px){.wrap{display:block}nav{position:static;max-height:none;padding:8px 12px}nav ul{display:flex;flex-wrap:wrap;gap:4px}main{padding:8px 12px 60px}}
@@ -453,7 +572,7 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
 <a class="skip" href="#settings">Skip to the settings</a>
 <header>
 <h1>Skin Settings</h1>
-<p id="notice">Shown as they are on the TV right now. Switches and choices change on the TV as soon as you pick them; text boxes and actions are still changed with the remote.</p>
+<p id="notice">Shown as they are on the TV right now. Switches and choices change on the TV as soon as you pick them; text changes when you press Save.</p>
 <p id="status" role="status" aria-live="polite">Loading.</p>
 <p id="saved" class="vh" role="status" aria-live="polite"></p>
 </header>
@@ -509,6 +628,21 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
      }
      ctl.id='c-'+row.id; wrap.appendChild(ctl); top.appendChild(wrap);
      ctl.addEventListener('change',function(){send(row.id);});
+    }else if(row.kind==='text'||row.kind==='secret'){
+     var tname=el('label','name',row.label); tname.htmlFor='c-'+row.id; top.appendChild(tname);
+     var form=el('form','ctl'); form.noValidate=true;
+     if(row.kind==='secret'){val.setAttribute('aria-hidden','true'); form.appendChild(val);}
+     ctl=el('input'); ctl.id='c-'+row.id;
+     if(row.kind==='secret'){ctl.type='password';ctl.autocomplete='new-password';ctl.placeholder='New key';}
+     else{ctl.type='text';ctl.autocomplete='off';ctl.maxLength=200;ctl.setAttribute('spellcheck','false');}
+     ctl.addEventListener('input',function(){rows[row.id].dirty=true;});
+     form.appendChild(ctl); form.appendChild(el('button',null,'Save'));
+     form.addEventListener('submit',function(ev){ev.preventDefault();send(row.id);});
+     top.appendChild(form);
+    }else if(row.kind==='action'){
+     ctl=el('button','act',row.label.replace(/\\u2026$/,'')); ctl.type='button';
+     ctl.addEventListener('click',function(){act(row.id);});
+     top.appendChild(ctl);
     }else{
      top.appendChild(el('span','name',row.label)); top.appendChild(val);
     }
@@ -517,7 +651,8 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
     var greyedNote=el('p','greyednote','Greyed out on the TV: it depends on another setting.'); greyedNote.hidden=true; box.appendChild(greyedNote);
     if(row.help){box.appendChild(el('p','help',row.help));}
     if(row.kind==='tv'){box.appendChild(el('p','note','Change this on the TV: '+row.reason+'.'));}
-    else if(row.kind==='action'||row.kind==='secret'){box.appendChild(el('p','note','From the TV for now.'));}
+    else if(row.kind==='secret'){box.appendChild(el('p','note','Write only: the key is never shown here, only whether one is set. Letters and digits.'));}
+    else if(row.kind==='text'){box.appendChild(el('p','note','Letters, digits, spaces and . : / _ @ ? = & % + \\' - only, up to 200. Empty puts back the default.'));}
     box.dataset.find=(row.label+' '+(row.help||'')+' '+(row.heading||'')+' '+page.label).toLowerCase();
     rows[row.id]={row:row,box:box,val:val,ctl:ctl,msg:msg,greyed:greyedNote,busy:false};
     sec.appendChild(box);
@@ -529,6 +664,7 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
   if(r.row.kind==='toggle'){return s.on?'On':'Off';}
   if(r.row.kind==='cycle'){return cycleLabel(r.row,s.value||'')||'(none)';}
   if(r.row.kind==='text'){return s.value?s.value:'(empty)';}
+  if(r.row.kind==='secret'){return s.set?'Set':'Not set';}
   return '';
  }
  function showRow(r,s){
@@ -537,8 +673,14 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
   var greyed=s.enabled===false;
   r.box.classList.toggle('greyed',greyed);
   r.greyed.hidden=!greyed;
-  if(!r.ctl||r.busy){return;}
+  if(!r.ctl||r.busy||r.row.kind==='action'){return;}
   r.ctl.disabled=greyed;
+  if(r.row.kind==='secret'){return;}
+  if(r.row.kind==='text'){
+   // never overwrite what someone is typing
+   if(document.activeElement!==r.ctl&&!r.dirty&&r.ctl.value!==(s.value||'')){r.ctl.value=s.value||'';}
+   return;
+  }
   if(r.row.kind==='toggle'){
    r.ctl.checked=!!s.on;
    if(r.row.off_only){r.ctl.disabled=greyed||!s.on;}
@@ -566,9 +708,15 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
  }
  var WHY={greyed:'it is greyed out on the TV right now',blocked:'a Kids or Adult profile is in use on the TV',
   value:'that choice is not available right now',unknown:'it cannot be changed from here',busy:'the TV was busy, try again'};
+ var TEXT_OK=/^[\\p{L}\\p{N} .:\\/_@?=&%+'-]*$/u;
  function send(id){
   var r=rows[id], value=r.row.kind==='toggle'?r.ctl.checked:r.ctl.value;
   if(dead){return;}
+  if(r.row.kind==='text'){
+   value=value.trim(); r.ctl.value=value;
+   if(value.length>200||!TEXT_OK.test(value)){note(r,'Not saved: '+r.row.label+' takes only letters, digits, spaces and . : / _ @ ? = & % + \\' -.',true);return;}
+  }
+  if(r.row.kind==='secret'&&!/^[A-Za-z0-9]{8,64}$/.test(value)){note(r,'Not saved: the key is 8 to 64 letters and digits.',true);return;}
   if(r.busy){note(r,'Still saving the last change. Try again in a moment.',true);return;}
   // left enabled while saving, so focus stays on it; a second change waits
   r.busy=true; note(r,'Saving.',false);
@@ -577,16 +725,50 @@ h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
    return res.json().catch(function(){return {};}).then(function(body){return {code:res.status,body:body};});
   }).then(function(a){
    r.busy=false;
+   // only a saved change clears what was typed; a refusal keeps it to correct
+   if(a.code===200&&a.body.saved){if(r.row.kind==='secret'){r.ctl.value='';}r.dirty=false;}
    if(a.code===200&&a.body.closing){note(r,'Settings From a Browser is now off.',false);stop('This page is now off. Turn Settings From a Browser on again on the TV and use the new code.');return;}
    if(a.code===403||(a.code===404&&a.body.error!=='unknown')){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');return;}
    if(a.body.state){show(a.body.state);}else if(last){showRow(r,last.rows[id]||{});}
-   if(a.code===200&&a.body.saved){note(r,'Saved: '+r.row.label+' is now '+valueText(r,(a.body.state.rows||{})[id]||{})+'.',false);}
+   if(a.code===200&&a.body.saved&&r.row.kind==='secret'){note(r,'Saved: a new '+r.row.label+' is set.',false);}
+   else if(a.code===200&&a.body.saved){note(r,'Saved: '+r.row.label+' is now '+valueText(r,(a.body.state.rows||{})[id]||{})+'.',false);}
    else if(a.code===200){note(r,'Sent, but the TV has not shown '+r.row.label+' as changed yet. Check it on the TV.',true);}
+   else if(a.body.error==='value'&&r.row.kind==='text'){note(r,'Not saved: '+r.row.label+' takes only letters, digits, spaces and . : / _ @ ? = & % + \\' -, up to 200.',true);}
+   else if(a.body.error==='value'&&r.row.kind==='secret'){note(r,'Not saved: the key is 8 to 64 letters and digits.',true);}
    else{note(r,'Not saved: '+r.row.label+' did not change, because '+(WHY[a.body.error]||WHY.busy)+'.',true);}
   },function(){
    r.busy=false; if(last){showRow(r,last.rows[id]||{});}
    note(r,'Not saved: could not reach the TV.',true);
   });
+ }
+ function settle(r,a,okText){
+  r.busy=false;
+  if(a.code===403||(a.code===404&&a.body.error!=='unknown')){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');return;}
+  if(a.code===200){note(r,okText(a.body),a.body.ok===false);return;}
+  note(r,'Not done: '+(WHY[a.body.error]||WHY.busy)+'.',true);
+ }
+ function act(id){
+  var r=rows[id];
+  if(dead){return;}
+  if(r.busy){note(r,'Still working on the last one. Try again in a moment.',true);return;}
+  r.busy=true; note(r,'Working.',false);
+  var failed=function(){r.busy=false;note(r,'Not done: could not reach the TV.',true);};
+  var wrap=function(res){return res.json().catch(function(){return {};}).then(function(body){return {code:res.status,body:body};});};
+  if(r.row.name==='export_lists'){
+   fetch(q('lists'),{cache:'no-store',credentials:'omit'}).then(function(res){
+    if(!res.ok){return wrap(res);}
+    return res.blob().then(function(blob){
+     var a=el('a'); a.href=URL.createObjectURL(blob); a.download='lists.json'; document.body.appendChild(a); a.click();
+     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+     return {code:200,body:{ok:true}};
+    });
+   }).then(function(a){settle(r,a,function(){return 'Lists saved as lists.json on this device. Import it from the Lists page on another box.';});},failed);
+   return;
+  }
+  fetch('/settings/action',{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({t:token,name:r.row.name})}).then(wrap).then(function(a){
+   settle(r,a,function(body){return r.row.name==='backup'?'Back Up Now pressed: the TV says when the copy is made.':(body.text||'');});
+  },failed);
  }
  function poll(){
   if(dead){return;}

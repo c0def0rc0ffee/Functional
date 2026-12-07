@@ -20,9 +20,11 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 - New: Settings From a Browser, on the Add-ons page of Skin Settings.
   Scan the code or type the address shown under it on a phone or
   computer on the same network to see every skin setting as it is on the
-  TV, with its help in full and a search box, and change any switch or
-  choice there; the TV follows at once. Text boxes are still changed
-  with the remote. It
+  TV, with its help in full and a search box, and change it there; the
+  TV follows at once. Tile labels, the watchlist tag and the Radarr API
+  key (write only, never shown) can be typed there too, and Back Up Now,
+  Test Connection and Export Lists work from the page, Export Lists
+  saving lists.json on the phone or computer. It
   switches itself off after 30 minutes unused and is never on in a Kids
   or Adult profile. Off by default.
 - New: Kids Mode and Adult Mode, on the Main Menu page of Skin Settings

@@ -291,12 +291,15 @@ def first(rows, kind, pred=lambda r: True):
 
 def test_refuses_unwritable_rows():
     """
-    <summary>Unknown ids and every row that is not a toggle or a cycle answer 404, and run nothing.</summary>
+    <summary>Unknown ids and every row the page may not change answer 404, and run nothing.</summary>
+    <remarks>Text rows left this list in sub item 4, which lets the page
+    write them; the secret row stays refused here because this rig gives
+    the site no hook to store it.</remarks>
     """
     rig = Rig()
     try:
         ids = ["99999", "0", "-1", "abc", "", "7300 ", "7300; Quit"]
-        for kind in ("text", "hidden", "secret", "tv", "action"):
+        for kind in ("hidden", "secret", "tv", "action"):
             ids.append(next(r["id"] for r in rig.rows.values() if r["kind"] == kind))
         for i in ids:
             status, _ = rig.set(i, "red")
