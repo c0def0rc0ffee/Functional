@@ -184,8 +184,9 @@ def test_button_visible_onclick():
         return
     visible = child_text(button, 'visible') or ''
     parts = sorted(part.strip() for part in visible.split('+'))
-    equal(parts, sorted(['Skin.HasSetting({})'.format(SETTING), '$EXP[engage_list_shown]']),
-          '9397 visible is the two conditions joined with +')
+    # KIDS-FENCE (07/12/2026): hidden in kids mode as well.
+    equal(parts, sorted(['Skin.HasSetting({})'.format(SETTING), '$EXP[engage_list_shown]', '!$EXP[kids_hide]']),
+          '9397 visible is the two conditions and the kids mode term joined with +')
     equal(child_text(button, 'onclick'), 'RunScript(service.engage,start_early)', '9397 onclick')
 
 

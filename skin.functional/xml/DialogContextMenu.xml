@@ -22,6 +22,13 @@
 	     1001 upward (GUIDialogContextMenu BUTTON_START) and could open on
 	     one further down, Manage on "* All seasons", say. -->
 	<onload condition="!Control.IsVisible(950) + !Control.IsVisible(951) + !Control.IsVisible(952) + !Control.IsVisible(953) + !Control.IsVisible(960)">SetFocus(1001)</onload>
+	<!-- KIDS-MENU, 07/12/2026: <summary>In kids mode a real menu offers only the
+	     skin's Resume, Play from start or Play rows (970 to 972), and closes at
+	     once on anything else (a show, a season, a Home row).</summary> <remarks>
+	     Last, so these win over the focus lines above.</remarks> -->
+	<onload condition="$EXP[kids_menu] + !$EXP[kids_menu_play]">Action(Close)</onload>
+	<onload condition="$EXP[kids_menu_play] + Control.IsVisible(970)">SetFocus(970)</onload>
+	<onload condition="$EXP[kids_menu_play] + !Control.IsVisible(970)">SetFocus(972)</onload>
 	<animation effect="fade" time="150" condition="!Skin.HasSetting(reduce_motion)">WindowOpen</animation>
 	<animation effect="fade" time="150" condition="!Skin.HasSetting(reduce_motion)">WindowClose</animation>
 	<!-- Origin MUST stay at 0,0. Kodi repositions this window itself, centred
@@ -173,6 +180,7 @@
 				<param name="top" value="170" />
 				<param name="label" value="$LOCALIZE[16103]" />
 				<param name="command" value="watched" />
+				<param name="shown" value="!$EXP[kids_hide]" />
 				<param name="onup" value="960" />
 				<param name="ondown" value="962" />
 			</include>
@@ -181,6 +189,7 @@
 				<param name="top" value="230" />
 				<param name="label" value="$LOCALIZE[16104]" />
 				<param name="command" value="unwatched" />
+				<param name="shown" value="!$EXP[kids_hide]" />
 				<param name="onup" value="961" />
 				<param name="ondown" value="963" />
 			</include>
@@ -193,8 +202,50 @@
 				<param name="label" value="$LOCALIZE[31890]" />
 				<param name="command" value="hide" />
 				<param name="onup" value="962" />
-				<param name="ondown" value="963" />
-				<param name="shown" value="Skin.HasSetting(continue_hide)" />
+				<param name="ondown" value="964" />
+				<param name="shown" value="Skin.HasSetting(continue_hide) + !$EXP[kids_hide]" />
+			</include>
+			<!-- KIDS-MENU: in kids mode Continue Watching keeps Resume (960) and
+			     gains Play from start here; the watched, unwatched and hide rows
+			     above hide, and Kodi follows their ondown chain down to this one. -->
+			<include content="ContinueContextButton">
+				<param name="id" value="964" />
+				<param name="top" value="170" />
+				<param name="label" value="$LOCALIZE[12021]" />
+				<param name="command" value="play" />
+				<param name="onup" value="960" />
+				<param name="ondown" value="964" />
+				<param name="shown" value="$EXP[kids_hide]" />
+			</include>
+
+			<!-- KIDS-MENU: the kids mode rows on a library film or episode. 970
+			     and 971 only when it has a resume point, 972 only when not. -->
+			<include content="KidsContextButton">
+				<param name="id" value="970" />
+				<param name="top" value="110" />
+				<param name="label" value="$LOCALIZE[13381]" />
+				<param name="command" value="resume" />
+				<param name="shown" value="ListItem.IsResumable" />
+				<param name="onup" value="970" />
+				<param name="ondown" value="971" />
+			</include>
+			<include content="KidsContextButton">
+				<param name="id" value="971" />
+				<param name="top" value="170" />
+				<param name="label" value="$LOCALIZE[12021]" />
+				<param name="command" value="play" />
+				<param name="shown" value="ListItem.IsResumable" />
+				<param name="onup" value="970" />
+				<param name="ondown" value="971" />
+			</include>
+			<include content="KidsContextButton">
+				<param name="id" value="972" />
+				<param name="top" value="110" />
+				<param name="label" value="$LOCALIZE[208]" />
+				<param name="command" value="play" />
+				<param name="shown" value="!ListItem.IsResumable" />
+				<param name="onup" value="972" />
+				<param name="ondown" value="972" />
 			</include>
 
 			<!-- HOLD-MENU-FIT, 15/11/2026: id 999 (BACKGROUND_IMAGE) is now
@@ -223,7 +274,8 @@
 				<width>600</width>
 				<height>950</height>
 				<texture colordiffuse="00FFFFFF">white.png</texture>
-				<visible>!$EXP[continue_menu]</visible>
+				<!-- KIDS-MENU: hidden with Kodi's rows in a kids mode menu. -->
+				<visible>!$EXP[continue_menu] + !$EXP[kids_menu]</visible>
 				<animation effect="slide" end="0,60" time="0" condition="Control.IsVisible(950)">Conditional</animation>
 				<animation effect="slide" end="0,60" time="0" condition="Control.IsVisible(951)">Conditional</animation>
 				<animation effect="slide" end="0,60" time="0" condition="Control.IsVisible(952)">Conditional</animation>
@@ -242,7 +294,8 @@
 				     before it scrolls. -->
 				<height max="660">auto</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>!$EXP[continue_menu]</visible>
+				<!-- KIDS-MENU: Kodi's own rows never show in a kids mode menu. -->
+				<visible>!$EXP[continue_menu] + !$EXP[kids_menu]</visible>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<animation effect="slide" end="0,60" time="0" condition="Control.IsVisible(950)">Conditional</animation>

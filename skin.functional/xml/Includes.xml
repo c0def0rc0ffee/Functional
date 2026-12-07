@@ -190,6 +190,20 @@
 	     update_tiles applies the same test to the Home tiles. jellystat_block_shown
 	     below uses it too.</remarks> -->
 	<expression name="kids_hide">Skin.HasSetting(kids_mode_active) + !System.IsMaster</expression>
+	<!-- KIDS-MENU, 07/12/2026: <summary>A context menu opened in kids mode outside
+	     Continue Watching that is not Kodi's own Resume question. That question
+	     has exactly two rows, the second Play from beginning (string 12021), so
+	     it is told apart by both: Kodi's full menu on a part watched film also
+	     has Play from beginning second, and on ".." Kodi offers just two rows,
+	     Mark as watched and unwatched for the whole list (seen live
+	     07/12/2026).</summary>
+	     <remarks>DialogContextMenu.xml then hides Kodi's rows and the skin's own,
+	     shows only kids_menu_play's rows, and closes when they have nothing to
+	     offer.</remarks> -->
+	<expression name="kids_menu">$EXP[kids_hide] + ![String.IsEqual(Control.GetLabel(1002),$LOCALIZE[12021]) + !Control.IsVisible(1003)] + !$EXP[continue_menu]</expression>
+	<!-- KIDS-MENU: <summary>The item under the menu is a film or an episode in the
+	     library screen, the only things a child's menu can play.</summary> -->
+	<expression name="kids_menu_play">$EXP[kids_menu] + Window.IsActive(videos) + [String.IsEqual(ListItem.DBTYPE,movie) | String.IsEqual(ListItem.DBTYPE,episode)] + Integer.IsGreater(ListItem.DBID,0)</expression>
 	<!-- The two add-on blocks of the Home stats column. Each is gated on
 	     its setting, the add-on being installed and enabled (ADDON-ENABLED below) and the add-on having
 	     published something, so an add-on that is installed but not yet
@@ -385,7 +399,7 @@
 					<disabledcolor>disabled</disabledcolor>
 					<label></label>
 					<visible>$EXP[engage_list_shown] + String.IsEqual(Window(home).Property(ComingUp.$PARAM[line].Kind),item) + [$PARAM[when]]</visible>
-					<onclick>RunScript(service.engage)</onclick>
+					<onclick condition="!$EXP[kids_hide]">RunScript(service.engage)</onclick>
 					<onleft condition="String.IsEqual(Window(home).Property(ComingUp.$PARAM[line].Kind),heading)">$PARAM[headingleft]</onleft>
 					<onleft>9028</onleft>
 					<onright>9310</onright>
@@ -402,7 +416,7 @@
 					<disabledcolor>disabled</disabledcolor>
 					<label></label>
 					<visible>$EXP[engage_list_shown] + String.IsEqual(Window(home).Property(ComingUp.$PARAM[line].Kind),slot) + [$PARAM[when]]</visible>
-					<onclick>RunScript(service.engage)</onclick>
+					<onclick condition="!$EXP[kids_hide]">RunScript(service.engage)</onclick>
 					<onleft>9028</onleft>
 					<onright>9310</onright>
 					<onup>$PARAM[shortup]</onup>
@@ -3235,7 +3249,7 @@
 				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>$PARAM[label]</label>
-				<visible>$PARAM[visible] + !ListItem.IsParentFolder + [Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylist)] + [[!ListItem.IsFolder + !String.IsEmpty(ListItem.FilenameAndPath)] | [Window.IsActive(videos) + [String.IsEqual(ListItem.DBTYPE,tvshow) | [String.IsEqual(ListItem.DBTYPE,season) + !String.IsEmpty(ListItem.Season)]] + Integer.IsGreater(ListItem.DBID,0)]]</visible>
+				<visible>$PARAM[visible] + !$EXP[kids_hide] + !ListItem.IsParentFolder + [Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylist)] + [[!ListItem.IsFolder + !String.IsEmpty(ListItem.FilenameAndPath)] | [Window.IsActive(videos) + [String.IsEqual(ListItem.DBTYPE,tvshow) | [String.IsEqual(ListItem.DBTYPE,season) + !String.IsEmpty(ListItem.Season)]] + Integer.IsGreater(ListItem.DBID,0)]]</visible>
 				<animation effect="slide" end="0,60" time="0" condition="$PARAM[shift]">Conditional</animation>
 				<onup>$PARAM[onup]</onup>
 				<ondown>$PARAM[ondown]</ondown>
@@ -3296,7 +3310,7 @@
 				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>$LOCALIZE[31628] $INFO[ListItem.Set]</label>
-				<visible>Skin.HasSetting(library_collections) + Window.IsActive(videos) + !String.IsEmpty(ListItem.SetId) + !ListItem.IsParentFolder + !String.StartsWith(Container.FolderPath,videodb://movies/sets/)</visible>
+				<visible>Skin.HasSetting(library_collections) + !$EXP[kids_hide] + Window.IsActive(videos) + !String.IsEmpty(ListItem.SetId) + !ListItem.IsParentFolder + !String.StartsWith(Container.FolderPath,videodb://movies/sets/)</visible>
 				<animation effect="slide" end="0,60" time="0" condition="$PARAM[shift1]">Conditional</animation>
 				<animation effect="slide" end="0,60" time="0" condition="$PARAM[shift2]">Conditional</animation>
 				<onup>$PARAM[onup]</onup>
@@ -3343,7 +3357,7 @@
 				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>31956</label>
-				<visible>Skin.HasSetting(show_play_menu) + Window.IsActive(videos) + String.IsEqual(ListItem.DBTYPE,tvshow) + Integer.IsGreater(ListItem.DBID,0) + !ListItem.IsParentFolder</visible>
+				<visible>Skin.HasSetting(show_play_menu) + !$EXP[kids_hide] + Window.IsActive(videos) + String.IsEqual(ListItem.DBTYPE,tvshow) + Integer.IsGreater(ListItem.DBID,0) + !ListItem.IsParentFolder</visible>
 				<animation effect="slide" end="0,60" time="0" condition="Control.IsVisible(950)">Conditional</animation>
 				<animation effect="slide" end="0,60" time="0" condition="Control.IsVisible(951)">Conditional</animation>
 				<animation effect="slide" end="0,60" time="0" condition="Control.IsVisible(952)">Conditional</animation>
@@ -3371,6 +3385,56 @@
 	     gives. Unlike those rows this one captures nothing: ListItem is
 	     empty inside a dialog over Home, so the service acts on the row it
 	     saw focused on its last tick.</remarks> -->
+	<!-- KIDS-MENU, 07/12/2026: <summary>One row of the kids mode context menu:
+	     Resume, Play from start or Play on the film or episode under the menu.
+	     The row hands the item to the helper (kids_play_command) and closes the
+	     menu.</summary>
+	     <param name="id">Control id.</param> <param name="top">Y of the row.</param>
+	     <param name="label">Row text.</param>
+	     <param name="command">resume or play, as service.py update_kids_play reads it.</param>
+	     <param name="shown">Extra visibility test on top of kids_menu_play.</param>
+	     <param name="onup">Up target.</param> <param name="ondown">Down target.</param> -->
+	<include name="KidsContextButton">
+		<param name="id" />
+		<param name="top" />
+		<param name="label" />
+		<param name="command" />
+		<param name="shown" default="true" />
+		<param name="onup" />
+		<param name="ondown" />
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>600</width>
+				<height>60</height>
+				<texture colordiffuse="bg_panel">white.png</texture>
+				<visible>$EXP[kids_menu_play] + $PARAM[shown]</visible>
+			</control>
+			<control type="button" id="$PARAM[id]">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>600</width>
+				<height>60</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<disabledcolor>disabled</disabledcolor>
+				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textoffsetx>30</textoffsetx>
+				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturenofocus>-</texturenofocus>
+				<label>$PARAM[label]</label>
+				<visible>$EXP[kids_menu_play] + $PARAM[shown]</visible>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
+				<onclick>Skin.SetString(kids_play_command,$PARAM[command]:$INFO[ListItem.DBTYPE]:$INFO[ListItem.DBID])</onclick>
+				<onclick>Action(Close)</onclick>
+			</control>
+		</definition>
+	</include>
+
 	<include name="ContinueContextButton">
 		<param name="id" />
 		<param name="top" />

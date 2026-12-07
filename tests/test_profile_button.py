@@ -67,7 +67,10 @@ def test_button():
         return
     check(btn.get("type") == "button", "the profile control is a plain button, so the grouplist's arrows reach it")
     clicks = [c.text for c in btn.findall("onclick")]
-    check(clicks == ["System.LogOff"], "the button runs System.LogOff, got %r" % clicks)
+    # PROFILE-MODE (07/12/2026): the press goes to the helper, which logs off
+    # in the master profile and loads the master from Kids or Adult.
+    check(clicks == ["Skin.SetString(profile_mode_command,switch)"],
+          "the button hands the press to the helper, got %r" % clicks)
     vis = btn.findtext("visible") or ""
     check("Integer.IsGreater(System.ProfileCount,1)" in vis, "hidden while Kodi has one profile")
     check("Skin.HasSetting(hide_profile_button)" in vis and "$PARAM[flip_profile]" in vis,

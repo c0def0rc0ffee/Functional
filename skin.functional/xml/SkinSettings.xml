@@ -2346,6 +2346,26 @@
 					<onclick>Skin.SetString(profile_mode_command,adult)</onclick>
 					<onleft>7023</onleft>
 				</control>
+				<!-- KIDS-SETUP, 07/12/2026: <summary>Set Up Kids and Adult Modes: the helper's
+				     guided setup (profile_mode_command,setup), a report of what is ready
+				     and an offer to finish in Kids. Master profile only.</summary> -->
+				<control type="button" id="7345">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<visible>String.IsEqual(Window(home).Property(profile_is_master),1)</visible>
+					<label>$LOCALIZE[32064]</label>
+					<onclick>Skin.SetString(profile_mode_command,setup)</onclick>
+					<onleft>7023</onleft>
+				</control>
 			</control>
 			<control type="scrollbar" id="7054">
 				<left>1852</left>

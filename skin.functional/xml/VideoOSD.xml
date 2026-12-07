@@ -581,7 +581,8 @@
 			     defaults, see service.py:update_cache_command, so a box left
 			     mid-film on unlimited buffering can't be stranded there with
 			     no visible way out. -->
-			<visible>Skin.HasSetting(show_osd_fullbuffer)</visible>
+			<!-- KIDS-FENCE: the buffer changes Kodi's cache settings, so not for a child. -->
+			<visible>Skin.HasSetting(show_osd_fullbuffer) + !$EXP[kids_hide]</visible>
 			<left>1406</left>
 			<bottom>10</bottom>
 			<width>200</width>

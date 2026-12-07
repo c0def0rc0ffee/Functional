@@ -97,7 +97,9 @@
 			<top>0</top>
 			<right>0</right>
 			<bottom>0</bottom>
-			<onleft>8001</onleft>
+			<onleft condition="!$EXP[kids_hide]">8001</onleft>
+			<!-- KIDS-MENU: View, Sort and Direction are hidden in kids mode, so left lands on Filter. -->
+			<onleft condition="$EXP[kids_hide]">8004</onleft>
 			<!-- Right from the last column goes to the OTHER view's control.
 			     Kodi hides the inactive view, so this is a no-op while this
 			     view is active, but it is what makes the side menu's
@@ -299,7 +301,9 @@
 			<top>0</top>
 			<right>0</right>
 			<bottom>0</bottom>
-			<onleft>8001</onleft>
+			<onleft condition="!$EXP[kids_hide]">8001</onleft>
+			<!-- KIDS-MENU: View, Sort and Direction are hidden in kids mode, so left lands on Filter. -->
+			<onleft condition="$EXP[kids_hide]">8004</onleft>
 			<onright>51</onright>
 			<onfocus>Skin.Reset(left_menu_open)</onfocus>
 			<onfocus>Skin.Reset(genre_menu_open)</onfocus>
@@ -744,6 +748,8 @@
 				<!-- ===== VIEW (collapsed) =====
 				     Toggle button + sub-list mirroring the Filter pattern. -->
 				<control type="button" id="8001">
+					<!-- KIDS-MENU: click and play only; a child never changes the view or the order. -->
+					<visible>!$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -765,7 +771,7 @@
 
 				<!-- View: Gallery -->
 				<control type="button" id="8021">
-					<visible>Skin.HasSetting(view_menu_open)</visible>
+					<visible>Skin.HasSetting(view_menu_open) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -789,7 +795,7 @@
 
 				<!-- View: List -->
 				<control type="button" id="8022">
-					<visible>Skin.HasSetting(view_menu_open)</visible>
+					<visible>Skin.HasSetting(view_menu_open) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -817,6 +823,8 @@
 				     content type, so the same list works for movies / shows
 				     / episodes, invalid ones just no-op. -->
 				<control type="button" id="8002">
+					<!-- KIDS-MENU: click and play only; a child never changes the view or the order. -->
+					<visible>!$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -845,7 +853,7 @@
 				     back. 23 is SortByEpisodeNumber, Kodi's own default for
 				     episodes, season then episode, first to last.</remarks> -->
 				<control type="button" id="8036">
-					<visible>Skin.HasSetting(sort_menu_open) + Container.Content(episodes)</visible>
+					<visible>Skin.HasSetting(sort_menu_open) + Container.Content(episodes) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -871,7 +879,7 @@
 
 				<!-- Sort: Title -->
 				<control type="button" id="8031">
-					<visible>Skin.HasSetting(sort_menu_open)</visible>
+					<visible>Skin.HasSetting(sort_menu_open) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -904,7 +912,7 @@
 
 				<!-- Sort: Year -->
 				<control type="button" id="8032">
-					<visible>Skin.HasSetting(sort_menu_open)</visible>
+					<visible>Skin.HasSetting(sort_menu_open) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -930,7 +938,7 @@
 
 				<!-- Sort: Rating -->
 				<control type="button" id="8033">
-					<visible>Skin.HasSetting(sort_menu_open)</visible>
+					<visible>Skin.HasSetting(sort_menu_open) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -956,7 +964,7 @@
 
 				<!-- Sort: Date Added -->
 				<control type="button" id="8034">
-					<visible>Skin.HasSetting(sort_menu_open)</visible>
+					<visible>Skin.HasSetting(sort_menu_open) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -986,7 +994,7 @@
 
 				<!-- Sort: Last Played -->
 				<control type="button" id="8035">
-					<visible>Skin.HasSetting(sort_menu_open)</visible>
+					<visible>Skin.HasSetting(sort_menu_open) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>50</height>
 					<font>font_reg</font>
@@ -1012,6 +1020,8 @@
 				</control>
 
 				<control type="button" id="8003">
+					<!-- KIDS-MENU: click and play only; a child never changes the view or the order. -->
+					<visible>!$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -1358,8 +1368,9 @@
 				</control>
 
 				<!-- View queue (only when something queued) -->
+				<!-- KIDS-FENCE: the queue window is fenced in kids mode, so the button goes too. -->
 				<control type="button" id="8009">
-					<visible>Integer.IsGreater(Playlist.Length(video),0)</visible>
+					<visible>Integer.IsGreater(Playlist.Length(video),0) + !$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -1397,7 +1408,9 @@
 				     a larger slide pushed the last rows off the screen (see
 				     ClearanceAnimations). -->
 
+				<!-- KIDS-FENCE: layout changes are the parent's, hidden in kids mode. -->
 				<control type="button" id="8499">
+					<visible>!$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>60</height>
 					<font>font_reg</font>

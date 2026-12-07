@@ -7,6 +7,12 @@
   </summary>
 -->
 <window type="dialog">
+	<!-- KIDS-FENCE, 07/12/2026: <summary>Kids mode keeps a child to finding and
+	     playing films and shows; this window closes the moment it opens while
+	     $EXP[kids_hide] holds, and Parent mode lifts it.</summary> <remarks>The
+	     helper's update_kids_fence closes it too, for a window already open when
+	     Parent mode ended.</remarks> -->
+	<onload condition="$EXP[kids_hide]">Action(Close)</onload>
 	<defaultcontrol always="true">5</defaultcontrol>
 	<animation effect="fade" time="150" condition="!Skin.HasSetting(reduce_motion)">WindowOpen</animation>
 	<animation effect="fade" time="150" condition="!Skin.HasSetting(reduce_motion)">WindowClose</animation>

@@ -162,8 +162,9 @@
 				<texturefocus colordiffuse="33FFFFFF">white.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>32043</label>
-				<visible>Skin.HasSetting(coming_up_start_early) + $EXP[engage_list_shown]</visible>
-				<onclick>RunScript(service.engage,start_early)</onclick>
+				<!-- KIDS-FENCE: Start early changes what plays next, so not for a child; the Engage rows below only open Engage outside kids mode. -->
+				<visible>Skin.HasSetting(coming_up_start_early) + $EXP[engage_list_shown] + !$EXP[kids_hide]</visible>
+				<onclick condition="!$EXP[kids_hide]">RunScript(service.engage,start_early)</onclick>
 				<onup>9000</onup>
 				<ondown>9341</ondown>
 				<onleft>9028</onleft>

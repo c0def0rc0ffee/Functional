@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
 <summary>
-Tests for kids mode and adult mode, first slice (roadmap item 45): the
+Tests for kids mode and adult mode (roadmap item 45). First slice: the
 helper's profile_mode_flags truth table, update_profile_modes setting and
 clearing each profile's flags from the master's settings file, the Home
 tiles a child never gets, the master only picker, the XML hide set,
 and two leaks across a profile switch: stale Home slots (SLOT-LEAK) and
 add-on figures from a profile where the add-on is off (ADDON-ENABLED).
+The rest, 07/12/2026: the click and play fence on every window and in the
+library (KIDS-FENCE), the kids context menu (KIDS-MENU), Parent mode's
+relock (PARENT-MODE), the Profile button and its lockout (PROFILE-MODE)
+and the guided setup's checks (KIDS-SETUP).
 </summary>
 <remarks>
 No Kodi is needed. The xbmc modules are stubbed in sys.modules before the
@@ -260,7 +264,7 @@ def test_update(service):
 
 def test_tiles(service):
     """
-    <summary>Checks the Home tiles hide Add-ons, Settings and Stats from a child, and only then.</summary>
+    <summary>Checks a child gets only the Films and TV tiles (KIDS-FENCE), and only while kids mode holds.</summary>
     <param name="service">The imported service module.</param>
     """
     print("running test_tiles")
@@ -268,7 +272,7 @@ def test_tiles(service):
     STATE["conds"].clear()
     stats_on = "System.HasAddon(script.jellystat) + System.AddonIsEnabled(script.jellystat)"
     STATE["conds"][stats_on] = True
-    for n, kind in enumerate(("movies", "addons", "settings", "stats"), 1):
+    for n, kind in enumerate(("movies", "tvshows", "music", "stats"), 1):
         STATE["labels"]["Skin.String(tile%d)" % n] = kind
     helper = object.__new__(service.FunctionalHelper)
     helper._tiles_seen = None
@@ -283,13 +287,13 @@ def test_tiles(service):
         helper.update_tiles()
         return [PUBLISHED.get("Tile.%d.Kind" % n) for n in range(1, 5)]
 
-    check(kinds() == ["movies", "addons", "settings", "stats"], "kids mode off: every tile shows")
+    check(kinds() == ["movies", "tvshows", "music", "stats"], "kids mode off: every tile shows")
     STATE["conds"][gate] = True
-    check(kinds() == ["movies", "", "", ""], "kids mode on: Add-ons, Settings and Stats hidden, Movies kept")
+    check(kinds() == ["movies", "tvshows", "", ""], "kids mode on: only Films and TV are left")
     STATE["conds"][gate] = False
-    check(kinds() == ["movies", "addons", "settings", "stats"], "Parent mode (master mode on): every tile shows again")
+    check(kinds() == ["movies", "tvshows", "music", "stats"], "Parent mode (master mode on): every tile shows again")
     STATE["conds"][stats_on] = False
-    check(kinds() == ["movies", "addons", "settings", ""],
+    check(kinds() == ["movies", "tvshows", "music", ""],
           "JellyStat installed but off in this profile: no Stats tile (ADDON-ENABLED)")
 
 
@@ -410,7 +414,7 @@ def test_xml():
     check(exprs.get("jellystat_block_shown", "").endswith("+ !$EXP[kids_hide]"),
           "the JellyStat block test leaves it out in kids mode")
     home = open(os.path.join(XML, "Includes_Home.xml")).read()
-    for icon in ("home_stats.png", "home_addons.png", "home_settings.png"):
+    for icon in ("home_stats.png", "home_addons.png", "home_lists.png", "home_favourites.png"):
         found = re.search(r'<control type="button" id="\$PARAM\[id_\w+\]">(?:(?!</control>).)*?icons/%s(?:(?!</control>).)*?</control>' % re.escape(icon),
                           home, re.S)
         check(found and "!$EXP[kids_hide]" in found.group(0), "the %s corner button is hidden in kids mode" % icon)
@@ -438,6 +442,300 @@ def test_xml():
         check('msgctxt "#%d"' % sid in po, "string %d is in strings.po" % sid)
 
 
+# <summary>The fenced windows' files; the helper sends each back to Home in kids mode.</summary>
+FENCED_WINDOW_FILES = ("Settings", "SettingsCategory", "SettingsProfile", "SettingsSystemInfo",
+                       "SettingsScreenCalibration", "SkinSettings", "EventLog", "FileManager",
+                       "AddonBrowser", "MyPrograms", "MyPics", "MyMusicNav", "MyWeather",
+                       "MyFavourites", "MyPlaylist", "Custom_1150_Favourites",
+                       "Custom_1151_Lists", "Custom_1152_About", "Custom_1153_Stats",
+                       "Custom_1154_Colophon", "Custom_1157_Guide", "SlideShow")
+# <summary>The fenced dialogs' files; each closes itself in kids mode.</summary>
+FENCED_DIALOG_FILES = ("DialogAddonInfo", "DialogAddonSettings", "DialogMediaSource",
+                       "SmartPlaylistEditor", "SmartPlaylistRule", "DialogVideoManager",
+                       "DialogGameControllers", "VideoOSDBookmarks", "DialogSubtitles",
+                       "FileBrowser", "DialogSettings")
+# <summary>Windows a child must still reach: the library, playback and the dialogs those use.</summary>
+OPEN_FILES = ("Home", "MyVideoNav", "DialogVideoInfo", "VideoFullScreen", "VideoOSD",
+              "DialogKeyboard", "DialogNumeric", "DialogSelect", "DialogContextMenu",
+              "DialogButtonMenu", "Custom_1156_Actor", "LoginScreen")
+
+
+def service_names():
+    """<summary>Reads KIDS_FENCED_WINDOWS from service.py's text, so this check needs no import.</summary>
+    <returns>The window names listed there.</returns>"""
+    text = open(os.path.join(SKIN, "service.py")).read()
+    block = re.search(r"KIDS_FENCED_WINDOWS = \((.*?)\)", text, re.S)
+    return re.findall(r'"([^"]+)"', block.group(1)) if block else []
+
+
+def test_fence_xml():
+    """<summary>Checks the helper fences every fenced window, no window leaves itself from its onload, every fenced dialog closes itself, and the open ones do not.</summary>"""
+    print("running test_fence_xml")
+    for name in FENCED_WINDOW_FILES:
+        # A window leaving itself from its own onload crashed Kodi (07/12/2026):
+        # the helper alone fences the windows.
+        text = open(os.path.join(XML, name + ".xml")).read()
+        check("kids_hide]\">ReplaceWindow" not in text, "%s does not leave itself from its onload" % name)
+    names = set(service_names())
+    for name in ("settings", "skinsettings", "addonbrowser", "filemanager", "music", "pictures",
+                 "programs", "weather", "favouritesbrowser", "videoplaylist", "profiles",
+                 "systeminfo", "eventlog", "slideshow", "1150", "1151", "1152", "1153", "1154", "1157"):
+        check(name in names, "the helper fences the %s window" % name)
+    for name in FENCED_DIALOG_FILES:
+        loads = [(n.get("condition"), (n.text or "").strip()) for n in parse(name + ".xml").findall("onload")]
+        check(("$EXP[kids_hide]", "Action(Close)") in loads, "%s closes in kids mode" % name)
+    for name in OPEN_FILES:
+        text = open(os.path.join(XML, name + ".xml")).read()
+        check('<onload condition="$EXP[kids_hide]">' not in text, "%s stays open to a child" % name)
+    menu = parse("DialogButtonMenu.xml")
+    power = [i for i in menu.iter("item") if (i.findtext("onclick") or "").split("(")[0]
+             in ("Quit", "Powerdown", "Suspend", "Hibernate", "Reset", "System.LogOff")]
+    check(len(power) == 6, "the power menu has its six power rows")
+    for item in power:
+        check((item.findtext("visible") or "").endswith("+ !$EXP[kids_hide]"),
+              "power row %s hides in kids mode" % item.findtext("onclick"))
+    home = open(os.path.join(XML, "Includes_Home.xml")).read()
+    check('<onclick condition="$EXP[kids_hide]">Mastermode</onclick>' in home,
+          "the settings icon is the Parent button in kids mode")
+    check("<onclick>Skin.SetString(profile_mode_command,switch)</onclick>" in home
+          and "<enable>String.IsEmpty(Window(home).Property(profile_switching))</enable>" in home,
+          "the Profile button goes through the helper and is locked out mid switch")
+    check("<onclick>System.LogOff</onclick>" not in home, "no Profile button logs off directly")
+    info = open(os.path.join(XML, "DialogVideoInfo.xml")).read()
+    for cid in ("7", "10", "6", "9352"):
+        block = re.search(r'<control type="button" id="%s">.*?</control>' % cid, info, re.S)
+        check(block and "!$EXP[kids_hide]" in block.group(0), "info button %s hides in kids mode" % cid)
+    for cid in ("8", "9"):
+        block = re.search(r'<control type="button" id="%s">.*?</control>' % cid, info, re.S)
+        check(block and "kids_hide" not in block.group(0), "info button %s (play) stays for a child" % cid)
+
+
+def test_menu_xml():
+    """<summary>Checks the kids mode context menu: Kodi's rows go, only Resume and Play remain.</summary>"""
+    print("running test_menu_xml")
+    inc = parse("Includes.xml")
+    exprs = {e.get("name"): (e.text or "").strip() for e in inc.iter("expression")}
+    check(exprs.get("kids_menu") == "$EXP[kids_hide] + ![String.IsEqual(Control.GetLabel(1002),$LOCALIZE[12021]) + !Control.IsVisible(1003)] + !$EXP[continue_menu]",
+          "kids_menu leaves only Kodi's two row resume question alone, not the full menu of a part watched film")
+    ctx = parse("DialogContextMenu.xml")
+    ids = {c.get("id"): c for c in ctx.iter("control") if c.get("id")}
+    for cid in ("996", "999"):
+        check("!$EXP[kids_menu]" in (ids[cid].findtext("visible") or ""), "Kodi's own rows (%s) hide in a kids menu" % cid)
+    loads = [(n.get("condition"), (n.text or "").strip()) for n in ctx.findall("onload")]
+    check(("$EXP[kids_menu] + !$EXP[kids_menu_play]", "Action(Close)") in loads,
+          "a kids menu with nothing to play closes")
+    text = open(os.path.join(XML, "DialogContextMenu.xml")).read()
+    for cid, cmd in (("970", "resume"), ("971", "play"), ("972", "play")):
+        check(re.search(r'<param name="id" value="%s" />.*?<param name="command" value="%s" />' % (cid, cmd), text, re.S),
+              "kids row %s runs %s" % (cid, cmd))
+    kids_rows = re.search(r'<include name="KidsContextButton">.*?</include>', open(os.path.join(XML, "Includes.xml")).read(), re.S)
+    check(kids_rows and "Skin.SetString(kids_play_command,$PARAM[command]:$INFO[ListItem.DBTYPE]:$INFO[ListItem.DBID])" in kids_rows.group(0),
+          "kids rows hand the item to the helper")
+    for row in ("watched", "unwatched"):
+        check(re.search(r'<param name="command" value="%s" />\s*<param name="shown" value="!\$EXP\[kids_hide\]" />' % row, text),
+              "Continue Watching's %s row hides in kids mode" % row)
+
+
+def test_kids_play(service):
+    """<summary>Checks the kids play command is parsed strictly and the library fence allows only the film and TV lists.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_kids_play")
+    parse_play = service.parse_kids_play
+    check(parse_play("resume:movie:12") == ("resume", "movie", 12), "resume on a film")
+    check(parse_play("play:episode:7") == ("play", "episode", 7), "play on an episode")
+    for bad in ("", "play:tvshow:3", "delete:movie:1", "play:movie:0", "play:movie:x", "play:movie"):
+        check(parse_play(bad) is None, "refused: %r" % bad)
+    allowed = service.FunctionalHelper.KIDS_ALLOWED_PATHS
+    for good in ("videodb://movies/titles/", "library://video/tvshows/titles.xml/", "special://skin/playlists/x.xsp",
+                 "videodb://tvshows/titles/12/1/", "videodb://movies/sets/3/", "videodb://movies/genres/12/",
+                 "videodb://movies/titles/?xsp=%7B%22name%22%3A%22age%22%7D", "VIDEODB://TVSHOWS/TITLES/"):
+        check(service.kids_path_allowed(good, allowed), "inside the fence: " + good)
+    # The walk-through's leak: ".." climbs from the titles to the library roots and the Videos root.
+    for bad in ("library://video/", "videodb://tvshows/", "videodb://movies/", "videodb://",
+                "videodb://tvshows/actors/", "videodb://movies/studios/", "library://video/movies/",
+                "library://video_flat/", "sources://video/", "plugin://plugin.video.jellyfin/", "addons://sources/video/",
+                "special://profile/playlists/video/", "special://skin/", "/home/x/films/", "smb://box/films/"):
+        check(not service.kids_path_allowed(bad, allowed), "outside the fence: " + bad)
+
+
+
+def test_fence_route(service):
+    """<summary>Checks the videos window fence sends a child back to the last film or TV list they were in, not to a library root.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_fence_route")
+    STATE["conds"].clear()
+    helper = object.__new__(service.FunctionalHelper)
+    helper._kids_last_path = ""
+
+    def tick(path):
+        """<summary>Runs one fast tick with the videos window on a folder.</summary>
+        <param name="path">Container.FolderPath to report.</param> <returns>The builtins it ran.</returns>"""
+        STATE["builtins"].clear()
+        STATE["labels"]["Container.FolderPath"] = path
+        helper.update_kids_fence()
+        return list(STATE["builtins"])
+
+    STATE["conds"]["Window.IsActive(videos)"] = True
+    check(tick("videodb://tvshows/") == [], "outside Kids the fence stands down")
+    STATE["conds"]["Skin.HasSetting(kids_mode_active) + !System.IsMaster"] = True
+    check(tick("library://video/") == ["Container.Update(videodb://movies/titles/,replace)"],
+          "nothing seen yet: the Videos root goes to the films")
+    check(tick("videodb://tvshows/titles/") == [], "the TV list is allowed")
+    check(tick("videodb://tvshows/titles/12/1/") == [], "a season is allowed")
+    check(tick("videodb://tvshows/titles/12/") == [], "back up to the show")
+    check(tick("videodb://tvshows/") == ["Container.Update(videodb://tvshows/titles/12/,replace)"],
+          "\"..\" to the TV root goes back to the last list")
+    check(tick("library://video/") == ["Container.Update(videodb://tvshows/titles/12/,replace)"],
+          "and so does the Videos root")
+    check(tick("") == [], "an empty path while loading is left alone")
+    STATE["conds"]["Window.IsActive(videos)"] = False
+    STATE["labels"].pop("Container.FolderPath", None)
+
+
+def test_side_menu_xml():
+    """<summary>Checks the library window's View, Sort and Direction rows hide in Kids, and left from the list lands on Filter there.</summary>"""
+    print("running test_side_menu_xml")
+    nav = parse("MyVideoNav.xml")
+    ids = {c.get("id"): c for c in nav.iter("control") if c.get("id")}
+    for cid in ("8001", "8002", "8003"):
+        check((ids[cid].findtext("visible") or "") == "!$EXP[kids_hide]", "side menu row %s hides in kids mode" % cid)
+    subs = [c for c in nav.iter("control") if re.search(r"(view|sort)_menu_open", c.findtext("visible") or "")]
+    check(len(subs) == 8 and all("!$EXP[kids_hide]" in c.findtext("visible") for c in subs),
+          "View and Sort sub-rows stay hidden in kids mode even if left open")
+    for cid in ("50", "51"):
+        lefts = [(n.get("condition"), n.text) for n in ids[cid].findall("onleft")]
+        check(lefts == [("!$EXP[kids_hide]", "8001"), ("$EXP[kids_hide]", "8004")],
+              "list %s goes left to View, or to Filter in kids mode" % cid)
+
+def test_parent_mode(service):
+    """<summary>Checks Parent mode locks again on leaving Skin Settings and after ten minutes, and only in Kids.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_parent_mode")
+    STATE["conds"].clear()
+    helper = object.__new__(service.FunctionalHelper)
+    helper._parent_since = None
+    helper._parent_saw_settings = False
+    helper._parent_seen_locked = False
+    clock = [1000.0]
+    real_time = service.time.time
+    service.time.time = lambda: clock[0]
+    try:
+        def tick():
+            """<summary>Runs one slow tick.</summary> <returns>The builtins it ran.</returns>"""
+            STATE["builtins"].clear()
+            helper.update_parent_mode()
+            return list(STATE["builtins"])
+
+        STATE["conds"]["System.IsMaster"] = True
+        check(tick() == [], "master mode outside Kids is left alone")
+        STATE["conds"]["Skin.HasSetting(kids_mode_active)"] = True
+        check(tick() == ["Mastermode"], "master mode carried into Kids by a switch is locked at once")
+        STATE["conds"]["System.IsMaster"] = False
+        check(tick() == [], "Kids locked")
+        STATE["conds"]["System.IsMaster"] = True
+        check(tick() == [], "Parent mode starts from the Parent button")
+        STATE["conds"]["Window.IsActive(skinsettings)"] = True
+        check(tick() == [], "in Skin Settings: still on")
+        STATE["conds"]["Window.IsActive(skinsettings)"] = False
+        ran = tick()
+        check(ran[:1] == ["Mastermode"] and "ReplaceWindow(home)" in ran, "leaving Skin Settings locks it and goes Home")
+        STATE["conds"]["System.IsMaster"] = False
+        check(tick() == [], "locked: nothing more")
+        STATE["conds"]["System.IsMaster"] = True
+        check(tick() == [], "Parent mode again, Kodi's own settings only")
+        clock[0] += 599
+        check(tick() == [], "nine minutes and more: still on")
+        clock[0] += 1
+        check(tick()[:1] == ["Mastermode"], "ten minutes: locked")
+    finally:
+        service.time.time = real_time
+
+
+def test_profile_button(service):
+    """<summary>Checks the Profile button's targets and its lockout.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_profile_button")
+    STATE["conds"].clear()
+    PUBLISHED.clear()
+    helper = object.__new__(service.FunctionalHelper)
+    helper._profile_switch_at = None
+    is_master = [True]
+    helper._is_master_profile = lambda: is_master[0]
+    real_rpc = service._jsonrpc
+    service._jsonrpc = lambda method, params=None: {"result": {"profiles": [{"label": "Main"}, {"label": "Kids"}]}}
+
+    def press():
+        """<summary>Presses the button once.</summary> <returns>The builtins it ran.</returns>"""
+        STATE["builtins"].clear()
+        helper._profile_switch()
+        return list(STATE["builtins"])
+
+    check(press() == ["System.LogOff"], "master profile: log off to the picker")
+    check(press() == [], "a second press while switching does nothing")
+    PUBLISHED.clear()
+    is_master[0] = False
+    STATE["conds"]["Skin.HasSetting(kids_mode_active) | Skin.HasSetting(adult_mode_active)"] = True
+    check(press() == ['LoadProfile("Main",prompt)'], "Kids or Adult: load the master with its code prompt")
+    clock = [5000.0]
+    real_time = service.time.time
+    service.time.time = lambda: clock[0]
+    try:
+        helper._profile_switch_at = None
+        helper.update_profile_switch_lock()
+        check(PUBLISHED.get("profile_switching") == "1", "the lockout holds at first sight")
+        clock[0] += 9
+        helper.update_profile_switch_lock()
+        check(PUBLISHED.get("profile_switching") == "1", "still locked after nine seconds")
+        clock[0] += 1
+        helper.update_profile_switch_lock()
+        check("profile_switching" not in PUBLISHED, "lifted after ten seconds")
+    finally:
+        service.time.time = real_time
+        service._jsonrpc = real_rpc
+
+
+def test_setup(service):
+    """<summary>Checks the guided setup's reading of profiles.xml and its per profile checks.</summary>
+    <param name="service">The imported service module.</param>"""
+    print("running test_setup")
+    xml_text = ("<profiles><lastloaded>0</lastloaded>"
+                "<profile><name>Main</name><directory pathversion=\"1\">special://masterprofile/</directory>"
+                "<lockcode>SECRET</lockcode><lockmode>1</lockmode><locksettings>0</locksettings>"
+                "<lockaddonmanager>false</lockaddonmanager><lockfiles>false</lockfiles></profile>"
+                "<profile><name>Kids</name><directory pathversion=\"1\">profiles/Kids/</directory>"
+                "<lockmode>0</lockmode><locksettings>1</locksettings>"
+                "<lockaddonmanager>true</lockaddonmanager><lockfiles>true</lockfiles></profile>"
+                "<profile><name>Grown</name><directory pathversion=\"1\">profiles/Grown</directory>"
+                "<lockcode>SECRET</lockcode><lockmode>1</lockmode></profile></profiles>")
+    entries = service.profile_entries(xml_text)
+    check([e["name"] for e in entries] == ["Main", "Kids", "Grown"], "every profile read, master first")
+    check(entries[1]["directory"] == "special://masterprofile/profiles/Kids/", "a relative folder is under the master")
+    check(entries[2]["directory"].endswith("/"), "a folder always ends in a slash")
+    check(all("SECRET" not in str(e) for e in entries), "the lock code is never read")
+    check(service.profile_entries("<profiles>") is None and service.profile_entries(None) is None,
+          "an unreadable file is None")
+    folder = entries[1]["directory"]
+    files = {
+        folder + "guisettings.xml": '<settings version="2"><setting id="lookandfeel.skin">skin.functional</setting></settings>',
+        folder + "addon_data/plugin.video.jellyfin/settings.xml": '<settings version="2"><setting id="useDirectPaths">0</setting></settings>',
+    }
+    states = dict(service.profile_checks(entries[1], True, files.get, lambda _f, _a: True))
+    check(states == {32070: "ok", 32071: "ok", 32072: "ok", 32073: "ok", 32074: "ok"}, "a ready Kids profile: all ok")
+    files[folder + "addon_data/plugin.video.jellyfin/settings.xml"] = '<settings version="2"><setting id="useDirectPaths">1</setting></settings>'
+    files[folder + "addon_data/skin.functional/radarr.json"] = '{"url": "x", "key": "abc"}'
+    states = dict(service.profile_checks(entries[1], True, files.get, lambda _f, _a: None))
+    check(states[32072] == "missing" and states[32073] == "missing" and states[32071] == "unknown",
+          "Native paths, a Radarr key and an unreadable add-on database are reported")
+    states = dict(service.profile_checks(entries[2], False, {}.get, lambda _f, _a: False))
+    check(states[32075] == "ok" and states[32070] == "unknown" and states[32071] == "missing",
+          "Adult: its own code ok, missing files unknown, Jellyfin off missing")
+    check(dict(service.profile_checks(None, True, {}.get, lambda _f, _a: True)).get(32074) == "unknown",
+          "a profile not found is all unknown")
+    po = open(PO).read()
+    for sid in range(32064, 32086):
+        check('msgctxt "#%d"' % sid in po, "string %d is in strings.po" % sid)
+
+
 def main():
     """<summary>Runs every test and exits non zero on any failure.</summary>"""
     service = _stub_kodi()
@@ -447,6 +745,14 @@ def main():
     test_picker(service)
     test_slot_leak(service)
     test_xml()
+    test_fence_xml()
+    test_menu_xml()
+    test_kids_play(service)
+    test_fence_route(service)
+    test_side_menu_xml()
+    test_parent_mode(service)
+    test_profile_button(service)
+    test_setup(service)
     if FAILURES:
         print("test_kids_mode: %d check(s) failed" % len(FAILURES))
         sys.exit(1)

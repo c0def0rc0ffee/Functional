@@ -2390,6 +2390,208 @@ def profile_mode_flags(text, profile, is_master):
     return flags
 
 
+def kids_path_allowed(path, allowed):
+    """
+    <summary>
+    Say whether a videos window folder is inside the kids mode fence.
+    </summary>
+    <param name="path">Container.FolderPath of the videos window.</param>
+    <param name="allowed">Path prefixes a child may browse (KIDS_ALLOWED_PATHS).</param>
+    <returns>True when the path starts with one of the prefixes, case ignored.</returns>
+    """
+    lowered = (path or "").lower()
+    return any(lowered.startswith(prefix.lower()) for prefix in allowed)
+
+
+def parse_kids_play(cmd):
+    """
+    <summary>
+    Read one kids mode context menu command, VERB:TYPE:ID.
+    </summary>
+    <param name="cmd">The kids_play_command value, already lower cased.</param>
+    <returns>(verb, dbtype, dbid) for resume or play on a movie or an
+    episode with a positive id, or None for anything else.</returns>
+    """
+    parts = (cmd or "").split(":")
+    if len(parts) != 3:
+        return None
+    verb, dbtype, raw = parts
+    if verb not in ("resume", "play") or dbtype not in ("movie", "episode"):
+        return None
+    try:
+        dbid = int(raw)
+    except ValueError:
+        return None
+    return (verb, dbtype, dbid) if dbid > 0 else None
+
+
+def profile_entries(text):
+    """
+    <summary>
+    Read Kodi's profiles.xml for what the guided setup needs.
+    </summary>
+    <param name="text">The file's text, or None when it could not be read.</param>
+    <returns>A list of dicts (name, directory as a special:// path, lockmode,
+    locksettings, lockaddonmanager, lockfiles), master first; None when the
+    text is missing or does not parse.</returns>
+    <remarks>The lock code is never read: only the lock ticks and the lock
+    mode, where 0 means the profile has no code of its own.</remarks>
+    """
+    if not text:
+        return None
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    entries = []
+    for node in root.findall("profile"):
+        folder = (node.findtext("directory") or "").strip()
+        if folder and not folder.startswith("special://") and not folder.startswith("/"):
+            folder = "special://masterprofile/" + folder
+        if folder and not folder.endswith("/"):
+            folder += "/"
+        entries.append({
+            "name": (node.findtext("name") or "").strip(),
+            "directory": folder,
+            "lockmode": (node.findtext("lockmode") or "0").strip(),
+            "locksettings": (node.findtext("locksettings") or "0").strip(),
+            "lockaddonmanager": (node.findtext("lockaddonmanager") or "false").strip().lower(),
+            "lockfiles": (node.findtext("lockfiles") or "false").strip().lower(),
+        })
+    return entries
+
+
+def _setting_value(text, setting_id):
+    """
+    <summary>
+    The value of one setting in a Kodi settings file (guisettings.xml or an
+    add-on's settings.xml, version 2 form).
+    </summary>
+    <param name="text">The file's text, or None.</param>
+    <param name="setting_id">The setting's id attribute.</param>
+    <returns>The stripped value, "" when the setting is absent, or None when
+    the text is missing or does not parse.</returns>
+    """
+    if not text:
+        return None
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    for node in root.iter("setting"):
+        if node.get("id") == setting_id:
+            return (node.text or node.get("value") or "").strip()
+    return ""
+
+
+def profile_checks(entry, is_kids, read_text, addon_enabled):
+    """
+    <summary>
+    The guided setup's checks on one chosen profile.
+    </summary>
+    <param name="entry">The profile's dict from profile_entries, or None when
+    it could not be found.</param>
+    <param name="is_kids">True for the Kids profile, False for Adult.</param>
+    <param name="read_text">Callable taking a special:// path, returning the
+    file's text or None.</param>
+    <param name="addon_enabled">Callable taking (profile folder, add-on id),
+    returning True, False, or None when it could not tell.</param>
+    <returns>A list of (string id, state), state "ok", "missing" or
+    "unknown".</returns>
+    <remarks>
+    Every profile: Functional as its skin (32070), the Jellyfin add-on on
+    (32071) and on Add-on paths (32072). Kids also: no Radarr key (32073)
+    and Kodi's locks on Settings, Add-ons and File manager (32074). Adult
+    also: a lock code of its own (32075).
+    </remarks>
+    """
+    if not entry or not entry.get("directory"):
+        ids = [32070, 32071, 32072] + ([32073, 32074] if is_kids else [32075])
+        return [(i, "unknown") for i in ids]
+    folder = entry["directory"]
+
+    def state(value, good):
+        """<summary>ok, missing or unknown for one reading.</summary>
+        <param name="value">The reading, None when it could not be read.</param>
+        <param name="good">Callable saying whether the reading is the wanted one.</param>
+        <returns>The state word.</returns>"""
+        if value is None:
+            return "unknown"
+        return "ok" if good(value) else "missing"
+
+    skin = _setting_value(read_text(folder + "guisettings.xml"), "lookandfeel.skin")
+    jellyfin_on = addon_enabled(folder, "plugin.video.jellyfin")
+    direct = _setting_value(
+        read_text(folder + "addon_data/plugin.video.jellyfin/settings.xml"), "useDirectPaths")
+    rows = [
+        (32070, state(skin, lambda v: v == "skin.functional")),
+        (32071, state(jellyfin_on, bool)),
+        # An empty value is the add-on's own default, Add-on paths.
+        (32072, state(direct, lambda v: v in ("", "0"))),
+    ]
+    if is_kids:
+        radarr = read_text(folder + "addon_data/skin.functional/radarr.json")
+        has_key = False
+        if radarr:
+            try:
+                has_key = bool(str(json.loads(radarr).get("key") or "").strip())
+            except (ValueError, AttributeError):
+                has_key = False
+        rows.append((32073, "missing" if has_key else "ok"))
+        locked = (entry["locksettings"] not in ("", "0")
+                  and entry["lockaddonmanager"] == "true" and entry["lockfiles"] == "true")
+        rows.append((32074, "ok" if locked else "missing"))
+    else:
+        rows.append((32075, "ok" if entry["lockmode"] not in ("", "0") else "missing"))
+    return rows
+
+
+def _read_text(special_path):
+    """
+    <summary>
+    Read a small text file by its special:// path.
+    </summary>
+    <param name="special_path">The file's special:// path.</param>
+    <returns>The text, or None when it is missing or unreadable.</returns>
+    """
+    try:
+        with io.open(xbmcvfs.translatePath(special_path), "r", encoding="utf-8") as handle:
+            return handle.read()
+    except (OSError, ValueError):
+        return None
+
+
+def _addon_enabled(folder, addon_id):
+    """
+    <summary>
+    Say whether an add-on is switched on in another profile, from that
+    profile's own Addons database, opened read only.
+    </summary>
+    <param name="folder">The profile's folder, a special:// path.</param>
+    <param name="addon_id">The add-on's id.</param>
+    <returns>True or False, or None when the database could not be read or
+    does not list the add-on.</returns>
+    """
+    import glob
+    import sqlite3
+    found = glob.glob(os.path.join(
+        glob.escape(xbmcvfs.translatePath(folder + "Database/")), "Addons*.db"))
+    if not found:
+        return None
+    # The newest schema, by its number: Addons9.db would sort after Addons33.db.
+    found.sort(key=lambda path: int(re.sub(r"\D", "", os.path.basename(path)) or 0))
+    try:
+        connection = sqlite3.connect("file:{0}?mode=ro".format(urllib.parse.quote(found[-1])), uri=True, timeout=2)
+        try:
+            row = connection.execute(
+                "SELECT enabled FROM installed WHERE addonID = ?", (addon_id,)).fetchone()
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        return None
+    return None if row is None else bool(row[0])
+
+
 class FunctionalHelper(xbmc.Monitor):
     """
     <summary>
@@ -2632,6 +2834,16 @@ class FunctionalHelper(xbmc.Monitor):
         self._tiles_seen = None          # last (toggles, addon, slots) the tiles were published from
         # KIDS-MODE: (master file stamp, profile, is master) last turned into flags
         self._profile_mode_seen = None
+        # PARENT-MODE: when Parent mode was first seen on, None while it is off
+        self._parent_since = None
+        # PARENT-MODE: Skin Settings has been open during this Parent mode
+        self._parent_saw_settings = False
+        # PARENT-MODE: this helper has seen Kids with master mode off
+        self._parent_seen_locked = False
+        # PROFILE-MODE: when this helper first saw the Profile button's lockout
+        self._profile_switch_at = None
+        # KIDS-FENCE: the last videos folder seen inside the fence, where a child is sent back to
+        self._kids_last_path = ""
         self._tiles_shown = 0            # tiles Home is showing, from the last publish
         self._home_focus_checks = 0      # ticks update_home_focus still has to look
         self._startup_watch = self.STARTUP_WATCH_TICKS  # ticks update_startup_fallback still watches
@@ -12097,8 +12309,8 @@ class FunctionalHelper(xbmc.Monitor):
         changes on upgrade. An explicit kind ignores those toggles. Kind is
         published empty when the slot is hidden: Off, Stats without
         JellyStat installed and enabled in this profile, a favourite slot with no favourite chosen yet, or, in
-        kids mode (kids_mode_active with master mode off), any of
-        KIDS_HIDDEN_TILES; that test is part of the signature, so turning
+        kids mode (kids_mode_active with master mode off), any kind not in
+        KIDS_SHOWN_TILES; that test is part of the signature, so turning
         Parent mode on or off republishes the tiles. The
         label is the user's own text if set, else the favourite's name, else
         the kind's name.
@@ -12147,7 +12359,7 @@ class FunctionalHelper(xbmc.Monitor):
             else:
                 hidden = (kind == "none" or (kind == "stats" and not has_stats)
                           or (kind == "fav" and not fav))
-            if kids and effective in self.KIDS_HIDDEN_TILES:
+            if kids and effective not in self.KIDS_SHOWN_TILES:
                 hidden = True
             if effective == "fav":
                 kind_label = "{0}: {1}".format(_L(31495), fav or _L(31501))
@@ -12184,10 +12396,12 @@ class FunctionalHelper(xbmc.Monitor):
     # <summary>The master profile's skin settings file, which every profile's
     # helper reads to learn which profile is Kids and which Adult.</summary>
     MASTER_SETTINGS_FILE = "special://masterprofile/addon_data/skin.functional/settings.xml"
-    # <summary>Home tile kinds a child never gets while kids mode is on.</summary>
-    # <remarks>Keep in step with the !$EXP[kids_hide] corner buttons in
-    # Includes_Home.xml: Stats, Add-ons and Settings.</remarks>
-    KIDS_HIDDEN_TILES = ("addons", "settings", "stats")
+    # <summary>The only Home tile kinds a child gets while kids mode is on:
+    # films and shows.</summary>
+    # <remarks>KIDS-FENCE, 07/12/2026: click and play only, so every other
+    # kind (music, pictures, weather, lists, stats, favourites, add-ons,
+    # settings and a favourite slot) is hidden until Parent mode.</remarks>
+    KIDS_SHOWN_TILES = ("movies", "tvshows")
 
     @staticmethod
     def _is_master_profile():
@@ -12265,12 +12479,17 @@ class FunctionalHelper(xbmc.Monitor):
         """
         <summary>
         Watch Skin.String(profile_mode_command): "kids" or "adult" opens the
-        picker for which profile that mode belongs to.
+        picker for which profile that mode belongs to, "setup" the guided
+        setup, and "switch" is a press of the Profile button.
         </summary>
         """
         cmd = self._take_command("profile_mode_command", lower=True)
         if cmd in ("kids", "adult"):
             self._spawn_dialog(lambda: self._profile_mode_pick(cmd))
+        elif cmd == "setup":
+            self._spawn_dialog(self._profile_setup)
+        elif cmd == "switch":
+            self._profile_switch()
 
     def _profile_mode_pick(self, kind):
         """
@@ -12317,6 +12536,291 @@ class FunctionalHelper(xbmc.Monitor):
             _set_skin_string(key, names[picked - 1])
             # the profile's name stays out of the log, which can be exported
             _dlog("profile modes: {0} mode given to a profile".format(kind))
+
+    # ---- Kids mode fence, Parent mode and the Profile button (KIDS-FENCE,
+    # PARENT-MODE, PROFILE-MODE, roadmap item 45, 07/12/2026) ---------------
+    # <summary>Windows a child never gets in kids mode, by Kodi window name.
+    # </summary>
+    # <remarks>update_kids_fence alone sends these back to Home, once the
+    # window has finished opening. A window must not leave itself from its
+    # own onload: ReplaceWindow there, while the music window was still
+    # starting, crashed Kodi 21.3 (seen live 07/12/2026), so the windows
+    # carry no KIDS-FENCE onload. The fenced dialogs below do.</remarks>
+    KIDS_FENCED_WINDOWS = (
+        "settings", "systemsettings", "servicesettings", "pvrsettings",
+        "playersettings", "mediasettings", "interfacesettings",
+        "appearancesettings", "skinsettings", "profiles",
+        "systeminfo", "screencalibration", "eventlog", "filemanager",
+        "addonbrowser", "programs", "pictures", "music", "weather",
+        "favouritesbrowser", "videoplaylist", "musicplaylist", "slideshow",
+        "1150", "1151", "1152", "1153", "1154", "1157",
+        # Live TV, radio and games: a remote's own keys can open these
+        "tvguide", "tvchannels", "tvrecordings", "tvtimers", "tvtimerrules",
+        "tvsearch", "radioguide", "radiochannels", "radiorecordings",
+        "radiotimers", "radiotimerrules", "radiosearch", "games")
+    # <summary>Dialogs a child never gets in kids mode.</summary>
+    KIDS_FENCED_DIALOGS = (
+        "addoninformation", "addonsettings", "mediasource",
+        "smartplaylisteditor", "smartplaylistrule", "managevideoversions",
+        "gamecontrollers", "osdvideosettings", "osdaudiosettings",
+        "osdsubtitlesettings", "osdcmssettings", "videobookmarks", "subtitlesearch",
+        "filebrowser", "profilesettings", "locksettings")
+    # <summary>Library folders a child may browse in the videos window.
+    # </summary>
+    # <remarks>Click and play: only the film and TV lists themselves, with
+    # what hangs off them (a show's seasons and episodes, collections,
+    # genres, and the skin's filter and search URLs, which are these same
+    # titles nodes with an xsp query), and the skin's own widget playlists.
+    # The library roots are outside on purpose: ".." from the TV titles
+    # climbs to videodb://tvshows/ (Genres, Actors, Studios and the rest)
+    # and then to the Videos root (Files, Playlists, Video add-ons and with
+    # it the Jellyfin add-on's own menus).</remarks>
+    KIDS_ALLOWED_PATHS = (
+        "videodb://movies/titles/", "videodb://movies/sets/",
+        "videodb://movies/genres/", "videodb://tvshows/titles/",
+        "videodb://tvshows/genres/", "special://skin/playlists/",
+        # Kodi's own titles nodes, which the Home tiles' MovieTitles and
+        # TvShowTitles may show as the folder path
+        "library://video/movies/titles.xml", "library://video/tvshows/titles.xml")
+    # <summary>Where a child is sent from a folder outside the allow list
+    # when no allowed folder has been seen yet.</summary>
+    KIDS_LIBRARY_TOP = "videodb://movies/titles/"
+    # <summary>Seconds the Profile button stays disabled after a press.
+    # </summary>
+    PROFILE_SWITCH_LOCK_SECS = 10
+    # <summary>Seconds Parent mode lasts before it locks again by itself.
+    # </summary>
+    PARENT_MODE_SECS = 600
+
+    def update_kids_fence(self):
+        """
+        <summary>
+        Keep a child inside the fence: close a fenced window or dialog that
+        is open, and send the videos window back from a folder outside the
+        film and TV lists to the last list the child was in.
+        </summary>
+        <remarks>
+        Fast tick, and only while $EXP[kids_hide] holds. This is the only
+        fence for the windows (see KIDS_FENCED_WINDOWS), and the second line
+        for the dialogs, whose XML closes them as they open; it also catches
+        one already open when Parent mode ended, and the folders, which no
+        onload can see. It keeps running while the Profile button's lockout
+        is on: Kodi's code prompt is not fenced, and standing down then left
+        ten unfenced seconds after a cancelled prompt.
+        </remarks>
+        """
+        if not xbmc.getCondVisibility("Skin.HasSetting(kids_mode_active) + !System.IsMaster"):
+            return
+        for name in self.KIDS_FENCED_DIALOGS:
+            if xbmc.getCondVisibility("Window.IsActive({0})".format(name)):
+                _dlog("kids fence: closed a dialog")
+                xbmc.executebuiltin("Dialog.Close({0},true)".format(name))
+                return
+        for name in self.KIDS_FENCED_WINDOWS:
+            if xbmc.getCondVisibility("Window.IsActive({0})".format(name)):
+                _dlog("kids fence: left a fenced window")
+                xbmc.executebuiltin("ReplaceWindow(home)")
+                return
+        if xbmc.getCondVisibility("Window.IsActive(videos)"):
+            path = (xbmc.getInfoLabel("Container.FolderPath") or "").strip()
+            if not path:
+                return
+            if kids_path_allowed(path, self.KIDS_ALLOWED_PATHS):
+                self._kids_last_path = path
+                return
+            _dlog("kids fence: library folder outside the fence, back to the last list")
+            xbmc.executebuiltin("Container.Update({0},replace)".format(
+                self._kids_last_path or self.KIDS_LIBRARY_TOP))
+
+    def update_kids_play(self):
+        """
+        <summary>
+        Watch Skin.String(kids_play_command), written by the kids mode
+        context menu rows as resume:TYPE:ID or play:TYPE:ID, and play that
+        film or episode.
+        </summary>
+        <remarks>
+        The play itself is the Continue Watching menu's action
+        (_continue_action), on its own daemon thread for the same reason.
+        </remarks>
+        """
+        cmd = self._take_command("kids_play_command", lower=True)
+        if not cmd:
+            return
+        parsed = parse_kids_play(cmd)
+        if parsed is None:
+            _dlog("kids play: ignored a malformed command")
+            return
+        verb, dbtype, dbid = parsed
+        threading.Thread(target=self._continue_action_worker,
+                         args=(verb, dbtype, dbid),
+                         name="functional-kids-play", daemon=True).start()
+
+    def update_parent_mode(self):
+        """
+        <summary>
+        End Parent mode in the Kids profile on leaving Skin Settings, or
+        after PARENT_MODE_SECS, whichever comes first.
+        </summary>
+        <remarks>
+        Slow tick. Parent mode is Kodi's master mode switched on in the Kids
+        profile (the Parent button runs Mastermode, which asks the master
+        code). Mastermode run again while it is on switches it off with no
+        code (checked live 06/12/2026). Leaving Skin Settings counts only
+        once Skin Settings has been seen open in this Parent mode, so a
+        parent who goes straight to Kodi's own settings keeps the ten
+        minutes. On locking, every dialog closes and Home comes back, so no
+        fenced window is left open behind the child. Master mode found on
+        before this helper has once seen Kids locked did not come from the
+        Parent button (it came in with a switch from Master), so it is locked
+        at once.
+        </remarks>
+        """
+        kids = xbmc.getCondVisibility("Skin.HasSetting(kids_mode_active)")
+        unlocked = kids and xbmc.getCondVisibility("System.IsMaster")
+        if not unlocked:
+            if kids:
+                self._parent_seen_locked = True
+            self._parent_since = None
+            self._parent_saw_settings = False
+            return
+        if not self._parent_seen_locked:
+            # Master mode came in with the profile (unlocked in Master,
+            # then a switch to Kids) rather than from the Parent button,
+            # which this helper would have seen happen: lock at once.
+            _dlog("parent mode: found on at the start of Kids, locked")
+            self._parent_seen_locked = True
+            xbmc.executebuiltin("Mastermode")
+            return
+        now = time.time()
+        if self._parent_since is None:
+            self._parent_since = now
+            _dlog("parent mode: on")
+        in_settings = xbmc.getCondVisibility("Window.IsActive(skinsettings)")
+        if in_settings:
+            self._parent_saw_settings = True
+        expired = now - self._parent_since >= self.PARENT_MODE_SECS
+        left = self._parent_saw_settings and not in_settings
+        if not (expired or left):
+            return
+        _dlog("parent mode: locked again ({0})".format("ten minutes" if expired else "left Skin Settings"))
+        self._parent_since = None
+        self._parent_saw_settings = False
+        xbmc.executebuiltin("Mastermode")
+        xbmc.executebuiltin("Dialog.Close(all,true)")
+        xbmc.executebuiltin("ReplaceWindow(home)")
+
+    def update_profile_switch_lock(self):
+        """
+        <summary>
+        Lift the Profile button's lockout (Window(home).Property
+        (profile_switching)) PROFILE_SWITCH_LOCK_SECS after it was set.
+        </summary>
+        <remarks>
+        Fast tick. Home properties outlive a profile switch, so the helper
+        of the profile just loaded finds the property its predecessor set
+        and times it from its own first sight of it.
+        </remarks>
+        """
+        if not xbmcgui.Window(HOME_WINDOW_ID).getProperty("profile_switching"):
+            self._profile_switch_at = None
+            return
+        now = time.time()
+        if self._profile_switch_at is None:
+            self._profile_switch_at = now
+        elif now - self._profile_switch_at >= self.PROFILE_SWITCH_LOCK_SECS:
+            self._profile_switch_at = None
+            xbmcgui.Window(HOME_WINDOW_ID).clearProperty("profile_switching")
+
+    def _profile_switch(self):
+        """
+        <summary>
+        The Profile button: in the master profile log off to Kodi's profile
+        picker; in the Kids or Adult profile load the master, which asks the
+        master code (Grown Ups, Back to Master).
+        </summary>
+        <remarks>
+        Refused while the lockout from an earlier press is still on. The
+        master's name comes from Profiles.GetProfiles, where Kodi lists the
+        master first; it is quoted, so a name with a comma still works, and
+        kept out of the log.
+        </remarks>
+        """
+        win = xbmcgui.Window(HOME_WINDOW_ID)
+        if win.getProperty("profile_switching"):
+            return
+        win.setProperty("profile_switching", "1")
+        self._profile_switch_at = time.time()
+        moded = xbmc.getCondVisibility(
+            "Skin.HasSetting(kids_mode_active) | Skin.HasSetting(adult_mode_active)")
+        if not moded or self._is_master_profile():
+            _dlog("profile button: log off to the picker")
+            xbmc.executebuiltin("System.LogOff")
+            return
+        rows = _result_rows(_jsonrpc("Profiles.GetProfiles"), "profiles")
+        master = rows[0].get("label") if rows else ""
+        if not master:
+            _dlog("profile button: no master profile name, log off instead")
+            xbmc.executebuiltin("System.LogOff")
+            return
+        _dlog("profile button: back to the master profile")
+        xbmc.executebuiltin('LoadProfile("{0}",prompt)'.format(master.replace('"', "")))
+
+    # ---- Guided setup (KIDS-SETUP, roadmap item 45, 07/12/2026) -----------
+    # <summary>The master profile's list of profiles, read for names, folders
+    # and lock ticks; the lock code in it is never read.</summary>
+    PROFILES_FILE = "special://masterprofile/profiles.xml"
+
+    def _profile_setup(self):
+        """
+        <summary>
+        Worker: check this box is ready for Kids and Adult modes, show what is
+        ready, missing or could not be checked, then offer one switch into the
+        Kids profile to finish.
+        </summary>
+        <remarks>
+        Master profile only. The skin cannot create profiles, Jellyfin users
+        or locks, so it reports and says what to do. Each chosen profile's
+        own files are read from here: guisettings.xml for the skin, the
+        Addons database for the Jellyfin add-on being on, the add-on's
+        settings for Add-on paths, the skin's radarr.json for a key, and
+        profiles.xml for the lock ticks. Nothing is written and no profile
+        name reaches the log. The switch at the end is review point 2: the
+        first start in Kids applies the flags.
+        </remarks>
+        """
+        if not self._is_master_profile():
+            return
+        dialog = xbmcgui.Dialog()
+        heading = _L(32066)
+        entries = profile_entries(_read_text(self.PROFILES_FILE))
+        kids = xbmc.getInfoLabel("Skin.String(kids_mode_profile)")
+        adult = xbmc.getInfoLabel("Skin.String(adult_mode_profile)")
+        has_locks = xbmc.getCondVisibility("System.HasLocks")
+        rows = [(_L(32067), "ok" if has_locks else "missing")]
+        ready = has_locks
+        for label_id, name, is_kids in ((32068, kids, True), (32069, adult, False)):
+            entry = next((e for e in (entries or []) if e["name"] == name), None) if name else None
+            if not name:
+                # Kids is the point of the setup; Adult is optional.
+                rows.append((_L(label_id), "missing" if is_kids else "off"))
+                ready = ready and not is_kids
+                continue
+            rows.append((_L(label_id), "ok" if entry else "unknown"))
+            for check_id, state in profile_checks(entry, is_kids, _read_text, _addon_enabled):
+                rows.append(("    " + _L(check_id), state))
+                # Kids is ready only when every check could be made: a new
+                # profile with no files yet reads as unknown, not as ready.
+                ready = ready and state != "missing" and not (is_kids and state == "unknown")
+        words = {"ok": _L(32076), "missing": _L(32077), "unknown": _L(32078), "off": _L(32062)}
+        lines = ["{0}: {1}".format(text, words[state]) for text, state in rows]
+        lines += ["", _L(32079), "", _L(32080), "", _L(32081), "", _L(32082), "", _L(32083)]
+        if not ready:
+            lines += ["", _L(32085)]
+        dialog.textviewer(heading, "\n".join(lines))
+        _dlog("kids setup: report shown, ready={0}".format(ready))
+        if ready and kids and dialog.yesno(heading, _L(32084)):
+            xbmc.executebuiltin('LoadProfile("{0}",prompt)'.format(kids.replace('"', "")))
 
     HOME_FOCUS_TICKS = 12      # fast ticks update_home_focus keeps looking, about three seconds
     HOME_MENU_ID = 9000        # Home.xml: the tile row
@@ -14416,6 +14920,9 @@ def run():
         helper.update_bg_command,
         helper.update_random_command,
         helper.update_profile_mode_command,
+        helper.update_profile_switch_lock,
+        helper.update_kids_play,
+        helper.update_kids_fence,
         helper.update_age_command,
         helper.update_genre_command,
         helper.update_search_command,
@@ -14474,6 +14981,7 @@ def run():
     slow = (
         helper.update_queue_eta,
         helper.update_profile_modes,
+        helper.update_parent_mode,
         helper.update_settings_backup,
         helper.update_buffer_stats,
         helper.update_bg_schedule,

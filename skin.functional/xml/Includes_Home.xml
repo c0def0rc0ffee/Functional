@@ -329,7 +329,7 @@
 						<disabledcolor>disabled_over</disabledcolor>
 						<label></label>
 						<visible>[[$EXP[engage_block_shown] + !$PARAM[flip_engage]] | [!$EXP[engage_block_shown] + $PARAM[flip_engage]]]</visible>
-						<onclick>RunScript(service.engage)</onclick>
+						<onclick condition="!$EXP[kids_hide]">RunScript(service.engage)</onclick>
 						<onleft>9311</onleft>
 						<onright>9001</onright>
 						<onup>9000</onup>
@@ -899,7 +899,8 @@
 					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
 					<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 					<label>31049</label>
-					<visible>[[Skin.HasSetting(bg_add_button) + !$PARAM[flip_add]] | [!Skin.HasSetting(bg_add_button) + $PARAM[flip_add]]] + String.IsEqual(Window(home).Property(home_bg_dbtype),movie) + !String.IsEmpty(Window(home).Property(home_bg_label)) + String.IsEqual(Skin.String(bg_label_position),$PARAM[pos])</visible>
+					<!-- KIDS-FENCE: Add to list changes the box's lists, so not for a child. -->
+					<visible>[[Skin.HasSetting(bg_add_button) + !$PARAM[flip_add]] | [!Skin.HasSetting(bg_add_button) + $PARAM[flip_add]]] + String.IsEqual(Window(home).Property(home_bg_dbtype),movie) + !String.IsEmpty(Window(home).Property(home_bg_label)) + String.IsEqual(Skin.String(bg_label_position),$PARAM[pos]) + !$EXP[kids_hide]</visible>
 					<onclick>SetProperty(list_item_label,$ESCINFO[Window(home).Property(home_bg_title)],10000)</onclick>
 					<onclick>SetProperty(list_item_file,$ESCINFO[Window(home).Property(home_bg_file)],10000)</onclick>
 					<onclick>SetProperty(list_item_dbtype,$ESCINFO[Window(home).Property(home_bg_dbtype)],10000)</onclick>
@@ -1307,7 +1308,8 @@
 
 				<!-- Queue (only visible when there's something queued) -->
 				<control type="button" id="$PARAM[id_queue]">
-					<visible>Integer.IsGreater(Playlist.Length(video),0) | Integer.IsGreater(Playlist.Length(music),0)</visible>
+					<!-- KIDS-FENCE: the queue window is fenced in kids mode, so its button goes too. -->
+					<visible>[Integer.IsGreater(Playlist.Length(video),0) | Integer.IsGreater(Playlist.Length(music),0)] + !$EXP[kids_hide]</visible>
 					<width>140</width>
 					<height>70</height>
 					<font>font_small</font>
@@ -1352,7 +1354,7 @@
 				     neither can show. -->
 				<control type="button" id="$PARAM[id_lists]">
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
-					<visible>[[Skin.HasSetting(show_lists_icon) + !$PARAM[flip_lists]] | [!Skin.HasSetting(show_lists_icon) + $PARAM[flip_lists]]]</visible>
+					<visible>[[Skin.HasSetting(show_lists_icon) + !$PARAM[flip_lists]] | [!Skin.HasSetting(show_lists_icon) + $PARAM[flip_lists]]] + !$EXP[kids_hide]</visible>
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
@@ -1363,7 +1365,7 @@
 
 				<control type="button" id="$PARAM[id_fav]">
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
-					<visible>[[!Skin.HasSetting(hide_favourites) + !$PARAM[flip_fav]] | [Skin.HasSetting(hide_favourites) + $PARAM[flip_fav]]]</visible>
+					<visible>[[!Skin.HasSetting(hide_favourites) + !$PARAM[flip_fav]] | [Skin.HasSetting(hide_favourites) + $PARAM[flip_fav]]] + !$EXP[kids_hide]</visible>
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
@@ -1390,17 +1392,23 @@
 					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_settings.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_settings.png</texturenofocus>
-					<!-- KIDS-MODE: hidden from a child; Kodi's settings lock guards the window too -->
-					<visible>!$EXP[kids_hide]</visible>
-					<onclick>ActivateWindow(Settings)</onclick>
+					<!-- PARENT-BUTTON, 07/12/2026: <summary>In kids mode this is the Parent
+					     button: Mastermode asks the master code and, once given, lifts the
+					     fence (System.IsMaster), after which the same button opens Settings
+					     again.</summary> <remarks>The helper's update_parent_mode locks it
+					     again on leaving Skin Settings or after ten minutes.</remarks> -->
+					<onclick condition="$EXP[kids_hide]">Mastermode</onclick>
+					<onclick condition="!$EXP[kids_hide]">ActivateWindow(Settings)</onclick>
 				</control>
 
-				<!-- PROFILE-BUTTON, 06/12/2026: <summary>Switch profile: logs the
-				     current profile off to Kodi's profile picker, the same as Log off
-				     in the power menu. Shown only while Kodi has more than one
+				<!-- PROFILE-BUTTON, 06/12/2026: <summary>Switch profile: in the
+				     master profile logs off to Kodi's profile picker, the same as Log
+				     off in the power menu; in Kids (Grown Ups) and Adult (Back to
+				     Master) it loads the master profile (PROFILE-MODE below). Shown only while Kodi has more than one
 				     profile, and then on until Skin.HasSetting(hide_profile_button).</summary>
 				     <remarks>A locked profile still asks for its lock code in the
-				     picker, so the button opens no profile its owner has locked.</remarks> -->
+				     picker, and the way back from Kids or Adult asks the master code,
+				     so the button opens no profile its owner has locked.</remarks> -->
 				<control type="button" id="$PARAM[id_profile]">
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
 					<visible>Integer.IsGreater(System.ProfileCount,1) + [[!Skin.HasSetting(hide_profile_button) + !$PARAM[flip_profile]] | [Skin.HasSetting(hide_profile_button) + $PARAM[flip_profile]]]</visible>
@@ -1409,12 +1417,20 @@
 					<disabledcolor>disabled_over</disabledcolor>
 					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_profile.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_profile.png</texturenofocus>
-					<onclick>System.LogOff</onclick>
+					<!-- PROFILE-MODE, 07/12/2026: <summary>The press goes to the helper,
+					     which logs off to the picker in the master profile, and in the
+					     Kids or Adult profile loads the master with Kodi's code prompt
+					     (Grown Ups, Back to Master).</summary> <remarks>profile_switching
+					     disables the button for about ten seconds after a press, so a
+					     second press cannot land mid switch.</remarks> -->
+					<enable>String.IsEmpty(Window(home).Property(profile_switching))</enable>
+					<onclick>Skin.SetString(profile_mode_command,switch)</onclick>
 				</control>
 
 				<control type="button" id="$PARAM[id_power]">
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[circles_fade]"/></include>
-					<visible>[[!Skin.HasSetting(hide_power) + !$PARAM[flip_power]] | [Skin.HasSetting(hide_power) + $PARAM[flip_power]]]</visible>
+					<!-- KIDS-FENCE: in kids mode the power menu holds the sleep timer only, so with that switched off the button has nothing to open. -->
+					<visible>[[!Skin.HasSetting(hide_power) + !$PARAM[flip_power]] | [Skin.HasSetting(hide_power) + $PARAM[flip_power]]] + ![$EXP[kids_hide] + Skin.HasSetting(hide_sleep_timer)]</visible>
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>

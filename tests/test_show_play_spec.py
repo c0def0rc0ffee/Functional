@@ -245,7 +245,8 @@ class HoldMenuTests(unittest.TestCase):
         """<summary>The setting is an and term and the condition has no or, so with it false 953 cannot show.</summary>"""
         cond = self.button.findtext("visible") or ""
         self.assertNotIn("|", cond)
-        self.assertNotIn("[", cond)
+        # KIDS-MENU (07/12/2026): the kids mode term is an and term too.
+        self.assertNotIn("[", cond.replace("$EXP[kids_hide]", ""))
         self.assertIn("Skin.HasSetting(show_play_menu)", [t.strip() for t in cond.split("+")])
 
     def test_onclick_lines_in_order(self):

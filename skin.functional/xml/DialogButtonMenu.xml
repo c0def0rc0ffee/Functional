@@ -131,36 +131,39 @@
 					<label>$INFO[ListItem.Label]</label>
 				</control>
 			</focusedlayout>
+			<!-- KIDS-FENCE, 07/12/2026: <summary>In kids mode the power rows (Quit,
+			     Power off, Suspend, Hibernate, Reboot, Log off) hide with
+			     $EXP[kids_hide], so a child sees the sleep timer only.</summary> -->
 			<content>
 				<item>
 					<label>31041</label>
 					<onclick>Quit()</onclick>
-					<visible>System.ShowExitButton + String.IsEmpty(Window(home).Property(sleep_menu_only))</visible>
+					<visible>System.ShowExitButton + String.IsEmpty(Window(home).Property(sleep_menu_only)) + !$EXP[kids_hide]</visible>
 				</item>
 				<item>
 					<label>31042</label>
 					<onclick>Powerdown()</onclick>
-					<visible>System.CanPowerDown + String.IsEmpty(Window(home).Property(sleep_menu_only))</visible>
+					<visible>System.CanPowerDown + String.IsEmpty(Window(home).Property(sleep_menu_only)) + !$EXP[kids_hide]</visible>
 				</item>
 				<item>
 					<label>31043</label>
 					<onclick>Suspend()</onclick>
-					<visible>System.CanSuspend + String.IsEmpty(Window(home).Property(sleep_menu_only))</visible>
+					<visible>System.CanSuspend + String.IsEmpty(Window(home).Property(sleep_menu_only)) + !$EXP[kids_hide]</visible>
 				</item>
 				<item>
 					<label>31044</label>
 					<onclick>Hibernate()</onclick>
-					<visible>System.CanHibernate + String.IsEmpty(Window(home).Property(sleep_menu_only))</visible>
+					<visible>System.CanHibernate + String.IsEmpty(Window(home).Property(sleep_menu_only)) + !$EXP[kids_hide]</visible>
 				</item>
 				<item>
 					<label>31045</label>
 					<onclick>Reset()</onclick>
-					<visible>System.CanReboot + String.IsEmpty(Window(home).Property(sleep_menu_only))</visible>
+					<visible>System.CanReboot + String.IsEmpty(Window(home).Property(sleep_menu_only)) + !$EXP[kids_hide]</visible>
 				</item>
 				<item>
 					<label>31046</label>
 					<onclick>System.LogOff</onclick>
-					<visible>[System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)] + String.IsEmpty(Window(home).Property(sleep_menu_only))</visible>
+					<visible>[System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)] + String.IsEmpty(Window(home).Property(sleep_menu_only)) + !$EXP[kids_hide]</visible>
 				</item>
 				<!-- Sleep timer. The row hands the work to service.py through
 				     Skin.String(sleep_command), because the hours and minutes

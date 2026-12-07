@@ -348,14 +348,16 @@ def test_context_menu():
     r = rows["963"]
     if r.get("label") != "$LOCALIZE[31890]" or r.get("command") != "hide":
         fail("row 963 should be labelled 31890 and send hide, got %r" % r)
-    if r.get("shown") != "Skin.HasSetting(continue_hide)":
-        fail("row 963 should be shown only with continue_hide, got %r" % r.get("shown"))
+    # KIDS-MENU (07/12/2026): kids mode hides the row too.
+    if r.get("shown") != "Skin.HasSetting(continue_hide) + !$EXP[kids_hide]":
+        fail("row 963 should be shown only with continue_hide and outside kids mode, got %r" % r.get("shown"))
     if rows.get("962", {}).get("ondown") != "963":
         fail("row 962's down should go to 963")
     if r.get("onup") != "962":
         fail("row 963's up should go to 962")
     for rid in ("960", "961", "962"):
-        if rid in rows and "shown" in rows[rid]:
+        # KIDS-MENU (07/12/2026): 961 and 962 hide in kids mode, nothing else gates them.
+        if rid in rows and rows[rid].get("shown") not in (None, "!$EXP[kids_hide]"):
             fail("row %s should not be gated by the switch" % rid)
     inc = read(os.path.join(XML, "Includes.xml"))
     if '<param name="shown" default="true" />' not in inc:

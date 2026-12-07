@@ -4005,7 +4005,7 @@ msgid "Kids Mode"
 msgstr ""
 
 msgctxt "#32057"
-msgid "Picks the profile a child uses. In that profile the skin hides Settings, Add-ons and the Stats page, and Kodi's own locks guard the rest. The choice is made here in the master profile and works on this box only. Needs a master lock code.[CR]Where: the chosen profile, from its next start."
+msgid "Picks the profile a child uses. In that profile a child can only find and play films and shows: everything else, the power menu included, waits behind the Parent button and the master code, and Kodi's own locks guard underneath. The choice is made here in the master profile and works on this box only. Needs a master lock code.[CR]Where: the chosen profile, from its next start."
 msgstr ""
 
 msgctxt "#32058"
@@ -4030,4 +4030,92 @@ msgstr ""
 
 msgctxt "#32063"
 msgid "Profiles"
+msgstr ""
+
+msgctxt "#32064"
+msgid "Set Up Kids and Adult Modes"
+msgstr ""
+
+msgctxt "#32065"
+msgid "Checks this box is ready for Kids Mode and Adult Mode, says plainly what is ready, missing or could not be checked, and offers to finish with one switch into the Kids profile. In Kids a child can only find and play films and shows; everything else waits behind the Parent button and the master code."
+msgstr ""
+
+msgctxt "#32066"
+msgid "Kids and Adult modes: setup"
+msgstr ""
+
+msgctxt "#32067"
+msgid "Master lock code"
+msgstr ""
+
+msgctxt "#32068"
+msgid "Kids profile chosen"
+msgstr ""
+
+msgctxt "#32069"
+msgid "Adult profile chosen"
+msgstr ""
+
+msgctxt "#32070"
+msgid "Uses Functional"
+msgstr ""
+
+msgctxt "#32071"
+msgid "Jellyfin add-on switched on"
+msgstr ""
+
+msgctxt "#32072"
+msgid "Jellyfin on Add-on paths"
+msgstr ""
+
+msgctxt "#32073"
+msgid "No Radarr key"
+msgstr ""
+
+msgctxt "#32074"
+msgid "Kodi locks on Settings, Add-ons and File manager"
+msgstr ""
+
+msgctxt "#32075"
+msgid "Its own lock code"
+msgstr ""
+
+msgctxt "#32076"
+msgid "ready"
+msgstr ""
+
+msgctxt "#32077"
+msgid "missing"
+msgstr ""
+
+msgctxt "#32078"
+msgid "could not check"
+msgstr ""
+
+msgctxt "#32079"
+msgid "Before ticking a new profile's locks, switch on Functional and the Jellyfin add-on in it, or each will then need the master code."
+msgstr ""
+
+msgctxt "#32080"
+msgid "Music: Jellyfin's ratings mostly do not cover music. In Kids, music is hidden behind the Parent button; for Parent mode, set the Kids Jellyfin user's library access on the server."
+msgstr ""
+
+msgctxt "#32081"
+msgid "Adult: on the server, the master's Jellyfin user sees every library except Adult and is not an administrator, the Adult library has a folder no other library scans, and the master profile has no Kodi file source pointing at it. To check, sign in to Jellyfin's web page as the master user and search for an adult title: nothing should come back."
+msgstr ""
+
+msgctxt "#32082"
+msgid "With Kodi's login screen on, a child sees every profile's name there; each still asks its code."
+msgstr ""
+
+msgctxt "#32083"
+msgid "The Jellyfin add-on's Kodi Sync Queue notices on each start can be turned off in its own settings in the Kids profile."
+msgstr ""
+
+msgctxt "#32084"
+msgid "Switch to the Kids profile now to finish? The first start there applies Kids Mode; come back with the Grown Ups button and the master code."
+msgstr ""
+
+msgctxt "#32085"
+msgid "Not ready yet: put right what is missing above, then run this again."
 msgstr ""

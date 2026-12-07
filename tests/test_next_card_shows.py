@@ -476,7 +476,7 @@ def test_button():
         fail("button 9352 is not in the info screen's button row 9000")
         return
     if button.findtext("visible") != ("String.IsEqual(ListItem.DBType,tvshow) + [!String.IsEmpty(Skin.String(next_card))"
-                                      " | Skin.HasSetting(skip_pill)]"):
+                                      " | Skin.HasSetting(skip_pill)] + !$EXP[kids_hide]"):
         fail("the button should show only on a show and only with the card or the pill on, so the screen is unchanged while both are off")
     if button.findtext("onclick") != "Skin.SetString(next_card_command,show:$INFO[ListItem.DBID])":
         fail("the button should send show: and the show's library id")
