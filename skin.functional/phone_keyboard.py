@@ -37,6 +37,12 @@ is read only up to its cap, at most PHONE_THREADS requests are served at
 once, text is taken as JSON only (so a page from elsewhere needs a
 preflight the server never answers) and no more often than POST_GAP
 seconds apart, and no request, error or address is ever logged.
+
+WEB-SETTINGS (roadmap item 50): the same server also serves the settings
+page under SETTINGS_PATHS, from a web_settings.SettingsSite with its own
+token, while that switch is on; with it off those paths are 404. Either
+page can be on without the other, and an empty token never matches, so
+with only the settings page on the keyboard page cannot be opened.
 </remarks>
 """
 import hashlib
@@ -56,6 +62,9 @@ TEXT_MAX = 4000
 BODY_MAX = TEXT_MAX * 6 + 200     # JSON with escaped text
 PHONE_THREADS = 8                  # requests served at once; the rest get 503
 POST_GAP = 0.25                    # seconds between accepted texts
+# <summary>WEB-SETTINGS: the paths of the settings page, served only while
+# its switch is on (web_settings.py).</summary>
+SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state")
 CONNECTION_MAX = 20.0              # seconds one connection may last in all, however it trickles
 # version: (data codewords, ec codewords per block, blocks as (count, data per block) groups)
 # for error correction level M, versions 1 to 10
@@ -574,29 +583,39 @@ class _Handler(BaseHTTPRequestHandler):
         except OSError:
             pass
 
-    def _token_ok(self, token):
+    def _token_ok(self, token, expected=None):
         """
-        <summary>Whether a presented token is the server's, compared in constant time as bytes.</summary>
+        <summary>Whether a presented token is the one expected, compared in constant time as bytes.</summary>
         <param name="token">What the client sent, any text.</param>
-        <returns>True on a match; a token that is not ASCII can never match.</returns>
+        <param name="expected">The token to match; the keyboard's when None.</param>
+        <returns>True on a match; a token that is not ASCII can never match,
+        and nothing matches an empty expected token, so a page whose switch
+        is off cannot be opened with an empty one.</returns>
         """
+        if expected is None:
+            expected = self.server.token
+        if not expected:
+            return False
         try:
-            return secrets.compare_digest(token.encode("ascii"), self.server.token.encode("ascii"))
+            return secrets.compare_digest(token.encode("ascii"), expected.encode("ascii"))
         except (UnicodeEncodeError, AttributeError):
             return False
 
     def log_message(self, fmt, *args):  # noqa: D401 (Kodi style)
         """<summary>Silence: the text and the token never reach any log.</summary>"""
 
-    def _reply(self, code, body, content_type="application/json; charset=utf-8"):
+    def _reply(self, code, body, content_type="application/json; charset=utf-8", extra=()):
         """
         <summary>Sends one response.</summary>
         <param name="code">HTTP status.</param>
         <param name="body">Bytes.</param>
         <param name="content_type">The header value.</param>
+        <param name="extra">Further (name, value) headers.</param>
         """
         self.send_response(code)
         self.send_header("Content-Type", content_type)
+        for name, value in extra:
+            self.send_header(name, value)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -620,6 +639,9 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802 (http.server API)
         """<summary>The page, for the right token; 404 for any other path.</summary>"""
         parts = urllib.parse.urlsplit(self.path)
+        if parts.path in SETTINGS_PATHS:
+            self._settings_get(parts)
+            return
         if parts.path not in ("/", ""):
             self._json(404, {"error": "not found"})
             return
@@ -629,6 +651,46 @@ class _Handler(BaseHTTPRequestHandler):
             return
         body = (PAGE % {"token_js": json.dumps(self.server.token)}).encode("utf-8")
         self._reply(200, body, "text/html; charset=utf-8")
+
+    def _settings_get(self, parts):
+        """
+        <summary>WEB-SETTINGS: the settings page, its map or its state.</summary>
+        <param name="parts">The split request path.</param>
+        <remarks>404 while Settings From a Browser is off and 403 for a
+        wrong token, so a scan of the network can tell whether the page is
+        on, though nothing more; 503 when Kodi did not answer. Only opening
+        the page or its map counts as use for the idle switch off, not the
+        two second state poll, so a tab left open still lets the page close
+        IDLE_SECS after it was opened. The page goes out with a security policy that
+        lets only its own inline script and style run, by nonce, and lets
+        it fetch from this server alone.</remarks>
+        """
+        site = getattr(self.server, "settings", None)
+        if site is None:
+            self._json(404, {"error": "not found"})
+            return
+        token = urllib.parse.parse_qs(parts.query).get("t", [""])[0]
+        if not self._token_ok(token, site.token):
+            self._json(403, {"error": "expired"})
+            return
+        if parts.path != "/settings/state":
+            site.touch()
+        if parts.path == "/settings/map":
+            self._reply(200, site.map_bytes())
+            return
+        if parts.path == "/settings/state":
+            state = site.state()
+            if state is None:
+                self._json(503, {"error": "busy"})
+            else:
+                self._json(200, state)
+            return
+        nonce = secrets.token_urlsafe(12)
+        policy = ("default-src 'none'; script-src 'nonce-%s'; style-src 'nonce-%s'; "
+                  "connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; "
+                  "frame-ancestors 'none'" % (nonce, nonce))
+        self._reply(200, site.page(nonce), "text/html; charset=utf-8",
+                    (("Content-Security-Policy", policy), ("X-Frame-Options", "DENY")))
 
     def do_POST(self):  # noqa: N802 (http.server API)
         """<summary>Takes the text, as JSON only, and hands it on.</summary>"""
@@ -727,12 +789,15 @@ class PhoneServer:
     Kodi's keyboard dialog is up, and sending the text into it.</remarks>
     """
 
-    def __init__(self, address, port, token, field_open, deliver):
+    def __init__(self, address, port, token, field_open, deliver, settings=None):
         """
         <summary>Binds the server; raises OSError when the port is taken or the address is gone.</summary>
         <param name="address">The LAN address to bind.</param>
         <param name="port">The TCP port.</param>
-        <param name="token">The page token.</param>
+        <param name="token">The keyboard page token; empty while Type from a
+        Phone is off and only the settings page is served.</param>
+        <param name="settings">WEB-SETTINGS: the web_settings.SettingsSite to
+        serve under /settings, or None while that switch is off.</param>
         <param name="field_open">Callable returning True while a text field is open on the TV.</param>
         <param name="deliver">Callable (text, done) that types the text.</param>
         """
@@ -741,6 +806,8 @@ class PhoneServer:
         self._server.token = token
         self._server.field_open = field_open
         self._server.deliver = deliver
+        self._server.settings = settings
+        self.settings = settings
         self.address = address
         self.port = self._server.server_address[1]
         self.token = token
@@ -751,6 +818,13 @@ class PhoneServer:
     def url(self):
         """<summary>The address the code carries.</summary>"""
         return "http://%s:%d/?t=%s" % (self.address, self.port, self.token)
+
+    @property
+    def settings_url(self):
+        """<summary>WEB-SETTINGS: the settings page address, or "" while that page is off.</summary>"""
+        if self.settings is None:
+            return ""
+        return "http://%s:%d/settings?t=%s" % (self.address, self.port, self.settings.token)
 
     def stop(self):
         """<summary>Stops serving and closes the socket; safe to call twice.</summary>"""

@@ -1,6 +1,16 @@
 {
  "format": 1,
  "source": "SkinSettings.xml",
+ "accents": {
+  "red": "#E53935",
+  "green": "#43A047",
+  "orange": "#FB8C00",
+  "purple": "#8E24AA",
+  "teal": "#00897B",
+  "pink": "#EC407A",
+  "amber": "#FFB300",
+  "": "#1E88E5"
+ },
  "pages": [
   {
    "key": "overall",
@@ -1025,6 +1035,7 @@
      "heading": "MAIN MENU",
      "help": "Places the main menu at the top, centre or bottom of the screen.\nWhere: Home screen, the main menu.",
      "enable": "!$EXP[widgets_on]",
+     "enable_check": "![!String.IsEmpty(Skin.String(widget1)) | !String.IsEmpty(Skin.String(widget2)) | !String.IsEmpty(Skin.String(widget3))]",
      "kind": "cycle",
      "key": "menu_position",
      "values": [
@@ -3193,9 +3204,21 @@
      "label": "Port",
      "heading": "PHONE",
      "help": "The port the phone page listens on, 8766 until changed: 1024 to 65535, anything else falls back to 8766. Change it if something else on this box already uses it.\nWhere: the address in the code.",
-     "enable": "Skin.HasSetting(phone_keyboard)",
+     "enable": "Skin.HasSetting(phone_keyboard) | Skin.HasSetting(web_settings)",
      "kind": "tv",
      "reason": "changing the port would cut off the page itself"
+    },
+    {
+     "id": "7346",
+     "label": "Settings From a Browser",
+     "heading": "BROWSER",
+     "help": "Every skin setting with its help, on a page you open on a phone or computer on this network. Read only for now. Plain HTTP: anyone here with the address can see your settings. Off after 30 minutes unused, never in a Kids or Adult profile. Off by default.\nWhere: the address and code below.",
+     "enable": "!Skin.HasSetting(kids_mode_active) + !Skin.HasSetting(adult_mode_active)",
+     "kind": "toggle",
+     "key": "web_settings",
+     "store": "bool",
+     "shown_on_when_set": true,
+     "off_only": true
     }
    ]
   }

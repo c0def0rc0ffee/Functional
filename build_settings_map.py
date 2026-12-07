@@ -128,6 +128,11 @@ TV_ONLY = {
 # and the readouts and command channels the settings backup also skips.</summary>
 NEVER_KEYS = ("phone_token", "web_token", "settings_token")
 
+# <summary>Switches the page may turn off but never on: Settings From a
+# Browser itself, since the page cannot be reached while it is off and must
+# not be able to keep itself open (plan section 4).</summary>
+OFF_ONLY = {"7346"}
+
 _SET = re.compile(r"^Skin\.SetString\(([A-Za-z0-9_]+),(.*)\)$")
 _SET_ASK = re.compile(r"^Skin\.SetString\(([A-Za-z0-9_]+)\)$")
 _RESET = re.compile(r"^Skin\.Reset\(([A-Za-z0-9_]+)\)$")
@@ -254,6 +259,56 @@ def picture_map():
     return {k: sorted(v) for k, v in out.items()}
 
 
+def expand(cond, expressions, depth=0):
+    """
+    <summary>Write a condition out in full, every $EXP[name] replaced by its
+    expression in square brackets, so it can be asked of Kodi in one batch.</summary>
+    <param name="cond">A Kodi condition.</param>
+    <param name="expressions">Every named expression in Includes.xml.</param>
+    <param name="depth">How deep the expansion is, to stop a loop.</param>
+    <returns>The condition with no $EXP left in it.</returns>
+    <remarks>Kodi 21.3 answered false for both $EXP[widgets_on] and its
+    negation through XBMC.GetInfoBooleans (07/12/2026), so a condition
+    holding $EXP cannot be asked as written.</remarks>
+    <exception cref="SystemExit">When an expression is unknown or nests
+    more than ten deep.</exception>
+    """
+    if depth > 10:
+        sys.exit("build_settings_map: $EXP nests too deep in %r" % cond)
+
+    def one(m):
+        """
+        <summary>The bracketed, expanded text of one $EXP reference.</summary>
+        <param name="m">The regular expression match for $EXP[name].</param>
+        <returns>[expression], itself expanded.</returns>
+        """
+        if m.group(1) not in expressions:
+            sys.exit("build_settings_map: unknown expression %s" % m.group(1))
+        return "[%s]" % expand(expressions[m.group(1)], expressions, depth + 1)
+
+    return re.sub(r"\$EXP\[([A-Za-z0-9_]+)\]", one, cond)
+
+
+def accent_colours(variables):
+    """
+    <summary>The colour of each named accent and the default, from the
+    AccentColor variable, so the page can wear the user's accent.</summary>
+    <param name="variables">Every variable in Includes.xml.</param>
+    <returns>A dict of accent name to #RRGGBB; "" is the default.</returns>
+    """
+    out = {}
+    for cond, value in variables.get("AccentColor", []):
+        if not re.fullmatch(r"[0-9A-Fa-f]{8}", value):
+            continue
+        if cond is None:
+            out[""] = "#" + value[2:].upper()
+            continue
+        m = re.fullmatch(r"String\.IsEqual\(Skin\.String\(accent_color\),(\w+)\)", cond.strip())
+        if m:
+            out[m.group(1)] = "#" + value[2:].upper()
+    return out
+
+
 def split_and(cond):
     """
     <summary>Split a condition on its top level + (and) operators.</summary>
@@ -352,6 +407,8 @@ def classify(control, variables, strings, expressions):
                 return None
         row = {"kind": "toggle", "key": key, "store": "bool",
                "shown_on_when_set": not selected.startswith("!")}
+        if cid in OFF_ONLY:
+            row["off_only"] = True
         if also_on:
             row["also_on"] = also_on
         if also_off:
@@ -479,6 +536,8 @@ def build():
                        "heading": heading, "help": helps.get(cid, "")}
                 enable = (c.findtext("enable") or "").strip()
                 row["enable"] = enable or None
+                if enable and "$EXP[" in enable:
+                    row["enable_check"] = expand(enable, expressions)
                 row.update(fields)
                 if cid in pictures:
                     row["pictures"] = pictures[cid]
@@ -501,7 +560,8 @@ def build():
             problems.append("the map mentions %s, which must never reach the page" % key)
     if problems:
         sys.exit("build_settings_map: " + "\n  ".join([""] + problems))
-    return {"format": MAP_FORMAT, "source": "SkinSettings.xml", "pages": pages}
+    return {"format": MAP_FORMAT, "source": "SkinSettings.xml",
+            "accents": accent_colours(variables), "pages": pages}
 
 
 def render(data):

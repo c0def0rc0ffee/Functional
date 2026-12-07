@@ -247,6 +247,8 @@ import xbmcvfs
 # Kodi puts the add-on's own folder on sys.path, so it imports beside this file.
 import lists_api
 import phone_keyboard
+# WEB-SETTINGS (item 50): the read only settings page, served by the same server.
+import web_settings
 
 HOME_WINDOW_ID = 10000
 
@@ -3145,6 +3147,11 @@ class FunctionalHelper(xbmc.Monitor):
         self._phone_url = ""             # the address last announced
         self._phone_retry_at = 0.0       # monotonic time a failed start may be tried again
         self._phone_said = ""            # the last start trouble logged, said once per kind
+        # WEB-SETTINGS (item 50): see update_phone_keyboard
+        self._web_site = None            # the SettingsSite while its switch is on, or None
+        self._web_url = ""               # the settings address last announced
+        self._web_code_turn = 0          # which of the two code files is next
+        self._web_reset_sent = False     # idle switch off sent, until the switch reads off
         # WALLPAPER-ACCENT (item 24): see update_wallpaper_accent
         self._wall_pick = None           # Skin.String(accent_color) last seen
         self._wall_source = None         # the picture last sampled, or asked for
@@ -10051,6 +10058,8 @@ class FunctionalHelper(xbmc.Monitor):
         # PHONE-KEYBOARD: the page token, made afresh when the switch goes on,
         # never carried into a snapshot or put back by a restore
         "phone_token",
+        # WEB-SETTINGS: a restore never opens the settings page on the network
+        "web_settings",
         "settings_reload", "settings_category",
         "settings_backup_when",  # describes the snapshot, not the settings
         "filter_menu_open", "genre_menu_open", "sort_menu_open",
@@ -13473,15 +13482,23 @@ class FunctionalHelper(xbmc.Monitor):
         path and the bare address go out as Home properties, which
         DialogKeyboard.xml shows. Off, the server stops, the properties
         clear and the token is dropped; the files stay (nothing is deleted).
+
+        WEB-SETTINGS (item 50): the same server carries the settings page
+        while _web_wanted says so, on the same port and address, so it runs
+        while either switch is on. With only the settings page on, the
+        keyboard token is empty and its page refuses every request. A change
+        of either page's state restarts the server, and _web_announce
+        publishes the settings address and code for the Add-ons page.
         </remarks>
         """
         on = xbmc.getCondVisibility("Skin.HasSetting(phone_keyboard)")
-        if not on:
-            if self._phone_server is not None or self._phone_url:
+        web = self._web_wanted()
+        if not on and xbmc.getInfoLabel("Skin.String(phone_token)").strip():
+            # off means no token, whether or not a server ever came up
+            _set_skin_string("phone_token", "")
+        if not on and not web:
+            if self._phone_server is not None or self._phone_url or self._web_url:
                 self._phone_stop()
-            if xbmc.getInfoLabel("Skin.String(phone_token)").strip():
-                # off means no token, whether or not a server ever came up
-                _set_skin_string("phone_token", "")
             self._phone_retry_at = 0.0
             self._phone_said = ""
             return
@@ -13493,8 +13510,8 @@ class FunctionalHelper(xbmc.Monitor):
                 # the row shows the string: one the server will not use goes
                 _set_skin_string("phone_port", "")
                 _dlog("phone keyboard: port {0!r} is out of range, back to {1}".format(stored, port))
-        token = xbmc.getInfoLabel("Skin.String(phone_token)").strip()
-        if not token:
+        token = xbmc.getInfoLabel("Skin.String(phone_token)").strip() if on else ""
+        if on and not token:
             token = phone_keyboard.new_token()
             _set_skin_string("phone_token", token)
         address = phone_keyboard.lan_address()
@@ -13505,7 +13522,8 @@ class FunctionalHelper(xbmc.Monitor):
             self._phone_trouble("the box's address is public, not serving", xbmc.LOGWARNING)
             return
         server = self._phone_server
-        if server is not None and (server.port != port or server.token != token or server.address != address):
+        if server is not None and (server.port != port or server.token != token or server.address != address
+                                   or getattr(server, "settings", None) is not self._web_site):
             self._phone_stop()
             server = None
         if server is None:
@@ -13516,7 +13534,10 @@ class FunctionalHelper(xbmc.Monitor):
                 self._phone_trouble("no network address yet, trying again shortly")
                 return
             try:
-                server = phone_keyboard.PhoneServer(address, port, token, self._phone_field_open, self._phone_deliver)
+                # settings only when that page is on, so the keyboard alone starts as it always did
+                extra = {"settings": self._web_site} if self._web_site is not None else {}
+                server = phone_keyboard.PhoneServer(address, port, token, self._phone_field_open, self._phone_deliver,
+                                                    **extra)
             except OSError as exc:
                 self._phone_retry_at = time.monotonic() + self.PHONE_RETRY_SECS
                 self._phone_trouble("could not listen on port {0} ({1}), trying again shortly".format(
@@ -13525,12 +13546,22 @@ class FunctionalHelper(xbmc.Monitor):
             self._phone_server = server
             self._phone_said = ""
             _dlog("phone keyboard: listening on port {0}".format(port))
-        if server.url != self._phone_url:
+        if not on:
+            if self._phone_url:
+                self._phone_url = ""
+                for key in self.PHONE_PROPS:
+                    self._theme_prop(key, "")
+        elif server.url != self._phone_url:
             self._phone_announce(server)
         else:
             # a skin reload drops Home properties; _theme_prop writes only on a change
             self._theme_prop("phone_keyboard_qr", getattr(self, "_phone_code", ""))
             self._theme_prop("phone_keyboard_address", "{0}:{1}".format(server.address, server.port))
+        if getattr(server, "settings_url", "") != self._web_url:
+            self._web_announce(server)
+        elif self._web_url:
+            self._theme_prop("web_settings_qr", getattr(self, "_web_code", ""))
+            self._theme_prop("web_settings_address", self._web_url)
 
     def _phone_trouble(self, text, level=xbmc.LOGINFO):
         """
@@ -13568,6 +13599,104 @@ class FunctionalHelper(xbmc.Monitor):
         self._phone_code = code
         self._phone_url = server.url
 
+    WEB_PROPS = ("web_settings_qr", "web_settings_address")
+    # Class defaults for the settings page state, so a helper made without
+    # running __init__ (as the tests do) still reads them; __init__ sets the same.
+    _web_site = None
+    _web_url = ""
+    _web_code = ""
+    _web_code_turn = 0
+    _web_reset_sent = False
+    # <summary>The skin strings that mark this profile as a Kids or an Adult
+    # one; the settings page is never served while either is set.</summary>
+    WEB_PROFILE_GUARD = "Skin.HasSetting(kids_mode_active) | Skin.HasSetting(adult_mode_active)"
+
+    def _web_wanted(self):
+        """
+        <summary>WEB-SETTINGS: whether the settings page should be served now,
+        making or dropping its SettingsSite to match.</summary>
+        <returns>True while Settings From a Browser is on, this is not a Kids
+        or Adult profile, and the page has not sat idle past
+        web_settings.IDLE_SECS. In a Kids or Adult profile the switch itself
+        is reset, as on idle.</returns>
+        <remarks>The token is made when the switch goes on and kept only in
+        memory, so a restart of Kodi gives a new one. Idle, the switch is
+        reset, as if turned off on the TV, and the page stops. The map is
+        read from settings_map.json beside this file; a map that cannot be
+        read is logged and the page is not served.</remarks>
+        """
+        switch = xbmc.getCondVisibility("Skin.HasSetting(web_settings)")
+        if not switch:
+            self._web_reset_sent = False
+        on = switch and not self._web_reset_sent
+        if on and xbmc.getCondVisibility(self.WEB_PROFILE_GUARD):
+            # a Kids or Adult profile turns the switch off, not only the page,
+            # so the page never comes back by itself when the flag clears
+            xbmc.executebuiltin("Skin.Reset(web_settings)")
+            self._web_reset_sent = True
+            _dlog("settings page: switched off in a Kids or Adult profile")
+            on = False
+        site = self._web_site
+        if on and site is not None and site.idle_for() > web_settings.IDLE_SECS:
+            # posted, not applied at once: _web_reset_sent keeps the page off
+            # until the switch reads off, so it is not made again meanwhile
+            xbmc.executebuiltin("Skin.Reset(web_settings)")
+            self._web_reset_sent = True
+            _dlog("settings page: idle for {0} minutes, switched off".format(web_settings.IDLE_SECS // 60))
+            on = False
+        if not on:
+            self._web_site = None
+            return False
+        if site is None:
+            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings_map.json")
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    data = json.load(fh)
+            except (OSError, ValueError) as exc:
+                self._phone_trouble("the settings map could not be read ({0})".format(type(exc).__name__),
+                                    xbmc.LOGWARNING)
+                return False
+            self._web_site = web_settings.SettingsSite(data, _jsonrpc)
+            _dlog("settings page: switched on")
+        return True
+
+    def _web_announce(self, server):
+        """
+        <summary>WEB-SETTINGS: write the settings page's code and publish it
+        and the address for the Add-ons page to show, or clear them when the
+        page is off.</summary>
+        <param name="server">The running PhoneServer.</param>
+        <remarks>The token changes every time the switch goes on, so the code
+        is written to one of two files in turn, settings-qr-a.png and
+        settings-qr-b.png, each overwritten in its turn: a new path each time
+        keeps Kodi's texture cache from showing the old code, and the folder
+        never holds more than two (nothing is deleted).</remarks>
+        """
+        url = getattr(server, "settings_url", "")
+        self._web_url = url
+        if not url:
+            self._web_code = ""
+            for key in self.WEB_PROPS:
+                self._theme_prop(key, "")
+            return
+        folder = xbmcvfs.translatePath(self.PHONE_CODE_DIR)
+        if not xbmcvfs.exists(folder):
+            xbmcvfs.mkdirs(folder)
+        self._web_code_turn = 1 - self._web_code_turn
+        path = xbmcvfs.translatePath(self.PHONE_CODE_DIR + "settings-qr-%s.png" % "ab"[self._web_code_turn])
+        code = ""
+        try:
+            with xbmcvfs.File(path, "w") as fh:
+                if fh.write(phone_keyboard.png_bytes(phone_keyboard.qr_matrix(url))) is False:
+                    raise OSError("short write")
+            code = path
+        except Exception:  # noqa: BLE001
+            _dlog("settings page: the code could not be written ({0})".format(sys.exc_info()[0].__name__),
+                  xbmc.LOGWARNING)
+        self._web_code = code
+        self._theme_prop("web_settings_qr", code)
+        self._theme_prop("web_settings_address", url)
+
     def _phone_stop(self):
         """<summary>Stop the page server and clear what the dialog shows.</summary>"""
         server, self._phone_server = self._phone_server, None
@@ -13578,7 +13707,8 @@ class FunctionalHelper(xbmc.Monitor):
                 _dlog("phone keyboard: stop failed:\n{0}".format(traceback.format_exc()), xbmc.LOGWARNING)
             _dlog("phone keyboard: stopped")
         self._phone_url = ""
-        for key in self.PHONE_PROPS:
+        self._web_url = ""
+        for key in self.PHONE_PROPS + self.WEB_PROPS:
             self._theme_prop(key, "")
 
     @staticmethod

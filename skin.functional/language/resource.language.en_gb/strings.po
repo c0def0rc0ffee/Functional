@@ -4143,3 +4143,15 @@ msgstr ""
 msgctxt "#32091"
 msgid "Switch to"
 msgstr ""
+
+msgctxt "#32092"
+msgid "BROWSER"
+msgstr ""
+
+msgctxt "#32093"
+msgid "Settings From a Browser"
+msgstr ""
+
+msgctxt "#32094"
+msgid "Every skin setting with its help, on a page you open on a phone or computer on this network. Read only for now. Plain HTTP: anyone here with the address can see your settings. Off after 30 minutes unused, never in a Kids or Adult profile. Off by default.[CR]Where: the address and code below."
+msgstr ""

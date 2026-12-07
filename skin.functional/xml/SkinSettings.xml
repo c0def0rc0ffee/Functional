@@ -592,7 +592,8 @@
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[32039] $VAR[PhonePortLabel]</label>
 					<onclick>Skin.SetNumeric(phone_port)</onclick>
-					<enable>Skin.HasSetting(phone_keyboard)</enable>
+					<!-- WEB-SETTINGS: the settings page shares this port. -->
+					<enable>Skin.HasSetting(phone_keyboard) | Skin.HasSetting(web_settings)</enable>
 					<onleft>7000</onleft>
 				</control>
 				<control type="label" id="7070">
@@ -602,6 +603,55 @@
 					<textcolor>text_dim</textcolor>
 					<label>$LOCALIZE[32040] http://$INFO[Window(home).Property(phone_keyboard_address)]</label>
 					<visible>Skin.HasSetting(phone_keyboard) + !String.IsEmpty(Window(home).Property(phone_keyboard_address))</visible>
+				</control>
+				<!-- WEB-SETTINGS (roadmap item 50): Skin Settings from a browser,
+				     read only for now. Served by the phone page's server on the
+				     same port; off by default; greyed in a Kids or Adult profile,
+				     where service.py never serves it. While on, the address with
+				     its token and a code to scan, both published by service.py. -->
+				<control type="label" id="7072">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32092</label>
+				</control>
+				<control type="radiobutton" id="7346">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<textureradioonfocus colordiffuse="white">dot.png</textureradioonfocus>
+					<textureradioonnofocus colordiffuse="$VAR[AccentColor]">dot.png</textureradioonnofocus>
+					<textureradioofffocus colordiffuse="$VAR[AccentColor]">dot.png</textureradioofffocus>
+					<textureradiooffnofocus colordiffuse="grey_mid">dot.png</textureradiooffnofocus>
+					<label>32093</label>
+					<selected>Skin.HasSetting(web_settings)</selected>
+					<onclick>Skin.ToggleSetting(web_settings)</onclick>
+					<enable>!Skin.HasSetting(kids_mode_active) + !Skin.HasSetting(adult_mode_active)</enable>
+					<onleft>7000</onleft>
+				</control>
+				<control type="label" id="7073">
+					<width>680</width>
+					<height>36</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>$INFO[Window(home).Property(web_settings_address)]</label>
+					<visible>Skin.HasSetting(web_settings) + !String.IsEmpty(Window(home).Property(web_settings_address))</visible>
+				</control>
+				<control type="image" id="7074">
+					<width>240</width>
+					<height>240</height>
+					<aspectratio align="left">keep</aspectratio>
+					<texture>$INFO[Window(home).Property(web_settings_qr)]</texture>
+					<visible>Skin.HasSetting(web_settings) + !String.IsEmpty(Window(home).Property(web_settings_qr))</visible>
 				</control>
 			</control>
 			<control type="scrollbar" id="7057">

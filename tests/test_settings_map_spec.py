@@ -772,12 +772,16 @@ class OtherKindTests(unittest.TestCase):
     def test_no_profile_mode_elsewhere(self):
         """
         <summary>Nothing about profile modes appears outside the three hidden rows.</summary>
+        <remarks>A row's greying condition (enable, enable_check) may name the
+        kids_mode_active and adult_mode_active flags: it is only read, to grey
+        a row in such a profile, and offers nothing to change. Every other
+        field of every row is still searched.</remarks>
         """
         needles = ("profile_mode", "kids mode", "adult mode", "kids_mode", "adult_mode")
         for rid, r in rows_by_id().items():
             if rid in PROFILE_ROWS:
                 continue
-            blob = json.dumps(r).lower()
+            blob = json.dumps({k: v for k, v in r.items() if k not in ("enable", "enable_check")}).lower()
             for n in needles:
                 self.assertNotIn(n, blob, rid)
         top = {k: v for k, v in DATA["json"].items() if k != "pages"}

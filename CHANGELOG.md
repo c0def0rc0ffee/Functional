@@ -17,6 +17,12 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
   ships a description of every Skin Settings row (its page, label, help
   and choices), made from the settings window itself, ready for the
   page that comes later. Nothing on screen changes yet.
+- New: Settings From a Browser, on the Add-ons page of Skin Settings.
+  Scan the code or type the address shown under it on a phone or
+  computer on the same network to see every skin setting as it is on the
+  TV, with its help in full and a search box. Read only for now. It
+  switches itself off after 30 minutes unused and is never on in a Kids
+  or Adult profile. Off by default.
 - New: Kids Mode and Adult Mode, on the Main Menu page of Skin Settings
   in the master profile, each a tick list of the profiles children use
   and the profiles kept for grown ups. In a Kids profile a child can only
