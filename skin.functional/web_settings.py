@@ -31,7 +31,7 @@ set. Of the three actions, Back Up Now is queued like a change; Test
 Connection and Export Lists call hooks on the handler's thread, one at a
 time, refused in a Kids or Adult profile.
 
-Export and import (sub item 5, Rob's choices 07/12/2026): the export is a
+Export and import (sub item 5, Rob's choices 7th December 2026): the export is a
 small JSON file of the live value of every toggle, cycle and text row, by
 key, read from Kodi; the import takes such a file and checks each entry
 exactly as a change by hand would be checked (known row, value from its
@@ -53,7 +53,7 @@ import threading
 import time
 
 # <summary>Seconds with no request before the page switches itself off
-# (Rob, 07/12/2026: 30 minutes).</summary>
+# (Rob, 7th December 2026: 30 minutes).</summary>
 IDLE_SECS = 30 * 60
 
 # <summary>The kinds of row the page shows a value for.</summary>
@@ -66,7 +66,7 @@ WRITE_KINDS = ("toggle", "cycle", "text", "secret")
 TEXT_MAX = 200
 
 # <summary>What a text row takes besides letters and digits (any script):
-# the plan's set plus the apostrophe and the hyphen (Rob, 07/12/2026).
+# the plan's set plus the apostrophe and the hyphen (Rob, 7th December 2026).
 # None of these is special to Kodi's builtin parser or label formatting;
 # a comma, bracket, quote, dollar, backslash or square bracket would be.</summary>
 TEXT_EXTRA = " .:/_@?=&%+'-"
@@ -75,7 +75,7 @@ TEXT_EXTRA = " .:/_@?=&%+'-"
 # only, as Radarr's API keys are.</summary>
 _SECRET_RE = re.compile(r"[A-Za-z0-9]{8,64}")   # used with fullmatch: $ would let a trailing newline through
 
-# <summary>The actions the page may run (Rob, 07/12/2026), by map name.</summary>
+# <summary>The actions the page may run (Rob, 7th December 2026), by map name.</summary>
 ACTIONS = ("backup", "radarr_test", "export_lists")
 
 # <summary>The kinds of row an export carries and an import may set.</summary>
@@ -744,25 +744,47 @@ form.ctl{flex-wrap:wrap}
 </main>
 </div>
 <script nonce="@@NONCE@@">
+/** <summary>The settings page: loads the map and the state, builds a row per setting, and sends changes back to the box.</summary>
+ *  <remarks>Every value goes in with textContent, never as markup, so a label or a stored value cannot run script.</remarks> */
 (function(){
  'use strict';
  var token=@@TOKEN@@, map=null, rows={}, timer=null, dead=false, last=null;
  var statusEl=document.getElementById('status'), savedEl=document.getElementById('saved');
+ /** <summary>Builds a settings route address carrying the page's token.</summary>
+  *  <param name="path">The route under /settings/, such as state.</param>
+  *  <returns>The address to fetch.</returns> */
  function q(path){return '/settings/'+path+'?t='+encodeURIComponent(token);}
+ /** <summary>Makes an element with an optional class and text, the text set as text only.</summary>
+  *  <param name="tag">The element name.</param>
+  *  <param name="cls">The class name, or null for none.</param>
+  *  <param name="text">The text, or null for none.</param>
+  *  <returns>The new element.</returns> */
  function el(tag,cls,text){var e=document.createElement(tag);if(cls){e.className=cls;}if(text!=null){e.textContent=text;}return e;}
+ /** <summary>Shows a line in the status bar, only when it differs, so a screen reader is not told it twice.</summary>
+  *  <param name="text">The line to show.</param> */
  function say(text){if(statusEl.textContent!==text){statusEl.textContent=text;}}
+ /** <summary>Stops the page for good: no more polling, every control greyed, and a line saying why.</summary>
+  *  <param name="text">The line to show.</param> */
  function stop(text){dead=true;if(timer){clearTimeout(timer);}say(text);
   Object.keys(rows).forEach(function(id){if(rows[id].ctl){rows[id].ctl.disabled=true;}});}
+ /** <summary>Fetches a settings route as JSON.</summary>
+  *  <param name="path">The route under /settings/.</param>
+  *  <returns>A promise of the parsed body; it rejects with gone when the page has closed.</returns> */
  function get(path){
   return fetch(q(path),{cache:'no-store',credentials:'omit'}).then(function(r){
    if(r.status===403||r.status===404){throw 'gone';}
    if(!r.ok){throw 'busy';}
    return r.json();});
  }
+ /** <summary>Finds the label the TV shows for a choice's stored value.</summary>
+  *  <param name="row">The setting's row from the map.</param>
+  *  <param name="value">The stored value.</param>
+  *  <returns>The label, the empty choice's label for an empty value, or the value itself when the map has no label for it.</returns> */
  function cycleLabel(row,value){
   for(var i=0;i<row.values.length;i++){if(row.values[i].value===value){return row.values[i].label;}}
   return value===''&&row.empty_label?row.empty_label:value;
  }
+ /** <summary>Builds the page list and one row per setting from the map, with the control each kind of setting needs, then the export and import section.</summary> */
  function build(){
   var nav=document.getElementById('pages'), list=document.getElementById('list');
   map.pages.forEach(function(page){
@@ -810,7 +832,7 @@ form.ctl{flex-wrap:wrap}
     if(row.help){box.appendChild(el('p','help',row.help));}
     if(row.kind==='tv'){box.appendChild(el('p','note','Change this on the TV: '+row.reason+'.'));}
     else if(row.kind==='secret'){box.appendChild(el('p','note','Write only: the key is never shown here, only whether one is set. Letters and digits.'));}
-    else if(row.kind==='text'){box.appendChild(el('p','note','Letters, digits, spaces and . : / _ @ ? = & % + \\' - only, up to 200. Empty puts back the default.'));}
+    else if(row.kind==='text'){box.appendChild(el('p','note','Letters, digits, spaces, apostrophes, hyphens and . : / _ @ ? = & % + only, up to 200. Empty puts back the default.'));}
     box.dataset.find=(row.label+' '+(row.help||'')+' '+(row.heading||'')+' '+page.label).toLowerCase();
     rows[row.id]={row:row,box:box,val:val,ctl:ctl,msg:msg,greyed:greyedNote,busy:false};
     sec.appendChild(box);
@@ -819,11 +841,19 @@ form.ctl{flex-wrap:wrap}
   });
   buildMove(nav,list);
  }
+ /** <summary>Posts a JSON body with the token to a settings route.</summary>
+  *  <param name="path">The route.</param>
+  *  <param name="body">The fields to send; the token is added.</param>
+  *  <returns>A promise of an object with the status code and the parsed body.</returns> */
  function post(path,body){
   return fetch(path,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(Object.assign({t:token},body))}).then(function(res){
    return res.json().catch(function(){return {};}).then(function(b){return {code:res.status,body:b};});});
  }
+ /** <summary>Fetches a file route and saves the reply on this device under the given name.</summary>
+  *  <param name="path">The route under /settings/.</param>
+  *  <param name="name">The file name to save as.</param>
+  *  <returns>A promise of an object with the status code and, on a refusal, the parsed body.</returns> */
  function download(path,name){
   return fetch(q(path),{cache:'no-store',credentials:'omit'}).then(function(res){
    if(!res.ok){return res.json().catch(function(){return {};}).then(function(b){return {code:res.status,body:b};});}
@@ -835,6 +865,9 @@ form.ctl{flex-wrap:wrap}
   });
  }
  var SKIP_WHY={'not on the page':'not changed from this page','value':'a value this setting does not take'};
+ /** <summary>Builds the Export and import section: the export button, the file chooser, the summary of what an import would change and its Apply button.</summary>
+  *  <param name="nav">The page list to add the section's entry to.</param>
+  *  <param name="list">The element the sections go in.</param> */
  function buildMove(nav,list){
   var li=el('li'), a=el('a',null,'Export and import'); li.dataset.page='move'; a.href='#page-move'; li.appendChild(a); nav.appendChild(li);
   var sec=el('section'); sec.id='page-move'; sec.setAttribute('aria-labelledby','h-move');
@@ -852,7 +885,13 @@ form.ctl{flex-wrap:wrap}
   var top2=el('div','top'); var w=el('span','ctl'); w.appendChild(file); top2.appendChild(lab); top2.appendChild(w); box.appendChild(top2);
   box.appendChild(apply); box.appendChild(r.msg); box.appendChild(skipped);
   sec.appendChild(box); list.appendChild(sec);
+  /** <summary>Turns a refusal code from the box into words for the page.</summary>
+   *  <param name="e">The error code.</param>
+   *  <returns>The reason, in words.</returns> */
   function why(e){return WHY[e]||(e==='format'?'it is not a settings file exported from this page':e==='too long'?'the file is too large to be a settings file':WHY.busy);}
+  /** <summary>Stops the page when a reply says its code no longer works.</summary>
+   *  <param name="a">The reply, with its status code and body.</param>
+   *  <returns>True when the page has closed.</returns> */
   function closed(a){if(a.code===403||(a.code===404&&a.body.error!=='unknown')){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');return true;}return false;}
   exp.addEventListener('click',function(){
    if(dead||r.busy){return;}
@@ -863,12 +902,17 @@ form.ctl{flex-wrap:wrap}
     else{note(r,'Not exported: '+why(a.body.error)+'.',true);}
    },function(){r.busy=false;note(r,'Not exported: could not reach the TV.',true);});
   });
+  /** <summary>Puts what an import would do into words: what changes, what already matches, what is skipped.</summary>
+   *  <param name="b">The dry run's reply body.</param>
+   *  <returns>The summary line.</returns> */
   function summary(b){
    var parts=[b.changes===1?'1 setting would change':b.changes+' settings would change',
     b.unchanged===1?'1 already matches':b.unchanged+' already match'];
    if(b.skipped){parts.push((b.skipped===1?'1 is skipped':b.skipped+' are skipped')+', listed below');}
    return parts.join(', ')+'.';
   }
+  /** <summary>Lists the settings an import would skip and why.</summary>
+   *  <param name="b">The dry run's reply body.</param> */
   function listSkipped(b){
    while(skipped.firstChild){skipped.removeChild(skipped.firstChild);}
    (b.skipped_shown||[]).forEach(function(s){skipped.appendChild(el('li',null,s.key+': '+(SKIP_WHY[s.why]||s.why)));});
@@ -912,6 +956,10 @@ form.ctl{flex-wrap:wrap}
    },function(){r.busy=false;note(r,'Not applied: could not reach the TV.',true);});
   });
  }
+ /** <summary>Puts a setting's current value into the words the TV would show.</summary>
+  *  <param name="r">The row.</param>
+  *  <param name="s">The setting's state from the box.</param>
+  *  <returns>The value in words.</returns> */
  function valueText(r,s){
   if(r.row.kind==='toggle'){return s.on?'On':'Off';}
   if(r.row.kind==='cycle'){return cycleLabel(r.row,s.value||'')||'(none)';}
@@ -919,6 +967,9 @@ form.ctl{flex-wrap:wrap}
   if(r.row.kind==='secret'){return s.set?'Set':'Not set';}
   return '';
  }
+ /** <summary>Brings one row up to date with the box: its value, its control unless it is being edited, and whether it is greyed or hidden.</summary>
+  *  <param name="r">The row.</param>
+  *  <param name="s">The setting's state from the box.</param> */
  function showRow(r,s){
   var text=valueText(r,s);
   if(r.val.textContent!==text){r.val.textContent=text;}
@@ -938,9 +989,11 @@ form.ctl{flex-wrap:wrap}
    if(r.row.off_only){r.ctl.disabled=greyed||!s.on;}
   }else{
    var v=s.value||'', known=r.row.values.some(function(x){return x.value===v;});
-   if(!known&&v===''&&r.row.empty_label){
-    // nothing stored reads as the row's default, which is also a listed value (accent: Blue)
-    var same=r.row.values.filter(function(x){return x.label===r.row.empty_label;})[0];
+   if(!known&&(v!==''||r.row.empty_label)){
+    // nothing stored reads as the row's default, which is also a listed value (accent: Blue);
+    // a stored value the list lacks but whose label it has (an old "12" for columns) reads as that one
+    var want=v===''?r.row.empty_label:v;
+    var same=r.row.values.filter(function(x){return x.label===want;})[0];
     if(same){v=same.value;known=true;}
    }
    if(!known){var o=r.ctl.querySelector('option[data-odd]');if(!o){o=el('option');o.dataset.odd='1';r.ctl.insertBefore(o,r.ctl.firstChild);}o.value=v;o.textContent=text;}
@@ -949,11 +1002,17 @@ form.ctl{flex-wrap:wrap}
    if(r.ctl.value!==v){r.ctl.value=v;}
   }
  }
+ /** <summary>Brings the whole page up to date with a state from the box, the accent colour included.</summary>
+  *  <param name="state">The state from /settings/state.</param> */
  function show(state){
   last=state;
   document.documentElement.style.setProperty('--accent',state.accent);
   Object.keys(rows).forEach(function(id){showRow(rows[id],state.rows[id]||{});});
  }
+ /** <summary>Shows a line under a row and in the page's saved status.</summary>
+  *  <param name="r">The row.</param>
+  *  <param name="text">The line, empty to clear it.</param>
+  *  <param name="bad">True when it reports a refusal.</param> */
  function note(r,text,bad){
   r.msg.textContent=text; r.msg.hidden=!text; r.msg.classList.toggle('bad',!!bad);
   savedEl.textContent=text;
@@ -961,12 +1020,14 @@ form.ctl{flex-wrap:wrap}
  var WHY={greyed:'it is greyed out on the TV right now',blocked:'a Kids or Adult profile is in use on the TV',
   value:'that choice is not available right now',unknown:'it cannot be changed from here',busy:'the TV was busy, try again'};
  var TEXT_OK=/^[\\p{L}\\p{N} .:\\/_@?=&%+'-]*$/u;
+ /** <summary>Sends a row's new value to the box, checking text first as the box will, and reports what the box read back.</summary>
+  *  <param name="id">The setting's id.</param> */
  function send(id){
   var r=rows[id], value=r.row.kind==='toggle'?r.ctl.checked:r.ctl.value;
   if(dead){return;}
   if(r.row.kind==='text'){
    value=value.trim(); r.ctl.value=value;
-   if(value.length>200||!TEXT_OK.test(value)){note(r,'Not saved: '+r.row.label+' takes only letters, digits, spaces and . : / _ @ ? = & % + \\' -.',true);return;}
+   if(value.length>200||!TEXT_OK.test(value)){note(r,'Not saved: '+r.row.label+' takes only letters, digits, spaces, apostrophes, hyphens and . : / _ @ ? = & % +.',true);return;}
   }
   if(r.row.kind==='secret'&&!/^[A-Za-z0-9]{8,64}$/.test(value)){note(r,'Not saved: the key is 8 to 64 letters and digits.',true);return;}
   if(r.busy){note(r,'Still saving the last change. Try again in a moment.',true);return;}
@@ -985,7 +1046,7 @@ form.ctl{flex-wrap:wrap}
    if(a.code===200&&a.body.saved&&r.row.kind==='secret'){note(r,'Saved: a new '+r.row.label+' is set.',false);}
    else if(a.code===200&&a.body.saved){note(r,'Saved: '+r.row.label+' is now '+valueText(r,(a.body.state.rows||{})[id]||{})+'.',false);}
    else if(a.code===200){note(r,'Sent, but the TV has not shown '+r.row.label+' as changed yet. Check it on the TV.',true);}
-   else if(a.body.error==='value'&&r.row.kind==='text'){note(r,'Not saved: '+r.row.label+' takes only letters, digits, spaces and . : / _ @ ? = & % + \\' -, up to 200.',true);}
+   else if(a.body.error==='value'&&r.row.kind==='text'){note(r,'Not saved: '+r.row.label+' takes only letters, digits, spaces, apostrophes, hyphens and . : / _ @ ? = & % +, up to 200.',true);}
    else if(a.body.error==='value'&&r.row.kind==='secret'){note(r,'Not saved: the key is 8 to 64 letters and digits.',true);}
    else{note(r,'Not saved: '+r.row.label+' did not change, because '+(WHY[a.body.error]||WHY.busy)+'.',true);}
   },function(){
@@ -993,12 +1054,18 @@ form.ctl{flex-wrap:wrap}
    note(r,'Not saved: could not reach the TV.',true);
   });
  }
+ /** <summary>Finishes an action button's request and says how it went.</summary>
+  *  <param name="r">The action's row.</param>
+  *  <param name="a">The reply, with its status code and body.</param>
+  *  <param name="okText">The line to show when it worked.</param> */
  function settle(r,a,okText){
   r.busy=false;
   if(a.code===403||(a.code===404&&a.body.error!=='unknown')){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');return;}
   if(a.code===200){note(r,okText(a.body),a.body.ok===false);return;}
   note(r,'Not done: '+(WHY[a.body.error]||WHY.busy)+'.',true);
  }
+ /** <summary>Runs one of the actions (Back Up Now, Test Connection, Export Lists) from its button.</summary>
+  *  <param name="id">The action's id.</param> */
  function act(id){
   var r=rows[id];
   if(dead){return;}
@@ -1022,6 +1089,7 @@ form.ctl{flex-wrap:wrap}
    settle(r,a,function(body){return r.row.name==='backup'?'Back Up Now pressed: the TV says when the copy is made.':(body.text||'');});
   },failed);
  }
+ /** <summary>Reads the state every few seconds while the page is in view, and slower while it is hidden.</summary> */
  function poll(){
   if(dead){return;}
   if(document.visibilityState==='hidden'){timer=setTimeout(poll,2000);return;}

@@ -7,7 +7,7 @@ what the page itself can change, each entry checked as a change made by hand
 on the page would be.
 </summary>
 <remarks>
-Written from the decision of 07/12/2026 and the public interface alone. No
+Written from the decision of 7th December 2026 and the public interface alone. No
 Kodi is needed: the box is an in memory fake store that answers the two
 JSON-RPC info methods and runs the builtins the service would run. The server
 is bound to 127.0.0.1 on a free port. Each check prints one PASS or FAIL line

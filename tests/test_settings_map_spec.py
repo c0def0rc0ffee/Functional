@@ -43,7 +43,7 @@ NON_SETTINGS = {"7321", "7900"}
 # <summary>Cycle shaped rows that hold where the TV's own editing has got to
 # rather than a choice, and so are left to the TV on purpose: 7131 picks which
 # background time slot the rows below it edit (decided when the map was
-# built, 07/12/2026; PLAN-web-settings.md).
+# built, 7th December 2026; PLAN-web-settings.md).
 # A row is added here only by a decision, never to make a failure go away.</summary>
 EDITING_STATE = {"7131"}
 

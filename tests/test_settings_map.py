@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 XML = os.path.join(ROOT, "skin.functional", "xml")
 MAP = os.path.join(ROOT, "skin.functional", "settings_map.json")
 
-# <summary>The rows Rob agreed may run something from the page, 07/12/2026.</summary>
+# <summary>The rows Rob agreed may run something from the page, 7th December 2026.</summary>
 AGREED_ACTIONS = {"7314", "7236", "7404"}
 # <summary>The Kids and Adult mode rows, never on the page.</summary>
 PROFILE_ROWS = {"7343", "7344", "7345"}

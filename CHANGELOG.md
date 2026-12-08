@@ -13,10 +13,6 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
-- Groundwork for changing Skin Settings from a browser: the skin now
-  ships a description of every Skin Settings row (its page, label, help
-  and choices), made from the settings window itself, ready for the
-  page that comes later. Nothing on screen changes yet.
 - New: Settings From a Browser, on the Add-ons page of Skin Settings.
   Scan the code or type the address shown under it on a phone or
   computer on the same network to see every skin setting as it is on the

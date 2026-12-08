@@ -3028,7 +3028,7 @@
      "help": "Sets the web address of your Radarr server.\nWhere: nothing on screen, used by Remove from Radarr on the Lists screen.",
      "enable": null,
      "kind": "tv",
-     "reason": "kept by the helper, not a skin string; sub item 4 decides"
+     "reason": "it is kept with the Radarr connection, not in the skin settings"
     },
     {
      "id": "7401",
@@ -3055,7 +3055,7 @@
      "help": "While on, Remove from Radarr removes nothing and only logs what it would have done.\nWhere: the Radarr log.",
      "enable": null,
      "kind": "tv",
-     "reason": "kept by the helper, not a skin string; sub item 4 decides"
+     "reason": "it is kept with the Radarr connection, not in the skin settings"
     },
     {
      "id": "7404",

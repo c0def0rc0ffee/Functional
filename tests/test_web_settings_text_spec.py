@@ -297,13 +297,13 @@ def test_text_url_with_query_and_port(env):
 
 @with_env()
 def test_text_apostrophe_allowed(env):
-    """<summary>The apostrophe is allowed (decision of 07/12/2026).</summary>"""
+    """<summary>The apostrophe is allowed (decision of 7th December 2026).</summary>"""
     expect_saved(env, "Rob's Films")
 
 
 @with_env()
 def test_text_hyphen_allowed(env):
-    """<summary>The hyphen is allowed (decision of 07/12/2026).</summary>"""
+    """<summary>The hyphen is allowed (decision of 7th December 2026).</summary>"""
     expect_saved(env, "Sci-Fi")
 
 

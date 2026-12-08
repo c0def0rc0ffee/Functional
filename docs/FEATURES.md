@@ -144,6 +144,10 @@ Custom-styled to match the skin: File Manager, Event Log, System Info, Add-on In
 
 - **Type from a Phone** (optional): a code on the keyboard dialog opens a small page the skin serves on this box; text typed on the phone lands in the field on the TV, and Send and finish presses OK as well. Plain HTTP, reachable by anyone on the box's own network who has the code, the text not encrypted, so not for passwords or a shared network; never served on a public address. The port is yours to set and the address shows under the code
 
+## Settings From a Browser
+
+- **Settings From a Browser** (optional, on the Add-ons page): a page the skin serves on this box, opened from a phone or computer on the same network by the address or code under the switch. It lists every skin setting as it is on the TV right now, grouped by page with its help in full and a search box. Switches, choices and text boxes can be changed there and the TV follows at once; the Radarr API key can be set but is never shown; Back Up Now, Test Connection and Export Lists work from the page. Export and import save every setting the page can change as a small file and load it on this box or another, saying first what would change. Plain HTTP on the box's own network, so anyone there with the address can see and change the settings; it switches itself off after 30 minutes unused and is never on in a Kids or Adult profile
+
 ## Diagnostics
 
 - **Export Log**, on the Overall page: a copy of Kodi's log written to a folder you choose with addresses, hosts, home paths, film and music file paths, names and keys taken out and a count of what went at the top, for sending with a fault report; saved where you choose and sent nowhere else, with a question first if that folder is on a network share. It asks which log to copy when Kodi has kept the one from its previous run. Read the copy before you send it, since patterns cannot catch everything

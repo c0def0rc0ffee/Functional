@@ -64,6 +64,10 @@ Nine pages of skin settings, a line under the page list on what the focused sett
 
 <p align="center"><img src="screenshots/skin-settings.jpg" width="820" alt="Skin Settings on the Overall page with Accent Colour focused, its description below the page list, and a small live preview of the Home screen in the bottom left corner."></p>
 
+Switch on **Settings From a Browser** and the same settings open on a phone or computer on your network, with the help in full and a search box. A change there reaches the TV at once, and every setting can be saved to a file and loaded on another box.
+
+<p align="center"><img src="screenshots/settings-browser.jpg" width="820" alt="The Settings From a Browser page at phone size, twice: on the left the top of the page with its page list, search box and the Accent Colour setting; on the right the Export and import section with its Export settings button and file chooser."></p>
+
 ### Kids and Adult modes
 
 Choose in the master profile which profiles children use and which are kept for grown ups. In a Kids profile a child can find and play films and shows and nothing else: the hold menu offers Resume and Play, the power menu only the sleep timer, and everything else waits behind the **Parent** button and the master code, which locks again after ten minutes. The Profile button becomes **Grown Ups** in Kids, or offers the other Kids profiles when there are several, and **Back to Master** in Adult. Nothing of one profile's Home shows in the next. **Set Up Kids and Adult Modes** checks every chosen profile and says what is missing. Both modes need a master lock code, and Adult needs Kodi's login screen on. The details are in [docs/SETTINGS.md](docs/SETTINGS.md).
@@ -79,6 +83,7 @@ Choose in the master profile which profiles children use and which are kept for 
 - **The Guide**: the skin explained on the screen, setting by setting
 - **Export Log**: a copy of Kodi's log with addresses, hosts, paths, names and keys taken out, for a fault report
 - **Type from a Phone**: a code on the keyboard opens a page on the box, and what you type on the phone lands in the field (off by default)
+- **Settings From a Browser**: every skin setting on a page on the box, opened from a phone or computer on the same network, changed there with the TV following at once, and saved to a file or loaded from one (off by default)
 - **Skip Intro pill** for intros and recaps your Jellyfin server has marked (needs the Intro Skipper or TheIntroDB server plugin; off by default)
 - **Profile button** on the Home corner bar, shown while Kodi has more than one profile
 - **Your own main menu**: eight slots, each any skin screen or any Favourite, at the top, centre or bottom

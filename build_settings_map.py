@@ -27,7 +27,7 @@ Each row gets one kind, worked out from what OK does on the TV:
   else carries that condition as when. Unconditional extra builtins the TV
   runs on every click are kept as also.
 - text: Skin.SetString(key) with no value, which opens Kodi's keyboard.
-- action: one of the agreed actions in ACTIONS (Rob, 07/12/2026).
+- action: one of the agreed actions in ACTIONS (Rob, 7th December 2026).
 - secret: the Radarr key, write only.
 - tv: shown on the page greyed, with the reason, and never written.
 - hidden: not on the page at all (the Kids and Adult mode rows, and two
@@ -39,7 +39,7 @@ is in the map. tests/test_settings_map.py runs the same checks and fails
 when the shipped file is out of date.
 
 Kodi 21.3 returned an empty string for a $VAR[...] label asked for through
-JSON-RPC (XBMC.GetInfoLabels, 07/12/2026), so value labels are worked out
+JSON-RPC (XBMC.GetInfoLabels, 7th December 2026), so value labels are worked out
 here from the variables rather than read live on the box.
 
 Usage:
@@ -63,13 +63,13 @@ OUT = os.path.join(SKIN, "settings_map.json")
 # <summary>Format of the map file; raised when a field changes meaning.</summary>
 MAP_FORMAT = 1
 
-# <summary>The only actions the page offers, agreed by Rob 07/12/2026:
+# <summary>The only actions the page offers, agreed by Rob 7th December 2026:
 # Back Up Now, Export Lists and Test Connection. Everything else that runs
 # something stays on the TV.</summary>
 ACTIONS = {"7314": "backup", "7236": "export_lists", "7404": "radarr_test"}
 
 # <summary>Write only rows: the page may set a new value and never reads
-# the current one back (Rob, 07/12/2026).</summary>
+# the current one back (Rob, 7th December 2026).</summary>
 SECRETS = {"7401": "radarr_key"}
 
 # <summary>Not on the page at all, with the reason. The Kids and Adult rows
@@ -114,9 +114,9 @@ TV_ONLY = {
     "7176": "uses the TV's favourites picker",
     "7177": "uses the TV's favourites picker",
     "7178": "uses the TV's favourites picker",
-    "7400": "kept by the helper, not a skin string; sub item 4 decides",
+    "7400": "it is kept with the Radarr connection, not in the skin settings",
     "7402": "uses the TV's list picker",
-    "7403": "kept by the helper, not a skin string; sub item 4 decides",
+    "7403": "it is kept with the Radarr connection, not in the skin settings",
     "7405": "opens a window on the TV",
     "7306": "uses the TV's cache picker",
     "7307": "uses the TV's cache picker",
@@ -268,7 +268,7 @@ def expand(cond, expressions, depth=0):
     <param name="depth">How deep the expansion is, to stop a loop.</param>
     <returns>The condition with no $EXP left in it.</returns>
     <remarks>Kodi 21.3 answered false for both $EXP[widgets_on] and its
-    negation through XBMC.GetInfoBooleans (07/12/2026), so a condition
+    negation through XBMC.GetInfoBooleans (7th December 2026), so a condition
     holding $EXP cannot be asked as written.</remarks>
     <exception cref="SystemExit">When an expression is unknown or nests
     more than ten deep.</exception>
