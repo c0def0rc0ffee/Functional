@@ -24,7 +24,10 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
   TV follows at once. Tile labels, the watchlist tag and the Radarr API
   key (write only, never shown) can be typed there too, and Back Up Now,
   Test Connection and Export Lists work from the page, Export Lists
-  saving lists.json on the phone or computer. It
+  saving lists.json on the phone or computer. Export and import move
+  every setting the page can change to a file and back, on this box or
+  another; an import is checked first, says what would change, and
+  skips any setting or value the page itself does not offer. It
   switches itself off after 30 minutes unused and is never on in a Kids
   or Adult profile. Off by default.
 - New: Kids Mode and Adult Mode, on the Main Menu page of Skin Settings

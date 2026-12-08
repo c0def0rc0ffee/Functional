@@ -46,7 +46,9 @@ with only the settings page on the keyboard page cannot be opened.
 Changes from the settings page are posted to SETTINGS_SET as JSON, with
 the token in the body, and wait for the service's main loop to apply them
 (sub item 3). Actions are posted to SETTINGS_ACTION, and the lists file
-is fetched from /settings/lists (sub item 4).
+is fetched from /settings/lists (sub item 4). The settings are exported
+from /settings/export and an export file is checked or applied at
+SETTINGS_IMPORT (sub item 5).
 </remarks>
 """
 import hashlib
@@ -57,6 +59,7 @@ import socket
 import struct
 import threading
 import time
+import unicodedata
 import urllib.parse
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -68,13 +71,19 @@ PHONE_THREADS = 8                  # requests served at once; the rest get 503
 POST_GAP = 0.25                    # seconds between accepted texts
 # <summary>WEB-SETTINGS: the paths of the settings page, served only while
 # its switch is on (web_settings.py).</summary>
-SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state", "/settings/lists")
+SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state", "/settings/lists", "/settings/export")
 
 # <summary>WEB-SETTINGS: the path a change from the settings page is posted to.</summary>
 SETTINGS_SET = "/settings/set"
 
 # <summary>WEB-SETTINGS: the path an action from the settings page is posted to (sub item 4).</summary>
 SETTINGS_ACTION = "/settings/action"
+
+# <summary>WEB-SETTINGS: the path an import file is posted to, and the
+# largest body it may be (sub item 5); an export of every row is about 6 KB.</summary>
+SETTINGS_IMPORT = "/settings/import"
+IMPORT_BODY_MAX = 128 * 1024
+IMPORT_SKIPPED_SHOWN = 50
 
 # <summary>WEB-SETTINGS: seconds a change waits for the main loop to apply
 # it, then seconds the box has to read back the new value.</summary>
@@ -694,6 +703,17 @@ class _Handler(BaseHTTPRequestHandler):
         if parts.path == "/settings/map":
             self._reply(200, site.map_bytes())
             return
+        if parts.path == "/settings/export":
+            if self.command == "HEAD":
+                self._json(405, {"error": "get only"})
+                return
+            reason, body = site.export()
+            if reason:
+                self._json({"blocked": 409, "busy": 503}[reason], {"error": reason})
+            else:
+                self._reply(200, body, "application/json; charset=utf-8",
+                            (("Content-Disposition", 'attachment; filename="functional-settings.json"'),))
+            return
         if parts.path == "/settings/lists":
             if self.command == "HEAD":
                 # a prefetcher or scanner must not run the export for nothing
@@ -731,6 +751,9 @@ class _Handler(BaseHTTPRequestHandler):
         if path == SETTINGS_ACTION:
             self._settings_action()
             return
+        if path == SETTINGS_IMPORT:
+            self._settings_import()
+            return
         if path != "/type":
             self._json(404, {"error": "not found"})
             return
@@ -758,13 +781,15 @@ class _Handler(BaseHTTPRequestHandler):
         self.server.deliver(text, done)
         self._json(200, {"ok": True})
 
-    def _read_json(self):
+    def _read_json(self, limit=None):
         """
         <summary>Reads a POST body that must be a JSON object.</summary>
+        <param name="limit">The largest body taken, BODY_MAX when None.</param>
         <returns>The decoded dict, or None once an error reply has been sent:
         415 for any other content type, 400 for a bad length or body, 413
-        over BODY_MAX.</returns>
+        over the limit.</returns>
         """
+        limit = limit or BODY_MAX
         kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if kind != "application/json":
             # JSON only: a form post from a page elsewhere would need no
@@ -778,11 +803,11 @@ class _Handler(BaseHTTPRequestHandler):
         if length < 0:
             self._json(400, {"error": "bad request"})
             return None
-        if length > BODY_MAX:
+        if length > limit:
             self._json(413, {"error": "too long"})
             return None
         try:
-            raw = self.rfile.read(min(length, BODY_MAX)) if length else b""
+            raw = self.rfile.read(min(length, limit)) if length else b""
             data = json.loads(raw.decode("utf-8") or "{}")
         except (ValueError, UnicodeDecodeError, OSError, RecursionError):
             # RecursionError: a body of a few thousand [ fits under BODY_MAX
@@ -793,9 +818,10 @@ class _Handler(BaseHTTPRequestHandler):
             return None
         return data
 
-    def _settings_site_and_body(self):
+    def _settings_site_and_body(self, limit=None):
         """
         <summary>WEB-SETTINGS: the site and the JSON body of a POST, once the token is checked.</summary>
+        <param name="limit">The largest body taken, BODY_MAX when None.</param>
         <returns>(site, body), or (None, None) once an error reply has been
         sent: 404 with the page off, the _read_json errors, 403 for a wrong
         token. Counts as use for the idle switch off.</returns>
@@ -804,7 +830,7 @@ class _Handler(BaseHTTPRequestHandler):
         if site is None:
             self._json(404, {"error": "not found"})
             return None, None
-        data = self._read_json()
+        data = self._read_json(limit)
         if data is None:
             return None, None
         token = data.get("t", "")
@@ -850,6 +876,58 @@ class _Handler(BaseHTTPRequestHandler):
                        {"error": "blocked" if job.result == "blocked" else "busy"})
             return
         self._json(200, {"done": True, "ok": True})
+
+    def _settings_import(self):
+        """
+        <summary>WEB-SETTINGS: checks an export file, and applies it when asked (sub item 5).</summary>
+        <remarks>JSON {"t": token, "doc": the file, "apply": false or true},
+        up to IMPORT_BODY_MAX. Without apply nothing is written: the answer
+        says how many settings would change, how many already match, and
+        which keys would be skipped and why (at most IMPORT_SKIPPED_SHOWN
+        named, each cut to 60 characters, drawn as text on the page). With
+        apply the changes go to the main loop as one job and the answer
+        says how many the box then reads back as asked. 422 for a file that
+        is not an export, 409 in a Kids or Adult profile, 429 with the queue
+        full, 503 when Kodi or the main loop did not answer. Nothing is
+        logged.</remarks>
+        """
+        site, data = self._settings_site_and_body(IMPORT_BODY_MAX)
+        if site is None:
+            return
+        reason, plan = site.plan_import(data.get("doc"))
+        if reason:
+            self._json({"format": 422, "blocked": 409, "busy": 503}[reason], {"error": reason})
+            return
+        # control and format characters (new lines, bidi marks) dropped, so a
+        # hostile file cannot draw a misleading line in the skipped list
+        shown = [{"key": "".join(c for c in str(k) if unicodedata.category(c)[0] != "C")[:60], "why": why}
+                 for k, why in plan["skipped"][:IMPORT_SKIPPED_SHOWN]]
+        summary = {"changes": len(plan["changes"]), "unchanged": plan["unchanged"],
+                   "skipped": len(plan["skipped"]), "skipped_shown": shown}
+        if data.get("apply") is not True or not plan["changes"]:
+            self._json(200, dict(summary, applied=False))
+            return
+        job, reason = site.submit_import(plan["changes"])
+        if job is None:
+            self._json(429, {"error": reason})
+            return
+        if not job.done.wait(SET_APPLY_WAIT) and site.drop(job):
+            self._json(503, {"error": "busy"})
+            return
+        if job.result == "blocked":
+            self._json(409, {"error": "blocked"})
+            return
+        # a job that failed part way may still have written some: read back
+        # and say how many landed rather than "busy"
+        complete = job.result == "applied"
+        deadline = time.monotonic() + SET_READ_WAIT
+        while True:
+            state = site.state()
+            confirmed = sum(1 for row, value in plan["changes"] if site.matches(state, row["id"], value))
+            if confirmed == len(plan["changes"]) or time.monotonic() >= deadline:
+                break
+            time.sleep(SET_READ_STEP)
+        self._json(200, dict(summary, applied=True, complete=complete, confirmed=confirmed, state=state))
 
     def _settings_set(self):
         """

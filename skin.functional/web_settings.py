@@ -31,6 +31,15 @@ set. Of the three actions, Back Up Now is queued like a change; Test
 Connection and Export Lists call hooks on the handler's thread, one at a
 time, refused in a Kids or Adult profile.
 
+Export and import (sub item 5, Rob's choices 07/12/2026): the export is a
+small JSON file of the live value of every toggle, cycle and text row, by
+key, read from Kodi; the import takes such a file and checks each entry
+exactly as a change by hand would be checked (known row, value from its
+list, text held to text_ok). Anything else is skipped and listed, never
+written: the Kids and Adult rows, the Radarr key, the rows left to the TV
+and the page's own switch are not in the file and are refused if they
+appear. The changes go to the main loop as one job.
+
 The page draws every value with textContent, never as HTML, since a tile
 label is whatever someone typed on the TV. Nothing here logs a row, a value
 or an address.
@@ -68,6 +77,16 @@ _SECRET_RE = re.compile(r"[A-Za-z0-9]{8,64}")   # used with fullmatch: $ would l
 
 # <summary>The actions the page may run (Rob, 07/12/2026), by map name.</summary>
 ACTIONS = ("backup", "radarr_test", "export_lists")
+
+# <summary>The kinds of row an export carries and an import may set.</summary>
+TRANSFER_KINDS = ("toggle", "cycle", "text")
+
+# <summary>What an export file says it is; an import refuses any other.</summary>
+TRANSFER_FORMAT = "functional-skin-settings"
+TRANSFER_VERSION = 1
+
+# <summary>Most entries an import file may hold, and most skipped keys named back.</summary>
+IMPORT_ENTRIES_MAX = 1000
 
 # <summary>The builtin behind Back Up Now, as on the TV (row 7314).</summary>
 BACKUP_BUILTIN = "Skin.SetString(settings_command,backup)"
@@ -249,6 +268,60 @@ def builtins_for(row, value):
     return [first] + list(row.get("also", []))
 
 
+def transferable(row):
+    """
+    <summary>Whether a row goes into an export and may be set by an import.</summary>
+    <param name="row">A row from the public map.</param>
+    <returns>True for a writable toggle, cycle or text row other than the
+    page's own switch.</returns>
+    """
+    return row.get("kind") in TRANSFER_KINDS and writable(row) and not row.get("off_only")
+
+
+def value_ok(row, value, default_ok=False):
+    """
+    <summary>Whether a value is one a row takes, as a change from the page is checked.</summary>
+    <param name="row">A writable row.</param>
+    <param name="value">The value.</param>
+    <param name="default_ok">True for an import: also take an empty value on
+    a cycle with an empty_label. A change from the page never needs it.</param>
+    <returns>True for a bool on a toggle (not true on the page's own
+    switch), a listed value on a cycle, text passing text_ok on a text row.
+    With default_ok, an empty value on a cycle with an empty_label is taken
+    too: it is how Kodi stores a choice never made (the accent before one
+    is picked), so an export carries it, and setting it is a reset to that
+    default.</returns>
+    """
+    if row["kind"] == "toggle":
+        return isinstance(value, bool) and not (row.get("off_only") and value)
+    if row["kind"] == "text":
+        return text_ok(value)
+    if row["kind"] == "cycle":
+        return isinstance(value, str) and (value in [v["value"] for v in row["values"]]
+                                           or (default_ok and value == "" and bool(row.get("empty_label"))))
+    return False
+
+
+def current_value(entry):
+    """
+    <summary>A row's value in a state entry, as an export writes it.</summary>
+    <param name="entry">One row of a state dict.</param>
+    <returns>The bool for a toggle, else the text.</returns>
+    """
+    return entry["on"] if "on" in entry else entry.get("value", "")
+
+
+def _same(current, value):
+    """
+    <summary>Whether a value from a file is the one the box holds, type and all.</summary>
+    <param name="current">The box's value.</param>
+    <param name="value">The file's value.</param>
+    <returns>True only for equal values of the same type: 1 is not True,
+    so a toggle sent as a number is still checked and skipped.</returns>
+    """
+    return type(current) is type(value) and current == value
+
+
 class Job:
     """
     <summary>One change from the page, waiting for the main loop.</summary>
@@ -360,18 +433,83 @@ class SettingsSite:
             return None, "unknown"
         if row["kind"] == "secret" and "secret_set" not in self._hooks:
             return None, "unknown"
-        if row["kind"] == "toggle":
-            if not isinstance(value, bool) or (row.get("off_only") and value):
-                return None, "value"
-        elif row["kind"] == "text":
-            if not text_ok(value):
-                return None, "value"
-        elif row["kind"] == "secret":
+        if row["kind"] == "secret":
             if not isinstance(value, str) or not _SECRET_RE.fullmatch(value):
                 return None, "value"
-        elif not isinstance(value, str) or value not in [v["value"] for v in row["values"]]:
+        elif not value_ok(row, value):
             return None, "value"
         return self._queue(Job(row, value))
+
+    def export(self):
+        """
+        <summary>The live value of every transferable row, as a file to save.</summary>
+        <returns>(None, bytes) with the JSON file, or (reason, None) with
+        reason "blocked" in a Kids or Adult profile or "busy" when Kodi did
+        not answer.</returns>
+        """
+        if self._hooks.get("blocked", lambda: False)():
+            return "blocked", None
+        state = self.state()
+        if state is None:
+            return "busy", None
+        settings = {}
+        for rid, row in self._rows.items():
+            if transferable(row) and rid in state["rows"]:
+                settings[row["key"]] = current_value(state["rows"][rid])
+        doc = {"format": TRANSFER_FORMAT, "version": TRANSFER_VERSION, "settings": settings}
+        return None, json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8")
+
+    def plan_import(self, doc):
+        """
+        <summary>Checks an import file against the map and the box, without writing anything.</summary>
+        <param name="doc">The decoded file.</param>
+        <returns>(None, plan) with plan a dict: "changes" a list of (row,
+        value) that differ from the box, "unchanged" a count, "skipped" a
+        list of (key, reason) with reason "not on the page" or "value";
+        or (reason, None) with reason "format" for anything that is not an
+        export file, "blocked" in a Kids or Adult profile, "busy" when Kodi
+        did not answer.</returns>
+        """
+        if (not isinstance(doc, dict) or doc.get("format") != TRANSFER_FORMAT
+                or doc.get("version") != TRANSFER_VERSION or not isinstance(doc.get("settings"), dict)
+                or len(doc["settings"]) > IMPORT_ENTRIES_MAX):
+            return "format", None
+        if self._hooks.get("blocked", lambda: False)():
+            return "blocked", None
+        state = self.state()
+        if state is None:
+            return "busy", None
+        by_key = {r["key"]: r for r in self._rows.values() if transferable(r)}
+        changes, skipped, unchanged = [], [], 0
+        for key, value in sorted(doc["settings"].items()):
+            row = by_key.get(key)
+            if row is None:
+                skipped.append((key, "not on the page"))
+            elif _same(current_value(state["rows"].get(row["id"], {"value": None})), value):
+                # already so: nothing to write, even a value the page could not
+                # type (a tile label with a comma typed on the TV), so a file
+                # this box exported comes back clean
+                unchanged += 1
+            elif not value_ok(row, value, default_ok=True):
+                skipped.append((key, "value"))
+            elif value != "" and value not in state["rows"].get(row["id"], {}).get("offered", [value]):
+                # offered only under a condition the box does not meet now (Custom
+                # accent with no custom colour), as the page would not offer it
+                skipped.append((key, "value"))
+            else:
+                changes.append((row, value))
+        return None, {"changes": changes, "unchanged": unchanged, "skipped": skipped}
+
+    def submit_import(self, changes):
+        """
+        <summary>Queues an import's changes for the main loop as one job.</summary>
+        <param name="changes">The (row, value) list from plan_import.</param>
+        <returns>(Job, None), or (None, "busy").</returns>
+        <remarks>Rows greyed on the TV are written too, as the TV's own
+        Restore writes them: another change in the same file may be the
+        one that lifts the grey. The Kids and Adult block still applies.</remarks>
+        """
+        return self._queue(Job({"kind": "import"}, list(changes)))
 
     def submit_action(self, name):
         """
@@ -432,6 +570,26 @@ class SettingsSite:
                 if job.dropped:
                     continue
                 row = job.row
+                if row["kind"] == "import":
+                    # "failed" stays if a builtin raises part way: some may have run
+                    job.result = "blocked" if blocked else "failed"
+                    try:
+                        if not blocked:
+                            builtins = []
+                            for change_row, value in job.value:
+                                builtins.extend(builtins_for(change_row, value))
+                            # a reload once, after every write, rather than once per row
+                            reload_skin = "ReloadSkin()" in builtins
+                            for builtin in builtins:
+                                if builtin != "ReloadSkin()":
+                                    run(builtin)
+                            if reload_skin:
+                                run("ReloadSkin()")
+                            job.result = "applied"
+                            applied += len(job.value)
+                    finally:
+                        job.done.set()
+                    continue
                 if row["kind"] in ("secret", "action"):
                     job.result = "blocked" if blocked else "failed"
                     try:
@@ -659,6 +817,100 @@ form.ctl{flex-wrap:wrap}
    });
    list.appendChild(sec);
   });
+  buildMove(nav,list);
+ }
+ function post(path,body){
+  return fetch(path,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(Object.assign({t:token},body))}).then(function(res){
+   return res.json().catch(function(){return {};}).then(function(b){return {code:res.status,body:b};});});
+ }
+ function download(path,name){
+  return fetch(q(path),{cache:'no-store',credentials:'omit'}).then(function(res){
+   if(!res.ok){return res.json().catch(function(){return {};}).then(function(b){return {code:res.status,body:b};});}
+   return res.blob().then(function(blob){
+    var a=el('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+    return {code:200,body:{ok:true}};
+   });
+  });
+ }
+ var SKIP_WHY={'not on the page':'not changed from this page','value':'a value this setting does not take'};
+ function buildMove(nav,list){
+  var li=el('li'), a=el('a',null,'Export and import'); li.dataset.page='move'; a.href='#page-move'; li.appendChild(a); nav.appendChild(li);
+  var sec=el('section'); sec.id='page-move'; sec.setAttribute('aria-labelledby','h-move');
+  var h=el('h2',null,'Export and import'); h.id='h-move'; sec.appendChild(h);
+  sec.appendChild(el('p','pagehelp','Save every setting this page can change as a file, then load it on this box or another. The Radarr key, Kids and Adult, and the settings changed only on the TV are never in the file.'));
+  // class move: the search neither hides it nor counts it as a setting
+  var box=el('div','row move'), r={row:{label:'Import',kind:'move'},msg:el('p','msg'),busy:false}, doc=null, seq=0;
+  r.msg.hidden=true;
+  var exp=el('button','act','Export settings'); exp.type='button';
+  var lab=el('label','name','Settings file to import'); lab.htmlFor='importfile';
+  var file=el('input'); file.type='file'; file.id='importfile'; file.accept='.json,application/json';
+  var apply=el('button','act','Apply'); apply.type='button'; apply.hidden=true;
+  var skipped=el('ul','help'); skipped.hidden=true;
+  var top=el('div','top'); top.appendChild(exp); box.appendChild(top);
+  var top2=el('div','top'); var w=el('span','ctl'); w.appendChild(file); top2.appendChild(lab); top2.appendChild(w); box.appendChild(top2);
+  box.appendChild(apply); box.appendChild(r.msg); box.appendChild(skipped);
+  sec.appendChild(box); list.appendChild(sec);
+  function why(e){return WHY[e]||(e==='format'?'it is not a settings file exported from this page':e==='too long'?'the file is too large to be a settings file':WHY.busy);}
+  function closed(a){if(a.code===403||(a.code===404&&a.body.error!=='unknown')){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');return true;}return false;}
+  exp.addEventListener('click',function(){
+   if(dead||r.busy){return;}
+   r.busy=true; note(r,'Working.',false);
+   download('export','functional-settings.json').then(function(a){
+    r.busy=false; if(closed(a)){return;}
+    if(a.code===200){note(r,'Settings saved as functional-settings.json on this device.',false);}
+    else{note(r,'Not exported: '+why(a.body.error)+'.',true);}
+   },function(){r.busy=false;note(r,'Not exported: could not reach the TV.',true);});
+  });
+  function summary(b){
+   var parts=[b.changes===1?'1 setting would change':b.changes+' settings would change',
+    b.unchanged===1?'1 already matches':b.unchanged+' already match'];
+   if(b.skipped){parts.push((b.skipped===1?'1 is skipped':b.skipped+' are skipped')+', listed below');}
+   return parts.join(', ')+'.';
+  }
+  function listSkipped(b){
+   while(skipped.firstChild){skipped.removeChild(skipped.firstChild);}
+   (b.skipped_shown||[]).forEach(function(s){skipped.appendChild(el('li',null,s.key+': '+(SKIP_WHY[s.why]||s.why)));});
+   if(b.skipped>(b.skipped_shown||[]).length){skipped.appendChild(el('li',null,'and '+(b.skipped-b.skipped_shown.length)+' more'));}
+   skipped.hidden=!b.skipped;
+  }
+  file.addEventListener('change',function(){
+   apply.hidden=true; doc=null; skipped.hidden=true;
+   var f=file.files&&file.files[0], mine=++seq;
+   if(!f||dead){return;}
+   if(f.size>120*1024){note(r,'Not checked: that file is too large to be a settings file.',true);return;}
+   r.busy=true; note(r,'Checking the file.',false);
+   f.text().then(function(text){
+    if(mine!==seq){return;}
+    var parsed=null;
+    try{parsed=JSON.parse(text);}catch(e){parsed=null;}
+    if(!parsed||typeof parsed!=='object'){r.busy=false;note(r,'Not checked: '+why('format')+'.',true);return;}
+    return post('/settings/import',{doc:parsed,apply:false}).then(function(a){
+     // a later file chosen meanwhile wins: this answer is for one no longer chosen
+     if(mine!==seq){return;}
+     r.busy=false; if(closed(a)){return;}
+     doc=parsed;
+     if(a.code!==200){doc=null;note(r,'Not checked: '+why(a.body.error)+'.',true);return;}
+     listSkipped(a.body);
+     note(r,summary(a.body)+(a.body.changes?' Nothing has changed yet.':''),false);
+     if(a.body.changes){apply.textContent=a.body.changes===1?'Apply 1 change':'Apply '+a.body.changes+' changes';apply.hidden=false;}
+    });
+   }).catch(function(){r.busy=false;note(r,'Not checked: could not read the file or reach the TV.',true);});
+  });
+  apply.addEventListener('click',function(){
+   if(!doc||dead||r.busy){return;}
+   r.busy=true; note(r,'Applying.',false);
+   post('/settings/import',{doc:doc,apply:true}).then(function(a){
+    r.busy=false; if(closed(a)){return;}
+    if(a.code!==200){note(r,'Not applied: '+why(a.body.error)+'.',true);return;}
+    apply.hidden=true; doc=null; file.value='';
+    if(a.body.state){show(a.body.state);}
+    if(!a.body.applied){note(r,'Nothing to apply: '+summary(a.body),false);return;}
+    var all=a.body.complete!==false&&a.body.confirmed===a.body.changes;
+    note(r,(all?'Applied: ':'Applied, but the TV shows only ')+a.body.confirmed+' of '+a.body.changes+' changes'+(all?'.':' so far. Check them on the TV.'),!all);
+   },function(){r.busy=false;note(r,'Not applied: could not reach the TV.',true);});
+  });
  }
  function valueText(r,s){
   if(r.row.kind==='toggle'){return s.on?'On':'Off';}
@@ -785,7 +1037,7 @@ form.ctl{flex-wrap:wrap}
   });
   var shown=0;
   document.querySelectorAll('#list section').forEach(function(sec){
-   var n=sec.querySelectorAll('.row:not([hidden])').length; shown+=n;
+   var n=sec.querySelectorAll('.row:not(.move):not([hidden])').length; shown+=n;
    sec.hidden=words.length>0&&n===0;
    var li=document.querySelector('#pages li[data-page="'+sec.id.slice(5)+'"]'); if(li){li.hidden=sec.hidden;}
   });

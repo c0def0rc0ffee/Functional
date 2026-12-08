@@ -13,6 +13,8 @@ checked against the TV's own onclick in SkinSettings.xml; every refusal
 profile, queue full, main loop silent); the read back; and the service's
 ticker that applies the queue. Sub item 4: the text rule, text rows, the
 write only Radarr key, Back Up Now, Test Connection and the lists download.
+Sub item 5: the export file, the import check, the import job and the two
+routes.
 </summary>
 <remarks>
 No Kodi is needed: the xbmc modules are stubbed for service.py, and the
@@ -974,6 +976,223 @@ class ActionRouteTests(SetRouteTests):
         site._hooks["export_lists"] = lambda: made.append(1) or b"{}"
         self.assertEqual(self.get(server, "/settings/lists?t=" + site.token, "HEAD")[0], 405)
         self.assertEqual(made, [])
+
+
+class TransferTests(unittest.TestCase):
+    """<summary>Sub item 5 in web_settings.py: export and import without a server.</summary>"""
+
+    def site(self):
+        """
+        <summary>A site over a fake box with the stand in hooks.</summary>
+        <returns>(site, box, hooks).</returns>
+        """
+        box, hooks = FakeBox(), Hooks()
+        return web_settings.SettingsSite(MAP, box.rpc, hooks=hooks.as_dict()), box, hooks
+
+    def export(self, site):
+        """
+        <summary>The decoded export.</summary>
+        <param name="site">The site.</param>
+        <returns>The dict.</returns>
+        """
+        reason, body = site.export()
+        self.assertIsNone(reason)
+        return json.loads(body)
+
+    def test_export_holds_exactly_the_page_rows(self):
+        """<summary>Every toggle, cycle and text row by key; never the key, the page switch, Kids or Adult, or a TV only row.</summary>"""
+        site, box, hooks = self.site()
+        hooks.key = KEY
+        box.strings["tile1_label"] = "Films"
+        doc = self.export(site)
+        self.assertEqual((doc["format"], doc["version"]), (web_settings.TRANSFER_FORMAT, web_settings.TRANSFER_VERSION))
+        rows = [r for p in web_settings.public_map(MAP)["pages"] for r in p["rows"]]
+        want = {r["key"] for r in rows if r["kind"] in ("toggle", "cycle", "text") and not r.get("off_only")}
+        self.assertEqual(set(doc["settings"]), want)
+        self.assertNotIn("web_settings", doc["settings"])
+        self.assertNotIn(KEY, json.dumps(doc))
+        for hidden in (r for p in MAP["pages"] for r in p["rows"] if r["kind"] == "hidden"):
+            self.assertNotIn(hidden.get("key", "-"), doc["settings"])
+        self.assertFalse(any("kids" in k or "adult" in k for k in doc["settings"]))
+        self.assertEqual(doc["settings"]["tile1_label"], "Films")
+        self.assertIs(doc["settings"][row("7407")["key"]], False)
+
+    def test_export_refused_in_a_profile_or_silent_kodi(self):
+        """<summary>A Kids or Adult profile is refused; a silent Kodi is busy.</summary>"""
+        site, _box, hooks = self.site()
+        hooks.locked = True
+        self.assertEqual(site.export(), ("blocked", None))
+        silent = web_settings.SettingsSite(MAP, fake_rpc(fail=True))
+        self.assertEqual(silent.export(), ("busy", None))
+
+    def test_round_trip(self):
+        """<summary>An export, changed on the box and imported back, puts every value back with ReloadSkin last and once.</summary>"""
+        site, box, _h = self.site()
+        doc = self.export(site)
+        box.run("Skin.SetString(osd_position,top)")
+        box.run("Skin.SetString(accent_color,teal)")
+        box.run("Skin.SetString(tile1_label,Other)")
+        box.run("Skin.SetBool(music_lyrics)")
+        reason, plan = site.plan_import(doc)
+        self.assertIsNone(reason)
+        self.assertEqual(sorted(r["id"] for r, _v in plan["changes"]), ["7161", "7300", "7302", "7407"])
+        self.assertEqual(plan["skipped"], [])
+        box.ran.clear()
+        job, _ = site.submit_import(plan["changes"])
+        site.run_pending(box.check, box.run)
+        self.assertEqual(job.result, "applied")
+        self.assertEqual(box.ran.count("ReloadSkin()"), 1)
+        self.assertEqual(box.ran[-1], "ReloadSkin()")
+        self.assertEqual(self.export(site), doc)
+
+    def test_import_checks_every_entry(self):
+        """<summary>Unknown keys and bad values are skipped and never written; matching ones are counted.</summary>"""
+        site, box, _h = self.site()
+        settings = {"accent_color": "red", "tile1_label": "Rob's Films",
+                    "kids_mode_active": True, "adult_mode_active": True, "web_settings": True,
+                    "phone_token": "x", "radarr_key": KEY, "nonsense": 1,
+                    "osd_position": "middle", "music_lyrics": "true", "tile2_label": "a,b",
+                    "tile3_label": "$INFO[System.Time]", row("7104")["key"]: True}
+        reason, plan = site.plan_import({"format": web_settings.TRANSFER_FORMAT, "version": 1, "settings": settings})
+        self.assertIsNone(reason)
+        self.assertEqual(sorted(r["key"] for r, _v in plan["changes"]), ["accent_color", "tile1_label"])
+        skipped = dict(plan["skipped"])
+        for key in ("kids_mode_active", "adult_mode_active", "web_settings", "phone_token", "radarr_key", "nonsense"):
+            self.assertEqual(skipped[key], "not on the page", key)
+        for key in ("osd_position", "music_lyrics", "tile2_label", "tile3_label"):
+            self.assertEqual(skipped[key], "value", key)
+        self.assertEqual(plan["unchanged"], 1, "Show Logo already on")
+        self.assertEqual(box.ran, [], "checking writes nothing")
+
+    def test_import_refuses_what_is_not_an_export(self):
+        """<summary>Anything but an export file of this format and version is refused whole.</summary>"""
+        site, _box, hooks = self.site()
+        f = web_settings.TRANSFER_FORMAT
+        for doc in (None, [], "x", {}, {"format": "other", "version": 1, "settings": {}},
+                    {"format": f, "version": 2, "settings": {}}, {"format": f, "version": "1", "settings": {}},
+                    {"format": f, "version": 1, "settings": []},
+                    {"format": f, "version": 1, "settings": {str(i): 1 for i in range(web_settings.IMPORT_ENTRIES_MAX + 1)}}):
+            self.assertEqual(site.plan_import(doc), ("format", None), repr(doc)[:60])
+        hooks.locked = True
+        self.assertEqual(site.plan_import({"format": f, "version": 1, "settings": {}}), ("blocked", None))
+
+    def test_empty_default_only_for_an_import(self):
+        """<summary>An empty accent is a reset to Blue in an import, but not a value the page may send.</summary>"""
+        site, box, _h = self.site()
+        self.assertEqual(site.submit("7300", ""), (None, "value"))
+        box.run("Skin.SetString(accent_color,teal)")
+        doc = {"format": web_settings.TRANSFER_FORMAT, "version": 1, "settings": {"accent_color": ""}}
+        _reason, plan = site.plan_import(doc)
+        self.assertEqual([(r["id"], v) for r, v in plan["changes"]], [("7300", "")])
+        doc["settings"]["osd_position"] = "nowhere"
+        self.assertIn(("osd_position", "value"), site.plan_import(doc)[1]["skipped"])
+
+    def test_same_box_round_trip_with_tv_only_text(self):
+        """<summary>A label typed on the TV with a comma comes back as unchanged on the same box, and skipped on another.</summary>"""
+        site, box, _h = self.site()
+        box.strings["tile2_label"] = "Films, new"
+        box.strings["osd_position"] = "oldvalue"
+        doc = self.export(site)
+        _r, plan = site.plan_import(doc)
+        self.assertEqual((plan["changes"], plan["skipped"]), ([], []))
+        other, _b, _h2 = self.site()
+        _r, plan = other.plan_import(doc)
+        self.assertEqual(sorted(k for k, _why in plan["skipped"]), ["osd_position", "tile2_label"])
+
+    def test_custom_accent_needs_a_custom_colour(self):
+        """<summary>An import cannot pick a value the page would not offer now (Custom with no custom colour).</summary>"""
+        site, box, _h = self.site()
+        doc = {"format": web_settings.TRANSFER_FORMAT, "version": 1, "settings": {"accent_color": "custom"}}
+        self.assertIn(("accent_color", "value"), site.plan_import(doc)[1]["skipped"])
+        box.strings["accent_custom"] = "FF336699"
+        self.assertEqual([r["id"] for r, _v in site.plan_import(doc)[1]["changes"]], ["7300"])
+
+    def test_import_job_blocked(self):
+        """<summary>A Kids or Adult profile refuses a queued import and nothing runs.</summary>"""
+        site, box, _h = self.site()
+        job, _ = site.submit_import([(row("7300"), "red")])
+        site.run_pending(box.check, box.run, blocked=True)
+        self.assertEqual((job.result, box.ran), ("blocked", []))
+
+
+class TransferRouteTests(ActionRouteTests):
+    """<summary>Sub item 5 on a real server: GET /settings/export and POST /settings/import.</summary>"""
+
+    def imp(self, server, site, doc, apply, token=None):
+        """
+        <summary>Posts an import.</summary>
+        <param name="server">The PhoneServer.</param>
+        <param name="site">The site.</param>
+        <param name="doc">The file.</param>
+        <param name="apply">The apply flag.</param>
+        <param name="token">The token; the site's when None.</param>
+        <returns>(status, decoded body).</returns>
+        """
+        body = json.dumps({"t": site.token if token is None else token, "doc": doc, "apply": apply}).encode("utf-8")
+        status, _h, raw = self.get(server, "/settings/import", "POST", body, {"Content-Type": "application/json"})
+        return status, json.loads(raw.decode("utf-8") or "{}")
+
+    def test_export_route(self):
+        """<summary>The export comes as an attachment; HEAD and a wrong token are refused.</summary>"""
+        server, site, _box, hooks = self.rig()
+        hooks.key = KEY
+        status, headers, body = self.get(server, "/settings/export?t=" + site.token)
+        self.assertEqual(status, 200)
+        self.assertIn("functional-settings.json", headers["content-disposition"])
+        self.assertEqual(json.loads(body)["format"], web_settings.TRANSFER_FORMAT)
+        self.assertNotIn(KEY.encode(), body)
+        self.assertEqual(self.get(server, "/settings/export?t=" + site.token, "HEAD")[0], 405)
+        self.assertEqual(self.get(server, "/settings/export?t=wrong")[0], 403)
+        hooks.locked = True
+        self.assertEqual(self.get(server, "/settings/export?t=" + site.token)[0], 409)
+
+    def test_check_then_apply(self):
+        """<summary>Without apply nothing is written; with it the changes land and are confirmed.</summary>"""
+        server, site, box, _h = self.rig()
+        doc = json.loads(self.get(server, "/settings/export?t=" + site.token)[2])
+        doc["settings"]["accent_color"] = "teal"
+        doc["settings"]["tile1_label"] = "Sci-Fi"
+        doc["settings"]["kids_mode_active"] = True
+        status, body = self.imp(server, site, doc, False)
+        self.assertEqual(status, 200)
+        self.assertEqual((body["changes"], body["skipped"], body["applied"]), (2, 1, False))
+        self.assertEqual(body["skipped_shown"], [{"key": "kids_mode_active", "why": "not on the page"}])
+        self.assertEqual(box.ran, [])
+        status, body = self.imp(server, site, doc, True)
+        self.assertEqual((status, body["applied"], body["confirmed"]), (200, True, 2))
+        self.assertEqual((box.strings["accent_color"], box.strings["tile1_label"]), ("teal", "Sci-Fi"))
+        self.assertNotIn("kids_mode_active", box.bools)
+        status, body = self.imp(server, site, doc, True)
+        self.assertEqual((body["changes"], body["applied"]), (0, False), "a second apply has nothing to do")
+
+    def test_import_refusals(self):
+        """<summary>Not an export 422, wrong token 403, profile 409, over the size limit 413; nothing runs.</summary>"""
+        server, site, box, hooks = self.rig()
+        self.assertEqual(self.imp(server, site, {"format": "x"}, True), (422, {"error": "format"}))
+        doc = {"format": web_settings.TRANSFER_FORMAT, "version": 1, "settings": {"accent_color": "red"}}
+        self.assertEqual(self.imp(server, site, doc, True, token="wrong")[0], 403)
+        big = dict(doc, pad="x" * (phone_keyboard.IMPORT_BODY_MAX + 10))
+        self.assertEqual(self.imp(server, site, big, True)[0], 413)
+        hooks.locked = True
+        self.assertEqual(self.imp(server, site, doc, True), (409, {"error": "blocked"}))
+        self.assertEqual(box.ran, [])
+
+    def test_skipped_keys_are_cut_and_capped(self):
+        """<summary>At most IMPORT_SKIPPED_SHOWN skipped keys are named back, each cut to 60 characters.</summary>"""
+        server, site, _box, _h = self.rig()
+        settings = {("k%03d" % i) + "x" * 100: 1 for i in range(80)}
+        doc = {"format": web_settings.TRANSFER_FORMAT, "version": 1, "settings": settings}
+        status, body = self.imp(server, site, doc, False)
+        self.assertEqual((status, body["skipped"]), (200, 80))
+        self.assertEqual(len(body["skipped_shown"]), phone_keyboard.IMPORT_SKIPPED_SHOWN)
+        self.assertTrue(all(len(s["key"]) <= 60 for s in body["skipped_shown"]))
+
+    def test_skipped_keys_lose_control_characters(self):
+        """<summary>New lines and bidi marks in a key from the file are not drawn back.</summary>"""
+        server, site, _box, _h = self.rig()
+        doc = {"format": web_settings.TRANSFER_FORMAT, "version": 1, "settings": {"ab\ncd\u202eef\u200bgh": 1}}
+        status, body = self.imp(server, site, doc, False)
+        self.assertEqual((status, body["skipped_shown"][0]["key"]), (200, "abcdefgh"))
 
 
 COND, INFO, PROPS, BUILTINS = {}, {}, {}, []
