@@ -31,11 +31,26 @@
 		     the DeclutterFade include, which fades it out after the idle time
 		     set on the Home Screen settings page unless its Keep row is
 		     ticked. The background itself never fades. -->
+		<!-- DECLUTTER-SPLIT, 08/12/2026: <summary>the caption text, its Add
+		     To List button and the previous and next buttons each have
+		     their own Keep row.</summary> <remarks>The button sits inside the
+		     caption's grouplist, so a fade on a shared parent would take it
+		     with the text: the captions group carries no fade, and the text
+		     and the button each fade on the condition passed in here. The
+		     step buttons stand on their own, so their group fades as
+		     usual.</remarks> -->
 		<control type="group">
 			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
 			<visible>$EXP[helper_ready]</visible>
-			<include content="DeclutterFade"><param name="keep" value="Skin.HasSetting(declutter_keep_captions)"/></include>
-			<include content="BgCaptions"/>
+			<include content="BgCaptions">
+				<param name="caption_fade" value="$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_captions)"/>
+				<param name="add_fade" value="$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_addlist)"/>
+			</include>
+		</control>
+		<control type="group">
+			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
+			<visible>$EXP[helper_ready]</visible>
+			<include content="DeclutterFade"><param name="keep" value="Skin.HasSetting(declutter_keep_chevrons)"/></include>
 			<include content="BgStepButtons"/>
 		</control>
 		<!-- HOME-HERO: the focused row item's logo, item 20. -->

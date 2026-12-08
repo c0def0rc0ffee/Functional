@@ -824,8 +824,14 @@
 	     The button copies the home_bg_* fields service.py publishes into
 	     the list_item_* properties the context menu row writes, then
 	     sends add_pick, so service.py:_lists_add needs nothing new. -->
+	<!-- DECLUTTER-SPLIT, 08/12/2026: <param name="caption_fade">A condition
+	     that fades the caption text while true; Home passes its declutter
+	     condition, the settings stage nothing, so there it never fades.</param>
+	     <param name="add_fade">The same for the Add To List button.</param> -->
 	<include name="BgCaption">
 		<param name="flip_add" default="false"/>
+		<param name="caption_fade" default="false"/>
+		<param name="add_fade" default="false"/>
 		<param name="pos" />
 		<param name="id" />
 		<param name="top" />
@@ -886,6 +892,7 @@
 					<textcolor>white</textcolor>
 					<shadowcolor>FF000000</shadowcolor>
 					<label>$VAR[BgCaptionText]</label>
+					<include content="HomeCircleFade"><param name="when" value="$PARAM[caption_fade]"/></include>
 				</control>
 				<control type="button" id="$PARAM[id]">
 					<width>230</width>
@@ -910,6 +917,7 @@
 					<onclick>SetProperty(list_item_year,$ESCINFO[Window(home).Property(home_bg_year)],10000)</onclick>
 					<onclick>SetProperty(list_item_kind,video,10000)</onclick>
 					<onclick>Skin.SetString(list_command,add_pick)</onclick>
+					<include content="HomeCircleFade"><param name="when" value="$PARAM[add_fade]"/></include>
 				</control>
 			</control>
 		</definition>
@@ -1006,8 +1014,12 @@
 			</control>
 		</definition>
 	</include>
+	<!-- DECLUTTER-SPLIT: caption_fade and add_fade are passed on to each
+	     BgCaption, see there. -->
 	<include name="BgCaptions">
 		<param name="flip_add" default="false"/>
+		<param name="caption_fade" default="false"/>
+		<param name="add_fade" default="false"/>
 		<definition>
 			<control type="group">
 				<visible>!$EXP[bg_video_showing]</visible>
@@ -1015,11 +1027,11 @@
 				<top>0</top>
 				<width>1920</width>
 				<height>1080</height>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="pos" value="topleft"/><param name="id" value="9300"/><param name="top" value="40"/><param name="align" value="left"/><param name="shift1" value="!Skin.HasSetting(hide_logo)"/><param name="by1" value="120,0"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="pos" value="topright"/><param name="id" value="9301"/><param name="top" value="40"/><param name="align" value="right"/><param name="shift1" value="!Skin.HasSetting(hide_datetime)"/><param name="by1" value="-240,0"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="pos" value="bottomleft"/><param name="id" value="9302"/><param name="top" value="980"/><param name="align" value="left"/><param name="shift1" value="$EXP[corner_bar_bottom_left]"/><param name="by1" value="0,-110"/><param name="shift2" value="!$EXP[corner_bar_bottom_left] + [!Skin.HasSetting(hide_version) | !$EXP[corner_bar_top]]"/><param name="by2" value="0,-60"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="pos" value="bottomright"/><param name="id" value="9303"/><param name="top" value="980"/><param name="align" value="right"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="pos" value="bottomcenter"/><param name="id" value="9304"/><param name="top" value="980"/><param name="align" value="center"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="topleft"/><param name="id" value="9300"/><param name="top" value="40"/><param name="align" value="left"/><param name="shift1" value="!Skin.HasSetting(hide_logo)"/><param name="by1" value="120,0"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="topright"/><param name="id" value="9301"/><param name="top" value="40"/><param name="align" value="right"/><param name="shift1" value="!Skin.HasSetting(hide_datetime)"/><param name="by1" value="-240,0"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomleft"/><param name="id" value="9302"/><param name="top" value="980"/><param name="align" value="left"/><param name="shift1" value="$EXP[corner_bar_bottom_left]"/><param name="by1" value="0,-110"/><param name="shift2" value="!$EXP[corner_bar_bottom_left] + [!Skin.HasSetting(hide_version) | !$EXP[corner_bar_top]]"/><param name="by2" value="0,-60"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomright"/><param name="id" value="9303"/><param name="top" value="980"/><param name="align" value="right"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomcenter"/><param name="id" value="9304"/><param name="top" value="980"/><param name="align" value="center"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
 			</control>
 		</definition>
 	</include>

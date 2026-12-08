@@ -1524,6 +1524,28 @@
      "shown_on_when_set": true
     },
     {
+     "id": "7241",
+     "label": "Keep Add To List Button",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_keep_addlist",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7242",
+     "label": "Keep Previous and Next Buttons",
+     "heading": "DECLUTTER",
+     "help": "Ticked, this stays on screen while Home is decluttered. The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round buttons always go, so Keep Corner Bar keeps only what is playing, the queue and the sleep countdown.\nWhere: Home.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "toggle",
+     "key": "declutter_keep_chevrons",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
      "id": "7196",
      "label": "Keep Corner Bar",
      "heading": "DECLUTTER",

@@ -194,12 +194,30 @@ def test_seed_keeps_an_existing_setup():
     LABELS["Skin.String(bg_mode)"] = "image"
     h = _helper(recent=[])
     h._seed_bg_default()
-    check(not CALLS, "a chosen mode is kept on a fresh install")
+    check(not any("bg_mode" in c for c in CALLS), "a chosen mode is kept on a fresh install")
+    check(CALLS == ["Skin.SetBool(compact_posters)"], "a fresh install still starts on Compact posters")
+    del CALLS[:]
     LABELS.clear()
     h = _helper(recent=[], fresh=False)
     h._seed_bg_default()
     check(not CALLS, "an existing setup with Off is left on Off")
     check(not h._bg_seed_pending, "an existing setup is settled on the first live tick")
+
+
+def test_seed_compact_on_fresh_only():
+    """<summary>DEFAULT-COMPACT, 08/12/2026: a fresh install starts on Compact posters, once; an existing setup is left as it is.</summary>"""
+    del CALLS[:]
+    LABELS.clear()
+    SKIN_DIR[0] = "skin.functional"
+    h = _helper(recent=[])
+    h._seed_bg_default()
+    check(CALLS.count("Skin.SetBool(compact_posters)") == 1, "a fresh install is seeded to Compact")
+    h._seed_bg_default()
+    check(CALLS.count("Skin.SetBool(compact_posters)") == 1, "the Compact seeding runs once")
+    del CALLS[:]
+    h = _helper(recent=[], fresh=False)
+    h._seed_bg_default()
+    check("Skin.SetBool(compact_posters)" not in CALLS, "an existing box keeps its own poster shape")
 
 
 def test_seed_after_init_under_another_skin():
@@ -217,7 +235,8 @@ def test_seed_after_init_under_another_skin():
     LABELS["Skin.String(infobar_clearance_top)"] = "140"
     h = _helper(recent=[], fresh=True, init_skin="skin.estuary")
     h._seed_bg_default()
-    check(not CALLS, "a store the helper has run on before is kept although __init__ read another skin's")
+    check(not any("bg_mode" in c or "compact_posters" in c for c in CALLS),
+          "a store the helper has run on before is kept although __init__ read another skin's")
 
 
 def main():
@@ -225,7 +244,7 @@ def main():
     for test in (test_recent_empty_shows_random, test_recent_items_win,
                  test_empty_library_is_not_hammered,
                  test_seed_waits_for_live_skin, test_seed_keeps_an_existing_setup,
-                 test_seed_after_init_under_another_skin):
+                 test_seed_compact_on_fresh_only, test_seed_after_init_under_another_skin):
         print("running " + test.__name__)
         test()
     if FAILURES:

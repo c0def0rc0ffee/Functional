@@ -89,6 +89,8 @@ class Box:
             "Skin.HasSetting(%s)" % GATE: self.switch,
             "Player.HasVideo": self.video,
             "VideoPlayer.Content(livetv)": self.livetv,
+            # DECLUTTER-SPLIT: the one time carry over asks this from __init__.
+            "Skin.HasSetting(declutter_keep_captions)": False,
         }
         result = True
         for term in (t.strip() for t in text.split("+")):

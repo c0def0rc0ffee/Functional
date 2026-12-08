@@ -13,6 +13,13 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- Changed: Declutter's Keep Background Captions now keeps only the
+  caption text. The Add To List button beside it and the previous and
+  next buttons at the screen edges each have a Keep row of their own on
+  the Home Screen page. A box that kept the captions has both new rows
+  ticked once on update, so nothing it shows changes.
+- Changed: a fresh install starts the Gallery on the Compact (2:3)
+  poster shape. A box already set up keeps the shape it has.
 - New: Settings From a Browser, on the Add-ons page of Skin Settings.
   Scan the code or type the address shown under it on a phone or
   computer on the same network to see every skin setting as it is on the

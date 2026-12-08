@@ -4155,3 +4155,11 @@ msgstr ""
 msgctxt "#32094"
 msgid "Every skin setting with its help, on a page on a phone or computer on this network, where you can change them too. Plain HTTP: anyone here with the address can as well. Off after 30 minutes unused, never in a Kids or Adult profile. Off by default.[CR]Where: the address and code below."
 msgstr ""
+
+msgctxt "#32095"
+msgid "Keep Add To List Button"
+msgstr ""
+
+msgctxt "#32096"
+msgid "Keep Previous and Next Buttons"
+msgstr ""

@@ -157,11 +157,11 @@ class DelayChoices(unittest.TestCase):
 
 
 class HomePieces(unittest.TestCase):
-    """<summary>Each Home piece carries the fade with its own Keep setting.</summary>"""
+    """<summary>Each Home piece carries the fade with its own Keep setting, except BgCaptions, whose text and button fade apart inside BgCaption (see SplitCaptions).</summary>"""
 
     EXPECTED = {
-        "BgCaptions": "Skin.HasSetting(declutter_keep_captions)",
-        "BgStepButtons": "Skin.HasSetting(declutter_keep_captions)",
+        "BgCaptions": None,
+        "BgStepButtons": "Skin.HasSetting(declutter_keep_chevrons)",
         "HomeHero": "false",
         "HomeStatsColumn": "!Skin.HasSetting(declutter_drop_stats)",
         "HomeLogo": "Skin.HasSetting(declutter_keep_logo)",
@@ -188,10 +188,11 @@ class HomePieces(unittest.TestCase):
         self.assertIsNone(found["SkinBackground"])
 
     def test_keep_rows_toggle_the_same_settings(self):
-        """<summary>Rows 7192 to 7197 toggle the settings the pieces read, are greyed while off, and the clock and stats read as kept by default.</summary>"""
+        """<summary>Rows 7192 to 7197, 7241 and 7242 toggle the settings the pieces read, are greyed while off, and the clock and stats read as kept by default.</summary>"""
         rows = {"7192": "declutter_drop_clock", "7193": "declutter_drop_stats",
                 "7194": "declutter_keep_comingup", "7195": "declutter_keep_captions",
-                "7196": "declutter_keep_cornerbar", "7197": "declutter_keep_logo"}
+                "7196": "declutter_keep_cornerbar", "7197": "declutter_keep_logo",
+                "7241": "declutter_keep_addlist", "7242": "declutter_keep_chevrons"}
         for cid, setting in rows.items():
             row = control(cid)
             self.assertEqual(row.find("onclick").text, "Skin.ToggleSetting(%s)" % setting)
@@ -199,6 +200,98 @@ class HomePieces(unittest.TestCase):
             inverted = setting.startswith("declutter_drop_")
             self.assertEqual(row.find("selected").text.startswith("!"), inverted, cid)
         self.assertEqual(control("7191").find("enable").text, "Skin.HasSetting(declutter)")
+
+
+class SplitCaptions(unittest.TestCase):
+    """<summary>DECLUTTER-SPLIT, 08/12/2026: the caption text, its Add To List button and the previous and next buttons each keep on their own row.</summary>"""
+
+    def test_home_passes_each_its_own_condition(self):
+        """<summary>Home's BgCaptions passes caption_fade on keep_captions and add_fade on keep_addlist, both behind declutter_on.</summary>"""
+        incs = [i for i in root("Home.xml").iter("include") if i.get("content") == "BgCaptions"]
+        self.assertEqual(len(incs), 1)
+        params = {p.get("name"): p.get("value") for p in incs[0].findall("param")}
+        self.assertEqual(params, {
+            "caption_fade": "$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_captions)",
+            "add_fade": "$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_addlist)"})
+
+    def test_text_and_button_fade_apart(self):
+        """<summary>In BgCaption the label fades on caption_fade and the button on add_fade, and the grouplist itself carries neither.</summary>"""
+        cap = named("Includes_Home.xml", "include", "BgCaption")
+        defaults = {p.get("name"): p.get("default") for p in cap.findall("param")}
+        self.assertEqual((defaults.get("caption_fade"), defaults.get("add_fade")), ("false", "false"))
+        grouplist = cap.find("definition/control")
+        own = [i for i in grouplist.findall("include") if i.get("content") == "HomeCircleFade"]
+        self.assertEqual(own, [])
+        whens = {}
+        for child in grouplist.findall("control"):
+            for inc in child.findall("include"):
+                if inc.get("content") == "HomeCircleFade":
+                    whens[child.get("type")] = inc.find("param").get("value")
+        self.assertEqual(whens, {"label": "$PARAM[caption_fade]", "button": "$PARAM[add_fade]"})
+
+    def test_captions_pass_both_on_and_stage_passes_neither(self):
+        """<summary>BgCaptions hands both conditions to all five positions; the settings stage passes neither, so it never fades.</summary>"""
+        caps = named("Includes_Home.xml", "include", "BgCaptions")
+        rows = [i for i in caps.iter("include") if i.get("content") == "BgCaption"]
+        self.assertEqual(len(rows), 5)
+        for inc in rows:
+            params = {p.get("name"): p.get("value") for p in inc.findall("param")}
+            self.assertEqual(params.get("caption_fade"), "$PARAM[caption_fade]")
+            self.assertEqual(params.get("add_fade"), "$PARAM[add_fade]")
+        stage = [i for i in root("Includes_Home.xml").iter("include") if i.get("content") == "BgCaptions"]
+        self.assertTrue(stage)
+        for inc in stage:
+            names = {p.get("name") for p in inc.findall("param")}
+            self.assertFalse(names & {"caption_fade", "add_fade"})
+
+    def test_new_rows_have_help_and_no_preview(self):
+        """<summary>7241 and 7242 show the shared Keep help and sit in the no preview list.</summary>"""
+        help_xml = read(os.path.join(XML, "Includes_SettingsHelp.xml"))
+        for cid in ("7241", "7242"):
+            self.assertIn('<value condition="Control.HasFocus(%s)">$LOCALIZE[31981]</value>' % cid, help_xml)
+            self.assertIn("Control.HasFocus(%s)" % cid, named("Includes_SettingsHelp.xml", "expression", "settings_help_shown").text)
+            self.assertIn("Control.HasFocus(%s)" % cid, named("Includes_SettingsPreview.xml", "expression", "settings_preview_none").text)
+
+
+class SplitCarryOver(unittest.TestCase):
+    """<summary>A box that kept the captions before the split keeps the button and chevrons too, once.</summary>"""
+
+    def run_migration(self, kept_captions, marker=""):
+        """
+        <summary>Run _migrate_declutter_split against stubbed skin state.</summary>
+        <param name="kept_captions">Whether declutter_keep_captions reads set.</param>
+        <param name="marker">What Skin.String(declutter_split) reads.</param>
+        <returns>The builtins sent and the skin strings written, as two lists.</returns>
+        """
+        service = service_module()
+        sent, strings = [], []
+        xbmc = service.xbmc
+        saved = (xbmc.executebuiltin, xbmc.getInfoLabel, xbmc.getCondVisibility, service._set_skin_string)
+        try:
+            xbmc.executebuiltin = sent.append
+            xbmc.getInfoLabel = lambda label: marker if label == "Skin.String(declutter_split)" else ""
+            xbmc.getCondVisibility = lambda cond: kept_captions and cond == "Skin.HasSetting(declutter_keep_captions)"
+            service._set_skin_string = lambda key, value: strings.append((key, value))
+            object.__new__(service.FunctionalHelper)._migrate_declutter_split()
+        finally:
+            xbmc.executebuiltin, xbmc.getInfoLabel, xbmc.getCondVisibility, service._set_skin_string = saved
+        return sent, strings
+
+    def test_kept_captions_tick_both(self):
+        """<summary>Captions kept: both new rows are ticked and the marker written.</summary>"""
+        sent, strings = self.run_migration(True)
+        self.assertEqual(sent, ["Skin.SetBool(declutter_keep_addlist)", "Skin.SetBool(declutter_keep_chevrons)"])
+        self.assertEqual(strings, [("declutter_split", "done")])
+
+    def test_unkept_captions_only_mark(self):
+        """<summary>Captions not kept: nothing ticked, the marker still written.</summary>"""
+        sent, strings = self.run_migration(False)
+        self.assertEqual(sent, [])
+        self.assertEqual(strings, [("declutter_split", "done")])
+
+    def test_runs_once(self):
+        """<summary>With the marker present nothing is touched, even with the captions kept.</summary>"""
+        self.assertEqual(self.run_migration(True, marker="done"), ([], []))
 
 
 class StageUntouched(unittest.TestCase):

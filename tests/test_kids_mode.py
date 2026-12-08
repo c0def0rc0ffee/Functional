@@ -848,9 +848,9 @@ def test_profile_clean(service):
     exprs = {e.get("name"): (e.text or "").strip() for e in inc.iter("expression")}
     check(exprs.get("helper_ready") == "!String.IsEmpty(Window(home).Property(functional_ready))", "helper_ready expression")
     home_xml = open(os.path.join(XML, "Home.xml")).read()
-    check(home_xml.count("<visible>$EXP[helper_ready]</visible>") == 4
+    check(home_xml.count("<visible>$EXP[helper_ready]</visible>") == 5
           and "<visible>$EXP[engage_list_shown] + $EXP[helper_ready]</visible>" in home_xml,
-          "captions, hero, menu with its rows, the Continue tabs and Coming Up wait for the helper")
+          "captions, step buttons, hero, menu with its rows, the Continue tabs and Coming Up wait for the helper")
 
 
 def test_setup_login(service):

@@ -3396,6 +3396,7 @@ class FunctionalHelper(xbmc.Monitor):
         if not self._layout_seed_pending:
             self._bootstrap_layout_defaults()
             self._migrate_bg_mode()
+            self._migrate_declutter_split()
         _dlog("helper ready")
 
     def _migrate_bg_mode(self):
@@ -3416,11 +3417,34 @@ class FunctionalHelper(xbmc.Monitor):
             xbmc.executebuiltin("Skin.SetString(bg_mode,image)")
             _dlog("migrated bg_mode <- static image")
 
+    def _migrate_declutter_split(self):
+        """
+        <summary>
+        DECLUTTER-SPLIT, 08/12/2026: one time carry over when Keep Background
+        Captions stopped keeping the Add To List button and the previous and
+        next buttons, which now have Keep rows of their own.
+        </summary>
+        <remarks>
+        A box that kept the captions ticks both new rows, so nothing it shows
+        changes until it chooses. The declutter_split marker is written
+        whatever the captions setting, so a later tick of Keep Background
+        Captions is never taken for an old setup.
+        </remarks>
+        """
+        if xbmc.getInfoLabel("Skin.String(declutter_split)"):
+            return
+        if xbmc.getCondVisibility("Skin.HasSetting(declutter_keep_captions)"):
+            xbmc.executebuiltin("Skin.SetBool(declutter_keep_addlist)")
+            xbmc.executebuiltin("Skin.SetBool(declutter_keep_chevrons)")
+            _dlog("declutter split: kept captions, so the button and chevrons are kept")
+        _set_skin_string("declutter_split", "done")
+
     def _seed_bg_default(self):
         """
         <summary>
         BG-DEFAULT: on a fresh install, start the background on Recently
-        Watched rather than Off, once this skin is the live one.
+        Watched rather than Off, and the Gallery on the Compact poster shape
+        (DEFAULT-COMPACT), once this skin is the live one.
         </summary>
         <remarks>
         The helper starts when the add-on is enabled, which on a zip install
@@ -3434,9 +3458,12 @@ class FunctionalHelper(xbmc.Monitor):
         existing setup keeps whatever it had, Off included, because Off
         and never set are the same empty string. The legacy migration in
         _migrate_bg_mode ran first and wins if it set anything. When
-        __init__ ran under another skin it held the clearance bootstrap and
-        that migration back, so neither wrote into the other skin's
-        strings, and both run here instead, on this skin's store.
+        __init__ ran under another skin it held the clearance bootstrap,
+        that migration and _migrate_declutter_split back, so none wrote
+        into the other skin's strings, and all three run here instead, on
+        this skin's store. A fresh install is seeded to Compact posters
+        before bg_mode is looked at, so a mode the legacy migration set
+        does not stop that seeding.
         </remarks>
         """
         if not self._bg_seed_pending:
@@ -3454,7 +3481,14 @@ class FunctionalHelper(xbmc.Monitor):
             self._layout_seed_pending = False
             self._bootstrap_layout_defaults()
             self._migrate_bg_mode()
-        if not fresh or xbmc.getInfoLabel("Skin.String(bg_mode)"):
+            self._migrate_declutter_split()
+        if not fresh:
+            return
+        # DEFAULT-COMPACT, 08/12/2026: a fresh install starts the Gallery
+        # on the Compact (2:3) poster shape; an existing box keeps its own.
+        xbmc.executebuiltin("Skin.SetBool(compact_posters)")
+        _dlog("fresh install: compact_posters seeded on")
+        if xbmc.getInfoLabel("Skin.String(bg_mode)"):
             return
         _set_skin_string("bg_mode", "recent")
         _dlog("fresh install: bg_mode seeded to recent")
