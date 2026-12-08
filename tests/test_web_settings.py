@@ -228,6 +228,65 @@ class SiteTests(unittest.TestCase):
         self.assertIn("c.tagName==='H3'", find)
         self.assertIn("h3.hidden=!any", find)
 
+    def test_find_box_and_status_are_pinned(self):
+        """
+        <summary>The find box, the Pages button and the status line sit in one bar that stays at the top of the screen.</summary>
+        <remarks>Page text only: the script is not run here.</remarks>
+        """
+        page = web_settings.PAGE
+        bar = page[page.index('<div class="bar" id="bar">'):page.index('<div class="wrap">')]
+        for part in ('<label for="find" class="vh">Find a setting</label>',
+                     '<input id="find" type="search" autocomplete="off" placeholder="Find a setting">',
+                     '<button id="menu" class="act" type="button" aria-expanded="false" aria-controls="pagesnav">',
+                     '<p id="status" role="status" aria-live="polite">', '<p id="found" role="status" aria-live="polite">'):
+            self.assertIn(part, bar)
+        self.assertIn(".bar{position:sticky;top:0;", page)
+        # a jump or a focused control stops below the bar, whose height the script measures
+        self.assertIn("html{scroll-padding-top:calc(var(--bar) + 8px)}", page)
+        self.assertIn("style.setProperty('--bar'", page)
+        self.assertIn('<nav id="pagesnav" aria-label="Settings pages">', page)
+
+    def test_narrow_screen_shows_one_page_and_a_menu(self):
+        """
+        <summary>Below 760 pixels wide, or 520 high for a phone held sideways, the page list is a menu opened by the Pages button and only the chosen page is shown, except while a search is on.</summary>
+        <remarks>Page text only: the script is not run here. The wide layout keeps every page in one column, so the rules sit inside the narrow media block.</remarks>
+        """
+        page = web_settings.PAGE
+        block = "@media (max-width:760px),(max-height:520px){"
+        wide, narrow = page[:page.index(block)], page[page.index(block):]
+        narrow = narrow[:narrow.index("</style>")]
+        for rule in ("#menu{display:block}", "nav{display:none;position:fixed;", "nav.open{display:block}",
+                     "#list:not(.finding) section.off{display:none}", "#pages li[hidden]{display:block!important}"):
+            self.assertIn(rule, narrow)
+        self.assertIn("#menu{display:none;", wide)
+        self.assertNotIn("section.off", wide)
+        self.assertIn("window.matchMedia('(max-width:760px),(max-height:520px)')", page)
+        # the all is well line gives its room to the settings on a small screen, and stays for a screen reader
+        self.assertIn("#status.quiet{position:absolute;width:1px;height:1px;", narrow)
+        self.assertIn("statusEl.classList.toggle('quiet',text==='Up to date.')", page)
+        mark = page[page.index(" function mark(){"):]
+        mark = mark[:mark.index("\n }\n")]
+        self.assertIn("classList.toggle('finding',finding)", mark)
+        self.assertIn("narrow.matches&&!finding&&a.parentNode.dataset.page===cur", mark)
+        self.assertIn("setAttribute('aria-current','true')", mark)
+        pick = page[page.index(" function pick(key,go){"):]
+        pick = pick[:pick.index("\n }\n")]
+        self.assertIn("sec.classList.toggle('off',sec.id!=='page-'+key)", pick)
+        self.assertIn("head.focus({preventScroll:true}); head.scrollIntoView();", pick)
+        self.assertIn("foundEl.textContent='Search cleared.'", pick)
+        # the heading keeps the page's focus ring, and a wide screen goes to the page a reload names
+        self.assertNotIn("h2:focus{outline:none}", page)
+        self.assertIn("if(known&&!narrow.matches){document.getElementById('h-'+want).scrollIntoView();}", page)
+        menu = page[page.index(" function menu(open){"):]
+        menu = menu[:menu.index("\n }\n")]
+        self.assertIn("open=!!open&&narrow.matches", menu)
+        self.assertIn("setAttribute('aria-expanded',open?'true':'false')", menu)
+        self.assertIn("ev.key==='Escape'", page)
+        # every page, Export and import included, goes into the list the same way
+        self.assertIn("link(nav,page.key,page.label);", page)
+        self.assertIn("link(nav,'move','Export and import');", page)
+        self.assertEqual(page.count("h.tabIndex=-1"), 2)
+
 
 class ServerTests(unittest.TestCase):
     """<summary>The routes on a real server bound to loopback.</summary>"""

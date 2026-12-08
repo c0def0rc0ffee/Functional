@@ -681,28 +681,34 @@ PAGE = """<!doctype html>
 <meta name="referrer" content="no-referrer">
 <title>Functional: Skin Settings</title>
 <style nonce="@@NONCE@@">
-:root{--accent:#1E88E5;--bg:#101418;--panel:#181c22;--line:#2c323a;--text:#ECEFF1;--dim:#B0B8C0}
+:root{--accent:#1E88E5;--bg:#101418;--panel:#181c22;--line:#2c323a;--text:#ECEFF1;--dim:#B0B8C0;--bar:110px;--menutop:110px}
+html{scroll-padding-top:calc(var(--bar) + 8px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
 a{color:var(--text)}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:0;background:var(--panel);padding:8px 12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip:focus{left:8px;top:8px;z-index:2}
+.skip:focus{left:8px;top:8px;z-index:4}
 header{padding:16px 20px;border-bottom:4px solid var(--accent)}
 h1{font-size:1.35em;margin:0}
 #notice{margin:6px 0 0;color:var(--dim)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 20px}
+.barrow{display:flex;align-items:center;gap:8px 12px}
+.barline{display:flex;flex-wrap:wrap;gap:0 16px;font-size:.9em}
 #status{margin:6px 0 0;min-height:1.4em}
+#menu{display:none;flex:0 1 auto;max-width:55%;padding:6px 12px;line-height:1.2;text-align:left}
+#menu::after{content:'';display:inline-block;margin-left:8px;vertical-align:middle;border:6px solid transparent;border-top-color:currentColor;border-bottom-width:0}
+#menu[aria-expanded=true]::after{border-top-width:0;border-bottom:6px solid currentColor}
 .wrap{display:flex;align-items:flex-start}
-nav{position:sticky;top:0;flex:0 0 230px;padding:16px 12px;max-height:100vh;overflow:auto}
+nav{position:sticky;top:var(--bar);flex:0 0 230px;padding:16px 12px;max-height:calc(100vh - var(--bar));overflow:auto}
 nav ul{list-style:none;margin:0;padding:0}
 nav a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none}
 nav a:hover{background:var(--panel)}
 main{flex:1;min-width:0;padding:16px 20px 60px}
-label[for=find]{display:block;font-weight:600;margin-bottom:6px}
-#find{width:100%;max-width:520px;font:inherit;padding:10px 12px;border-radius:8px;border:2px solid var(--dim);background:var(--panel);color:var(--text)}
+#find{flex:1 1 9em;min-width:0;max-width:520px;min-height:44px;font:inherit;padding:10px 12px;border-radius:8px;border:2px solid var(--dim);background:var(--panel);color:var(--text)}
 #find::placeholder{color:var(--dim);opacity:1}
-#found{margin:8px 0 0;color:var(--dim);min-height:1.4em}
+#found{margin:6px 0 0;color:var(--dim)}
 h2{font-size:1.25em;margin:28px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--line)}
 h3{font-size:.95em;letter-spacing:.04em;color:var(--dim);margin:18px 0 6px}
 .pagehelp{color:var(--dim);margin:4px 0 8px}
@@ -726,21 +732,39 @@ form.ctl{flex-wrap:wrap}
 .msg.bad{color:#FFB4A9}
 [hidden]{display:none!important}
 #list.waiting .row:not(.move) .ctl,#list.waiting .row:not(.move) .value{visibility:hidden}
-@media (max-width:760px){.wrap{display:block}nav{position:static;max-height:none;padding:8px 12px}nav ul{display:flex;flex-wrap:wrap;gap:4px}main{padding:8px 12px 60px}}
+@media (max-width:760px),(max-height:520px){.wrap{display:block}header{padding:12px}.bar{padding:8px 12px}main{padding:0 12px 60px}
+#menu{display:block}
+#status,#found{margin:4px 0 0;min-height:0}
+#status.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+nav{display:none;position:fixed;z-index:3;top:var(--menutop);left:0;right:0;bottom:0;max-height:none;padding:8px 12px;background:var(--bg)}
+nav.open{display:block}
+nav a{min-height:44px;border-left:6px solid transparent}
+nav a[aria-current]{background:var(--panel);border-left-color:var(--accent);font-weight:600}
+#pages li[hidden]{display:block!important}
+body.menuopen{overflow:hidden}
+#list:not(.finding) section.off{display:none}
+h2{margin-top:16px}}
 </style></head><body>
 <a class="skip" href="#settings">Skip to the settings</a>
 <header>
 <h1>Skin Settings</h1>
 <p id="notice">Shown as they are on the TV right now. Switches and choices change on the TV as soon as you pick them; text changes when you press Save.</p>
-<p id="status" role="status" aria-live="polite">Loading.</p>
 <p id="saved" class="vh" role="status" aria-live="polite"></p>
 </header>
-<div class="wrap">
-<nav aria-label="Settings pages"><ul id="pages"></ul></nav>
-<main id="settings" tabindex="-1">
-<label for="find">Find a setting</label>
-<input id="find" type="search" autocomplete="off" placeholder="clock, sleep, dim">
+<div class="bar" id="bar">
+<div class="barrow">
+<label for="find" class="vh">Find a setting</label>
+<input id="find" type="search" autocomplete="off" placeholder="Find a setting">
+<button id="menu" class="act" type="button" aria-expanded="false" aria-controls="pagesnav">Pages</button>
+</div>
+<div class="barline">
+<p id="status" role="status" aria-live="polite">Loading.</p>
 <p id="found" role="status" aria-live="polite"></p>
+</div>
+</div>
+<div class="wrap">
+<nav id="pagesnav" aria-label="Settings pages"><ul id="pages"></ul></nav>
+<main id="settings" tabindex="-1">
 <div id="list" class="waiting" aria-busy="true"></div>
 </main>
 </div>
@@ -751,6 +775,9 @@ form.ctl{flex-wrap:wrap}
  'use strict';
  var token=@@TOKEN@@, map=null, rows={}, timer=null, dead=false, last=null;
  var statusEl=document.getElementById('status'), savedEl=document.getElementById('saved');
+ var cur=null, barEl=document.getElementById('bar'), findEl=document.getElementById('find');
+ var menuBtn=document.getElementById('menu'), navEl=document.getElementById('pagesnav');
+ var narrow=window.matchMedia('(max-width:760px),(max-height:520px)');
  /** <summary>Builds a settings route address carrying the page's token.</summary>
   *  <param name="path">The route under /settings/, such as state.</param>
   *  <returns>The address to fetch.</returns> */
@@ -762,8 +789,9 @@ form.ctl{flex-wrap:wrap}
   *  <returns>The new element.</returns> */
  function el(tag,cls,text){var e=document.createElement(tag);if(cls){e.className=cls;}if(text!=null){e.textContent=text;}return e;}
  /** <summary>Shows a line in the status bar, only when it differs, so a screen reader is not told it twice.</summary>
+  *  <remarks>The line that says all is well is marked quiet: a small screen keeps it for a screen reader and gives its room to the settings.</remarks>
   *  <param name="text">The line to show.</param> */
- function say(text){if(statusEl.textContent!==text){statusEl.textContent=text;}}
+ function say(text){if(statusEl.textContent!==text){statusEl.textContent=text;}statusEl.classList.toggle('quiet',text==='Up to date.');}
  /** <summary>Stops the page for good: no more polling, every control greyed, and a line saying why.</summary>
   *  <param name="text">The line to show.</param> */
  function stop(text){dead=true;if(timer){clearTimeout(timer);}say(text);
@@ -785,13 +813,65 @@ form.ctl{flex-wrap:wrap}
   for(var i=0;i<row.values.length;i++){if(row.values[i].value===value){return row.values[i].label;}}
   return value===''&&row.empty_label?row.empty_label:value;
  }
+ /** <summary>Tells the style sheet how tall the pinned bar is, so a jump or a focused control never lands underneath it.</summary> */
+ function measure(){document.documentElement.style.setProperty('--bar',Math.ceil(barEl.getBoundingClientRect().height)+'px');}
+ /** <summary>Tells the style sheet where the pinned bar ends on screen, which is where the open page menu starts.</summary> */
+ function place(){document.documentElement.style.setProperty('--menutop',Math.round(barEl.getBoundingClientRect().bottom)+'px');}
+ /** <summary>Opens or closes the page menu a narrow screen shows in place of the side list.</summary>
+  *  <remarks>Open, it covers the page below the bar and the page behind does not scroll. It never opens on a wide screen, where the list is always in view.</remarks>
+  *  <param name="open">True to open it.</param> */
+ function menu(open){
+  open=!!open&&narrow.matches;
+  if(open){place();}
+  navEl.classList.toggle('open',open); document.body.classList.toggle('menuopen',open);
+  menuBtn.setAttribute('aria-expanded',open?'true':'false');
+  if(open){var a=navEl.querySelector('a[aria-current]')||navEl.querySelector('a'); if(a){a.focus();}}
+ }
+ /** <summary>Marks the page in view in the menu and on its button, and tells the list whether a search is on.</summary>
+  *  <remarks>Only a narrow or short screen shows one page at a time, so only there is a page marked as the current one. While a search is on every page with a match is shown, so none is.</remarks> */
+ function mark(){
+  var finding=!!findEl.value.trim(), label=null;
+  document.getElementById('list').classList.toggle('finding',finding);
+  Array.prototype.forEach.call(document.querySelectorAll('#pages a'),function(a){
+   var on=narrow.matches&&!finding&&a.parentNode.dataset.page===cur;
+   if(on){a.setAttribute('aria-current','true');label=a.textContent;}else{a.removeAttribute('aria-current');}
+  });
+  // the button shows the page's name alone, to fit; its spoken name says what it is as well
+  var text=label||'Pages';
+  if(menuBtn.textContent!==text){menuBtn.textContent=text;menuBtn.setAttribute('aria-label',label?'Pages, showing '+label:'Pages');}
+ }
+ /** <summary>Makes one page the page in view: on a narrow screen the others are put away.</summary>
+  *  <param name="key">The page's key, move for Export and import.</param>
+  *  <param name="go">True when someone chose it: the menu closes, a search on a narrow screen is cleared, and the page's heading is scrolled to and focused.</param> */
+ function pick(key,go){
+  var head=document.getElementById('h-'+key);
+  if(!head){return;}
+  cur=key;
+  Array.prototype.forEach.call(document.querySelectorAll('#list section'),function(sec){sec.classList.toggle('off',sec.id!=='page-'+key);});
+  var foundEl=document.getElementById('found'), cleared=go&&narrow.matches&&!!findEl.value;
+  if(cleared){findEl.value='';findEl.dispatchEvent(new Event('input'));foundEl.textContent='Search cleared.';}
+  else if(foundEl.textContent==='Search cleared.'){foundEl.textContent='';}
+  mark();
+  if(!go){return;}
+  menu(false);
+  history.replaceState(null,'','#page-'+key);
+  head.focus({preventScroll:true}); head.scrollIntoView();
+ }
+ /** <summary>Adds one entry to the page list.</summary>
+  *  <param name="nav">The page list.</param>
+  *  <param name="key">The page's key.</param>
+  *  <param name="label">The page's name.</param> */
+ function link(nav,key,label){
+  var li=el('li'), a=el('a',null,label); li.dataset.page=key; a.href='#page-'+key; li.appendChild(a); nav.appendChild(li);
+  a.addEventListener('click',function(ev){ev.preventDefault();pick(key,true);});
+ }
  /** <summary>Builds the page list and one row per setting from the map, with the control each kind of setting needs, then the export and import section.</summary> */
  function build(){
   var nav=document.getElementById('pages'), list=document.getElementById('list');
   map.pages.forEach(function(page){
-   var li=el('li'), a=el('a',null,page.label); li.dataset.page=page.key; a.href='#page-'+page.key; li.appendChild(a); nav.appendChild(li);
+   link(nav,page.key,page.label);
    var sec=el('section'); sec.id='page-'+page.key; sec.setAttribute('aria-labelledby','h-'+page.key);
-   var h=el('h2',null,page.label); h.id='h-'+page.key; sec.appendChild(h);
+   var h=el('h2',null,page.label); h.id='h-'+page.key; h.tabIndex=-1; sec.appendChild(h);
    if(page.help){sec.appendChild(el('p','pagehelp',page.help));}
    var heading=null;
    page.rows.forEach(function(row){
@@ -841,6 +921,11 @@ form.ctl{flex-wrap:wrap}
    list.appendChild(sec);
   });
   buildMove(nav,list);
+  // a reload keeps the page that was in view; anything else starts on the first
+  var want=location.hash.indexOf('#page-')===0?location.hash.slice(6):'';
+  var known=!!document.getElementById('h-'+want);
+  pick(known?want:map.pages[0].key,false);
+  if(known&&!narrow.matches){document.getElementById('h-'+want).scrollIntoView();}
  }
  /** <summary>Posts a JSON body with the token to a settings route.</summary>
   *  <param name="path">The route.</param>
@@ -870,9 +955,9 @@ form.ctl{flex-wrap:wrap}
   *  <param name="nav">The page list to add the section's entry to.</param>
   *  <param name="list">The element the sections go in.</param> */
  function buildMove(nav,list){
-  var li=el('li'), a=el('a',null,'Export and import'); li.dataset.page='move'; a.href='#page-move'; li.appendChild(a); nav.appendChild(li);
+  link(nav,'move','Export and import');
   var sec=el('section'); sec.id='page-move'; sec.setAttribute('aria-labelledby','h-move');
-  var h=el('h2',null,'Export and import'); h.id='h-move'; sec.appendChild(h);
+  var h=el('h2',null,'Export and import'); h.id='h-move'; h.tabIndex=-1; sec.appendChild(h);
   sec.appendChild(el('p','pagehelp','Save every setting this page can change as a file, then load it on this box or another. The Radarr key, Kids and Adult, and the settings changed only on the TV are never in the file.'));
   // class move: the search neither hides it nor counts it as a setting
   var box=el('div','row move'), r={row:{label:'Import',kind:'move'},msg:el('p','msg'),busy:false}, doc=null, seq=0;
@@ -1101,7 +1186,8 @@ form.ctl{flex-wrap:wrap}
     else{say('Could not reach the TV. Trying again.');timer=setTimeout(poll,4000);}});
  }
  /** <summary>Shows only the rows that hold every word typed in the find box, with their pages, and says how many are shown.</summary>
-  *  <remarks>A heading inside a page is hidden too when none of the rows under it, up to the next heading, are shown.</remarks> */
+  *  <remarks>A heading inside a page is hidden too when none of the rows under it, up to the next heading, are shown.
+  *  A search looks through every page, on a narrow screen too, and the list is brought back up under the pinned bar when it has scrolled behind it.</remarks> */
  document.getElementById('find').addEventListener('input',function(){
   var words=this.value.toLowerCase().split(/\\s+/).filter(Boolean);
   Object.keys(rows).forEach(function(id){
@@ -1120,8 +1206,29 @@ form.ctl{flex-wrap:wrap}
    sec.hidden=words.length>0&&n===0;
    var li=document.querySelector('#pages li[data-page="'+sec.id.slice(5)+'"]'); if(li){li.hidden=sec.hidden;}
   });
-  document.getElementById('found').textContent=!words.length?'':(shown===0?'No settings match.':(shown===1?'1 setting shown.':shown+' settings shown.'));
+  mark();
+  var listEl=document.getElementById('list');
+  if(listEl.getBoundingClientRect().top<barEl.getBoundingClientRect().bottom){listEl.scrollIntoView();}
+  document.getElementById('found').textContent=!words.length?'':(shown===0?'No settings match. Try another word, or clear the box.':(shown===1?'1 setting shown.':shown+' settings shown.'));
  });
+ menuBtn.addEventListener('click',function(){menu(!navEl.classList.contains('open'));});
+ // Escape closes the menu and hands focus back to its button
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&navEl.classList.contains('open')){menu(false);menuBtn.focus();}});
+ // focus moving out of the open menu, other than to its button, closes it, so nothing behind it takes focus unseen
+ navEl.addEventListener('focusout',function(ev){
+  if(navEl.classList.contains('open')&&ev.relatedTarget&&ev.relatedTarget!==menuBtn&&!navEl.contains(ev.relatedTarget)){menu(false);}
+ });
+ window.addEventListener('scroll',function(){if(navEl.classList.contains('open')){place();}},{passive:true});
+ // a page address typed or followed by hand is honoured as a choice from the menu is
+ window.addEventListener('hashchange',function(){
+  var key=location.hash.indexOf('#page-')===0?location.hash.slice(6):'';
+  if(key&&key!==cur){pick(key,true);}
+ });
+ /** <summary>Follows the screen between narrow and wide: the menu closes, the current page mark is put right, and a wide screen is scrolled to the page that was in view.</summary> */
+ function turned(){menu(false);mark();measure();if(!narrow.matches&&cur){document.getElementById('h-'+cur).scrollIntoView();}}
+ if(narrow.addEventListener){narrow.addEventListener('change',turned);}else{narrow.addListener(turned);}
+ if(window.ResizeObserver){new ResizeObserver(measure).observe(barEl);}else{window.addEventListener('resize',measure);}
+ measure();
  get('map').then(function(m){map=m;build();poll();},
   function(e){stop(e==='gone'?'This page has closed. Turn Settings From a Browser on again on the TV and use the new code.':'Could not reach the TV.');});
 })();
