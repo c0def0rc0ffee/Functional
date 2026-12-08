@@ -725,6 +725,7 @@ form.ctl{flex-wrap:wrap}
 .ctl button,.act{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--text);background:var(--panel);color:var(--text);cursor:pointer}
 .msg.bad{color:#FFB4A9}
 [hidden]{display:none!important}
+#list.waiting .row:not(.move) .ctl,#list.waiting .row:not(.move) .value{visibility:hidden}
 @media (max-width:760px){.wrap{display:block}nav{position:static;max-height:none;padding:8px 12px}nav ul{display:flex;flex-wrap:wrap;gap:4px}main{padding:8px 12px 60px}}
 </style></head><body>
 <a class="skip" href="#settings">Skip to the settings</a>
@@ -740,7 +741,7 @@ form.ctl{flex-wrap:wrap}
 <label for="find">Find a setting</label>
 <input id="find" type="search" autocomplete="off" placeholder="clock, sleep, dim">
 <p id="found" role="status" aria-live="polite"></p>
-<div id="list"></div>
+<div id="list" class="waiting" aria-busy="true"></div>
 </main>
 </div>
 <script nonce="@@NONCE@@">
@@ -1006,6 +1007,8 @@ form.ctl{flex-wrap:wrap}
   *  <param name="state">The state from /settings/state.</param> */
  function show(state){
   last=state;
+  var list=document.getElementById('list');
+  if(list.classList.contains('waiting')){list.classList.remove('waiting');list.removeAttribute('aria-busy');}
   document.documentElement.style.setProperty('--accent',state.accent);
   Object.keys(rows).forEach(function(id){showRow(rows[id],state.rows[id]||{});});
  }
@@ -1097,6 +1100,8 @@ form.ctl{flex-wrap:wrap}
    function(e){if(e==='gone'){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');}
     else{say('Could not reach the TV. Trying again.');timer=setTimeout(poll,4000);}});
  }
+ /** <summary>Shows only the rows that hold every word typed in the find box, with their pages, and says how many are shown.</summary>
+  *  <remarks>A heading inside a page is hidden too when none of the rows under it, up to the next heading, are shown.</remarks> */
  document.getElementById('find').addEventListener('input',function(){
   var words=this.value.toLowerCase().split(/\\s+/).filter(Boolean);
   Object.keys(rows).forEach(function(id){
@@ -1105,6 +1110,12 @@ form.ctl{flex-wrap:wrap}
   });
   var shown=0;
   document.querySelectorAll('#list section').forEach(function(sec){
+   var h3=null, any=false;
+   Array.prototype.forEach.call(sec.children,function(c){
+    if(c.tagName==='H3'){if(h3){h3.hidden=!any;}h3=c;any=false;}
+    else if(c.classList.contains('row')&&!c.hidden){any=true;}
+   });
+   if(h3){h3.hidden=!any;}
    var n=sec.querySelectorAll('.row:not(.move):not([hidden])').length; shown+=n;
    sec.hidden=words.length>0&&n===0;
    var li=document.querySelector('#pages li[data-page="'+sec.id.slice(5)+'"]'); if(li){li.hidden=sec.hidden;}

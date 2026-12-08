@@ -205,6 +205,29 @@ class SiteTests(unittest.TestCase):
         self.assertIn("textContent", page)
         self.assertIn('lang="en-GB"', page)
 
+    def test_page_hides_values_until_the_box_answers(self):
+        """
+        <summary>Until the first state arrives the rows' values and controls are hidden, so no default reads as the TV's value.</summary>
+        <remarks>Page text only: the script is not run here. The live walk checks it in a browser.</remarks>
+        """
+        page = web_settings.PAGE
+        self.assertIn('<div id="list" class="waiting" aria-busy="true"></div>', page)
+        self.assertIn("#list.waiting .row:not(.move) .ctl,#list.waiting .row:not(.move) .value{visibility:hidden}", page)
+        show = page[page.index(" function show(state){"):]
+        show = show[:show.index("\n }\n")]
+        self.assertIn("list.classList.remove('waiting')", show)
+        self.assertIn("removeAttribute('aria-busy')", show)
+
+    def test_search_hides_empty_headings(self):
+        """
+        <summary>The find box hides a heading inside a page when no row under it is shown.</summary>
+        <remarks>Page text only: the script is not run here.</remarks>
+        """
+        page = web_settings.PAGE
+        find = page[page.index("getElementById('find').addEventListener"):]
+        self.assertIn("c.tagName==='H3'", find)
+        self.assertIn("h3.hidden=!any", find)
+
 
 class ServerTests(unittest.TestCase):
     """<summary>The routes on a real server bound to loopback.</summary>"""
