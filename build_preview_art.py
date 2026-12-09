@@ -87,7 +87,15 @@ GALLERY, INFOBAR_LEFT, INFOBAR_RIGHT = (0, 0, 1920, 1080), (0, 960, 640, 120), (
 # sets how many posters a gallery row holds; the next episode card being on
 # keeps Skip Credits off, so it is off for the run)
 # (COLOUR-THEMES: the colour set too, so every picture shows the default colours)
-BASELINE = ("small_cols", "next_card", "colour_theme")
+# (THEMES: the Theme, Font, Text Size and Selector rows too, so every other
+# picture shows Off; LOOK_STRINGS)
+LOOK_STRINGS = ("look", "look_font", "look_size", "look_selector")
+BASELINE = ("small_cols", "next_card", "colour_theme") + LOOK_STRINGS
+# THEMES: seconds to wait, sending nothing, after a theme row changes. The
+# helper then sets the texture theme, colours and font set one at a time,
+# 12 seconds apart (service.py LOOK-RELOAD), each a skin reload, and Kodi
+# 21.3 has crashed on a key arriving mid reload (seen 07/12 and 08/12/2026).
+LOOK_WAIT = 50
 OSD = (0, 740, 1920, 340)
 # The first tiles of the gallery, near enough for a badge to read at panel size.
 BADGES = (0, 0, 880, 496)
@@ -161,6 +169,20 @@ PICTURES = [
     # the default blue accent Auto changes nothing and the pair would be alike
     {"row": "7333", "setting": "accent_text", "kind": "picker", "values": ["", "auto"], "screen": "powermenu", "crop": (560, 240, 800, 450), "shows": {"": [("accent_color", "amber")], "auto": [("accent_color", "amber")]}},
     {"row": "7208", "setting": "filter_debug", "kind": "toggle", "screen": "sample", "crop": GALLERY},
+    # THEMES (08/12/2026): the Themes page on the sample gallery, where the
+    # lettering, its size and the selector behind the focused poster all
+    # show. "wait" holds every key until the helper's reloads are done.
+    # Under Off, Theme's Choice is Noto Sans at Normal with Plain, so those
+    # pairs look the same. Your Own Picture is pictured with the skin's own
+    # logo, never a picture from this machine.
+    {"row": "7244", "setting": "look", "kind": "picker", "values": ["", "comic"], "screen": "sample", "crop": GALLERY, "wait": LOOK_WAIT},
+    {"row": "7245", "setting": "look_font", "kind": "picker", "values": ["", "noto", "comic"], "screen": "sample", "crop": GALLERY,
+     "wait": LOOK_WAIT, "alike": [("", "noto")]},
+    {"row": "7246", "setting": "look_size", "kind": "picker", "values": ["", "smaller", "normal", "larger", "largest"], "screen": "sample",
+     "crop": GALLERY, "wait": LOOK_WAIT, "alike": [("", "normal")]},
+    {"row": "7247", "setting": "look_selector", "kind": "picker", "values": ["", "plain", "burst", "hearts", "planes", "own"], "screen": "sample",
+     "crop": (0, 0, 960, 540), "wait": LOOK_WAIT, "alike": [("", "plain")],
+     "shows": {"own": [("look_selector_file", "special://skin/media/logo.png")]}},
 ]
 
 
@@ -667,6 +689,9 @@ def main(argv):
     """
     <summary>Makes the pictures for every row, or the rows named on the command line.</summary>
     <param name="argv">Command line arguments after the script name.</param>
+    <remarks>THEMES: when this Kodi has a theme on, the run waits LOOK_WAIT
+    seconds after resetting it, sending nothing, while the helper reloads
+    the skin back to Off.</remarks>
     """
     if "--list" in argv:
         for e in PICTURES:
@@ -711,6 +736,9 @@ def main(argv):
         kodi.builtin("Skin.SetString(home_background,%s)" % backdrop)
         kodi.builtin("Skin.SetString(bg_mode,image)")
         time.sleep(2)
+        if any(snapshot.get(s, ("string", ""))[1] for s in LOOK_STRINGS):
+            print("this Kodi has a theme on; waiting %d s for the helper to put it back to Off" % LOOK_WAIT)
+            time.sleep(LOOK_WAIT)
         for entry in wanted:
             setting, kind = entry["setting"], "bool" if entry["kind"] == "toggle" else "string"
             touched.add(setting)
@@ -730,6 +758,8 @@ def main(argv):
                 if entry.get("reload"):
                     kodi.builtin("ReloadSkin()")
                     time.sleep(4)
+                if entry.get("wait"):
+                    time.sleep(entry["wait"])
                 show(kodi, entry["screen"], chapters if entry["screen"] == "osdchapters" else badge_clip if entry["screen"] == "startbadge" else still if entry["screen"] in ("skippill", "skippillcredits") else clip, entry.get("settle", 1.5), entry.get("item", 1))
                 shot = os.path.join(work, "shot.png")
                 if not kodi.screenshot(shot):
@@ -748,6 +778,8 @@ def main(argv):
             # later pictures then show the wrong thing or nothing at all
             for other in [setting] + [o for shown in entry.get("shows", {}).values() for o, *_ in shown]:
                 kodi.builtin("Skin.Reset(%s)" % other)
+            if entry.get("wait"):
+                time.sleep(entry["wait"])  # the reset reloads too
     finally:
         # the sleep timer disarmed and the player stopped first, so a failure
         # in the restores cannot leave either running; then every touched

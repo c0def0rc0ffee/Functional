@@ -122,13 +122,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="274" width="150">
+				<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9361)"/><param name="border" value="20"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>148</width>
 					<height>218</height>
 					<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-					<visible>Control.HasFocus(9361)</visible>
+					<visible>[Control.HasFocus(9361)] + !$EXP[SelectorPicture]</visible>
 				</control>
 				<control type="image">
 					<left>4</left>
@@ -227,13 +228,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="274" width="150">
+				<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9362)"/><param name="border" value="20"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>148</width>
 					<height>218</height>
 					<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-					<visible>Control.HasFocus(9362)</visible>
+					<visible>[Control.HasFocus(9362)] + !$EXP[SelectorPicture]</visible>
 				</control>
 				<control type="image">
 					<left>4</left>

@@ -44,7 +44,7 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
 			<onclick>SettingsLevelChange</onclick>
@@ -52,7 +52,7 @@
 			<onright>5</onright>
 			<onup>3</onup>
 			<ondown>3</ondown>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<!-- No radio indicator: cycles the settings level, shown as text. -->
 		</control>
@@ -113,11 +113,11 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus />
 		</control>
 
@@ -128,11 +128,11 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 		</control>
 
@@ -143,11 +143,11 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<textureradioonfocus colordiffuse="white">dot.png</textureradioonfocus>
 			<textureradioonnofocus colordiffuse="$VAR[AccentColor]">dot.png</textureradioonnofocus>
@@ -162,12 +162,12 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
 			<reverse>true</reverse>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<textureup colordiffuse="text">icons/prev.png</textureup>
 			<textureupfocus colordiffuse="white">icons/prev.png</textureupfocus>
@@ -189,13 +189,13 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
 			<sliderwidth>400</sliderwidth>
 			<sliderheight>20</sliderheight>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<texturesliderbar colordiffuse="line">white.png</texturesliderbar>
 			<textureslidernib colordiffuse="white">slider_nib.png</textureslidernib>
@@ -226,11 +226,11 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 		</control>
 

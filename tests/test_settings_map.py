@@ -104,9 +104,9 @@ class SettingsMapTest(unittest.TestCase):
             self.assertEqual(page, controls[cid][0], cid)
 
     def test_pages_in_tv_order(self):
-        """<summary>The nine pages come in the order of the category buttons.</summary>"""
+        """<summary>The ten pages come in the order of the category buttons.</summary>"""
         self.assertEqual([p["key"] for p in load_map()["pages"]],
-                         ["overall", "mainmenu", "home", "background", "media",
+                         ["overall", "themes", "mainmenu", "home", "background", "media",
                           "lists", "video", "radarr", "addons"])
 
     def test_toggles_match_the_tv(self):

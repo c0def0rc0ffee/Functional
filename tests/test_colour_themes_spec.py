@@ -611,6 +611,11 @@ def run_case(service, cls, colour, theme, current, playing=False):
     helper._theme_intro_check = lambda *a, **k: None
     helper._theme_motion = lambda *a, **k: None
     helper._theme_prop = lambda *a, **k: PROPS.append(a)
+    # THEMES (08/12/2026): the font set and texture theme writers share the
+    # call path and fake_jsonrpc answers every setting with the colour file,
+    # so they are switched off here; tests/test_themes.py covers them.
+    helper._theme_font = lambda *a, **k: False
+    helper._theme_skintheme = lambda *a, **k: False
     helper.update_theme()
     return [p for m, p in JSONRPC if m == "Settings.SetSettingValue"], list(PROPS)
 

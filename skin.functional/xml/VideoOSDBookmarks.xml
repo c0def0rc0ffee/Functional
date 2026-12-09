@@ -79,11 +79,11 @@
 					<font>font_reg</font>
 					<textcolor>text_over</textcolor>
 					<disabledcolor>disabled_over</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textoffsetx>0</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 					<label>$LOCALIZE[294]</label>
 				</control>
@@ -93,11 +93,11 @@
 					<font>font_reg</font>
 					<textcolor>text_over</textcolor>
 					<disabledcolor>disabled_over</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textoffsetx>0</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 					<label>$LOCALIZE[296]</label>
 				</control>
@@ -107,11 +107,11 @@
 					<font>font_reg</font>
 					<textcolor>text_over</textcolor>
 					<disabledcolor>disabled_over</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textoffsetx>0</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 					<label>$LOCALIZE[20406]</label>
 					<visible>Control.IsEnabled(4)</visible>
@@ -182,13 +182,14 @@
 					</control>
 				</itemlayout>
 				<focusedlayout width="300" height="330">
+					<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="304"/><param name="height" value="182"/><param name="visible" value="Control.HasFocus(11)"/><param name="border" value="20"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>288</width>
 						<height>166</height>
 						<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-						<visible>Control.HasFocus(11)</visible>
+						<visible>[Control.HasFocus(11)] + !$EXP[SelectorPicture]</visible>
 					</control>
 					<control type="image">
 						<left>4</left>

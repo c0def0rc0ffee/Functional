@@ -2314,7 +2314,7 @@ msgid "SEASONAL THEMES"
 msgstr ""
 
 msgctxt "#31637"
-msgid "Theme:"
+msgid "Season:"
 msgstr ""
 
 msgctxt "#31638"
@@ -2727,7 +2727,7 @@ msgid "Chooses the corner or edge where notifications and background progress ba
 msgstr ""
 
 msgctxt "#31740"
-msgid "Picks a theme by hand: Halloween, Devil's Night, Christmas, Christmas Eve or off.[CR]Where: the colours and seasonal scenery on every screen."
+msgid "Picks a season by hand: Halloween, Devil's Night, Christmas, Christmas Eve or off.[CR]Where: the colours and seasonal scenery on every screen."
 msgstr ""
 
 msgctxt "#31741"
@@ -4162,4 +4162,108 @@ msgstr ""
 
 msgctxt "#32096"
 msgid "Keep Previous and Next Buttons"
+msgstr ""
+
+msgctxt "#32097"
+msgid "Themes"
+msgstr ""
+
+msgctxt "#32098"
+msgid "THEME"
+msgstr ""
+
+msgctxt "#32099"
+msgid "Theme:"
+msgstr ""
+
+msgctxt "#32100"
+msgid "Comic Book"
+msgstr ""
+
+msgctxt "#32101"
+msgid "Font:"
+msgstr ""
+
+msgctxt "#32102"
+msgid "Theme's Choice"
+msgstr ""
+
+msgctxt "#32103"
+msgid "Noto Sans"
+msgstr ""
+
+msgctxt "#32104"
+msgid "Comic"
+msgstr ""
+
+msgctxt "#32105"
+msgid "Text Size:"
+msgstr ""
+
+msgctxt "#32106"
+msgid "Smaller"
+msgstr ""
+
+msgctxt "#32107"
+msgid "Normal"
+msgstr ""
+
+msgctxt "#32108"
+msgid "Larger"
+msgstr ""
+
+msgctxt "#32109"
+msgid "Largest"
+msgstr ""
+
+msgctxt "#32110"
+msgid "A look for the whole skin: Comic Book, or Off for the skin as it always was. The rows under it change its parts one by one. Applies when you leave Skin Settings, after about half a minute of reloads.[CR]Where: every screen."
+msgstr ""
+
+msgctxt "#32111"
+msgid "The lettering. Theme's Choice follows the theme. Comic has Latin letters only. Applies when you leave Skin Settings, after about half a minute of reloads.[CR]Where: every screen."
+msgstr ""
+
+msgctxt "#32112"
+msgid "How big the lettering is; Normal is the usual size. Larger sizes cut long labels short sooner. Applies when you leave Skin Settings, after about half a minute of reloads.[CR]Where: every screen."
+msgstr ""
+
+msgctxt "#32113"
+msgid "Themes: a look for the whole skin, its lettering, text size and selector, each of which can also be set on its own."
+msgstr ""
+
+msgctxt "#32114"
+msgid "Selector:"
+msgstr ""
+
+msgctxt "#32115"
+msgid "Plain"
+msgstr ""
+
+msgctxt "#32116"
+msgid "Comic Burst"
+msgstr ""
+
+msgctxt "#32117"
+msgid "Hearts"
+msgstr ""
+
+msgctxt "#32118"
+msgid "Planes"
+msgstr ""
+
+msgctxt "#32119"
+msgid "Your Own Picture"
+msgstr ""
+
+msgctxt "#32120"
+msgid "Selector Picture"
+msgstr ""
+
+msgctxt "#32121"
+msgid "The picture behind what has focus. Plain is the accent colour. The presets also show on settings rows and dialog buttons. Your Own Picture shows on lists only, from the Selector Picture row.[CR]Where: posters, Home rows, lists and buttons."
+msgstr ""
+
+msgctxt "#32122"
+msgid "The picture Your Own Picture shows, from the TV's own files, stretched to fit.[CR]Where: posters, Home rows and lists."
 msgstr ""

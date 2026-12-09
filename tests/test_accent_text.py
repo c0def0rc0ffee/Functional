@@ -47,6 +47,10 @@ EXPRESSION = "accent_light"
 DARK = "FF101418"
 WHITE = "FFFFFFFF"
 VAR_TAG = "$VAR[%s]" % VARIABLE
+# LOOK-SELECTOR (08/12/2026): text over the selector reads one of these,
+# each of which falls back to AccentTextColor while the selector is Plain.
+SELECTOR_TAGS = ("$VAR[SelectorTextColor]", "$VAR[SelectorListTextColor]")
+SELECTOR_PLATES = {("$VAR[SelectorDiffuse]", border, "selector.png") for border in ("16", "20")}
 ACCENT = "$VAR[AccentColor]"
 ACCENT_HI = "$VAR[AccentHiColor]"
 HELP_STRING = "31855"
@@ -415,8 +419,12 @@ def _is_plate(el):
     <summary>Whether a texture element draws a solid accent fill.</summary>
     <param name="el">A texture, texturefocus or similar element, or None.</param>
     <returns>True for white.png diffused with either accent variable and no
-    border attribute; border.png frames and tinted icons are not fills.</returns>
+    border attribute, and for the button selector (selector.png with
+    SelectorDiffuse and border 20, or 16 on short buttons, plain accent while the selector is
+    Plain); border.png frames and tinted icons are not fills.</returns>
     """
+    if el is not None and (el.get("colordiffuse"), el.get("border"), (el.text or "").strip()) in SELECTOR_PLATES:
+        return True
     if el is None or el.get("border"):
         return False
     return el.get("colordiffuse", "") in (ACCENT, ACCENT_HI) and (el.text or "").strip() == "white.png"
@@ -478,7 +486,9 @@ def test_every_tag_matches_its_background():
     """
     <summary>Checks no white focusedcolor, textcolor or selectedcolor is left
     on an accent fill, and the variable is used only on one: text on the
-    skin's dark panels, over video or over fanart stays white.</summary>
+    skin's dark panels, over video or over fanart stays white. The
+    selector's text colours (SELECTOR_TAGS) count as the variable, since
+    they fall back to it while the selector is Plain.</summary>
     """
     print("running test_every_tag_matches_its_background")
     on_accent = 0
@@ -491,12 +501,12 @@ def test_every_tag_matches_its_background():
             if el.tag not in COLOUR_TAGS:
                 continue
             value = (el.text or "").strip()
-            if value not in ("white", WHITE, VAR_TAG):
+            if value not in ("white", WHITE, VAR_TAG) + SELECTOR_TAGS:
                 continue
             where = classify(el, parent)
             ctrl = parent.get(el)
             label = "%s %s id=%s" % (name, ctrl.get("type", ctrl.tag), ctrl.get("id", ""))
-            if value == VAR_TAG:
+            if value == VAR_TAG or value in SELECTOR_TAGS:
                 on_accent += 1
                 if where != "accent":
                     fail("%s has %s on a dark panel; that text stays white (%s)" % (label, VAR_TAG, el.tag))
@@ -545,7 +555,7 @@ def test_row():
         return
     if text(row, "label") != "$LOCALIZE[31854] $VAR[%s]" % LABEL_VARIABLE:
         fail("row label is %r" % text(row, "label"))
-    if text(row, "focusedcolor") != VAR_TAG:
+    if text(row, "focusedcolor") not in (VAR_TAG,) + SELECTOR_TAGS:
         fail("the row's own focused text should read the variable")
     clicks = [(c.get("condition") or "", (c.text or "").strip()) for c in row.findall("onclick")]
     want = [("String.IsEqual(Skin.String(%s),auto)" % SETTING, "Skin.Reset(%s)" % SETTING),

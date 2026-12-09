@@ -36,7 +36,7 @@
 		<align>left</align>
 		<aligny>center</aligny>
 		<textoffsetx>20</textoffsetx>
-		<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+		<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 		<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 	</default>
 
@@ -49,7 +49,7 @@
 		<align>left</align>
 		<aligny>center</aligny>
 		<textoffsetx>20</textoffsetx>
-		<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+		<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 		<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 	</default>
 
@@ -62,7 +62,7 @@
 		<align>left</align>
 		<aligny>center</aligny>
 		<textoffsetx>20</textoffsetx>
-		<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+		<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 		<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 		<textureradioonfocus colordiffuse="white">white.png</textureradioonfocus>
 		<textureradioonnofocus colordiffuse="$VAR[AccentColor]">white.png</textureradioonnofocus>
@@ -88,7 +88,7 @@
 		<align>left</align>
 		<aligny>center</aligny>
 		<textoffsetx>20</textoffsetx>
-		<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+		<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 		<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 	</default>
 
@@ -101,7 +101,7 @@
 		<align>left</align>
 		<aligny>center</aligny>
 		<textoffsetx>20</textoffsetx>
-		<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+		<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 		<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 	</default>
 
@@ -125,7 +125,7 @@
 		<textoffsetx>20</textoffsetx>
 		<sliderwidth>320</sliderwidth>
 		<sliderheight>20</sliderheight>
-		<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+		<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 		<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 		<texturesliderbar colordiffuse="line">white.png</texturesliderbar>
 		<textureslidernib colordiffuse="white">slider_nib.png</textureslidernib>

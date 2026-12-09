@@ -133,7 +133,7 @@
 			<top>240</top>
 			<right>80</right>
 			<height>34</height>
-			<font>font_reg</font>
+			<font>font_reg_sym</font>
 			<textcolor>text_over</textcolor>
 			<label>★ $INFO[ListItem.Rating]$INFO[ListItem.UserRating,    $LOCALIZE[31055] ,]</label>
 			<visible>!String.IsEmpty(ListItem.Rating)</visible>
@@ -184,11 +184,11 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>$LOCALIZE[184]</label>
 			</control>
@@ -198,11 +198,11 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>$LOCALIZE[208]</label>
 			</control>
@@ -214,11 +214,11 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>$LOCALIZE[38023]</label>
 			</control>
@@ -228,11 +228,11 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>$LOCALIZE[13511]</label>
 			</control>
@@ -242,11 +242,11 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			</control>
 

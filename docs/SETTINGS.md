@@ -12,7 +12,7 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 - **Text on Accent**: White, or Auto for dark text on a light accent such as Amber
 - **Colours**: Default, Light (pale panels with dark text) or Dim (a softer dark); video, pictures and the Home wallpaper keep dark glass and light text, a seasonal theme in force takes its own colours, and a change reloads the skin once
 - **Notification position**: 6 placements
-- **Seasonal Themes**: Halloween and Devil's Night from 29 to 31 October, Christmas and Christmas Eve from the first Saturday of December to Boxing Day, each on by itself unless switched off, or picked by hand
+- **Seasonal Themes** (the Season row): Halloween and Devil's Night from 29 to 31 October, Christmas and Christmas Eve from the first Saturday of December to Boxing Day, each on by itself unless switched off, or picked by hand
 - **Christmas Snow**: the falling snow in the Christmas theme, on unless switched off
 - **Snow Speed**: how fast the Christmas snow falls, Very slow, Slow, Normal or Fast; Normal is the default, a gentle drift, and Fast is the rate the snow had before the setting
 - **Reduce Motion**: turns off the slide and fade effects across the skin; seasonal decorations keep their own switches
@@ -20,6 +20,18 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 - **Diagnostics**: debug logging and its log folder, and Export Log, a sanitised copy of Kodi's log written to a folder you choose, addresses, hosts, home paths, film and music file paths, names and keys removed; it asks which log when Kodi has kept the one from its previous run, and the copy is for reading before you send it
 - **Skin Settings Backup**: Back Up Now and Restore from Backup, with the age of the snapshot shown
 - **Guide**: Open the Guide, the skin explained on the screen, section by section
+
+## Themes
+
+A theme is a look for the whole skin. Each of its parts has a row of its own, which wins over the theme until it is set back to Theme's Choice. Off with every row on Theme's Choice is the skin as it has always looked.
+
+- **Theme**: Off or Comic Book (comic lettering and a Comic Burst behind whatever has focus)
+- **Font**: Theme's Choice, Noto Sans or Comic (Bangers for headings, Comic Neue for the rest; Latin letters only, so a title in another script shows as boxes)
+- **Text Size**: Theme's Choice, Smaller, Normal, Larger or Largest; long labels are cut short sooner at the larger sizes
+- **Selector**: the picture behind the focused poster, Home row item, list row, settings row and dialog button (the Home menu keeps its accent frame): Theme's Choice, Plain (the accent colour), Comic Burst, Hearts, Planes or Your Own Picture
+- **Selector Picture**: the picture Your Own Picture shows, stretched to the item; shown on lists, while menus and buttons keep the accent colour with it
+
+Theme, Font, Text Size and a Selector change that reaches the menus apply when you leave Skin Settings. The skin reloads up to three times, about twelve seconds apart, so give it half a minute.
 
 ## Background
 

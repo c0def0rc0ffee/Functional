@@ -200,6 +200,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="169"/>
 					<param name="bg_h" value="249"/>
+					<param name="sel_w" value="185"/>
+					<param name="sel_h" value="265"/>
 					<param name="poster_w" value="161"/>
 					<param name="poster_h" value="241"/>
 				</include>
@@ -208,6 +210,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="155"/>
 					<param name="bg_h" value="228"/>
+					<param name="sel_w" value="171"/>
+					<param name="sel_h" value="244"/>
 					<param name="poster_w" value="147"/>
 					<param name="poster_h" value="220"/>
 				</include>
@@ -216,6 +220,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="232"/>
 					<param name="bg_h" value="344"/>
+					<param name="sel_w" value="248"/>
+					<param name="sel_h" value="360"/>
 					<param name="poster_w" value="224"/>
 					<param name="poster_h" value="336"/>
 				</include>
@@ -224,6 +230,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="310"/>
 					<param name="bg_h" value="461"/>
+					<param name="sel_w" value="326"/>
+					<param name="sel_h" value="477"/>
 					<param name="poster_w" value="302"/>
 					<param name="poster_h" value="453"/>
 				</include>
@@ -232,6 +240,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="206"/>
 					<param name="bg_h" value="305"/>
+					<param name="sel_w" value="222"/>
+					<param name="sel_h" value="321"/>
 					<param name="poster_w" value="198"/>
 					<param name="poster_h" value="297"/>
 				</include>
@@ -242,6 +252,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="169"/>
 					<param name="bg_h" value="312"/>
+					<param name="sel_w" value="185"/>
+					<param name="sel_h" value="328"/>
 					<param name="poster_w" value="161"/>
 					<param name="poster_h" value="304"/>
 					<param name="mask" value="tall"/>
@@ -251,6 +263,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="155"/>
 					<param name="bg_h" value="312"/>
+					<param name="sel_w" value="171"/>
+					<param name="sel_h" value="328"/>
 					<param name="poster_w" value="147"/>
 					<param name="poster_h" value="304"/>
 					<param name="mask" value="tall"/>
@@ -260,6 +274,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="232"/>
 					<param name="bg_h" value="494"/>
+					<param name="sel_w" value="248"/>
+					<param name="sel_h" value="510"/>
 					<param name="poster_w" value="224"/>
 					<param name="poster_h" value="486"/>
 					<param name="mask" value="tall"/>
@@ -269,6 +285,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="310"/>
 					<param name="bg_h" value="585"/>
+					<param name="sel_w" value="326"/>
+					<param name="sel_h" value="601"/>
 					<param name="poster_w" value="302"/>
 					<param name="poster_h" value="577"/>
 					<param name="mask" value="tall"/>
@@ -278,6 +296,8 @@
 				<include content="GalleryFocusedBody">
 					<param name="tile_w" value="206"/>
 					<param name="bg_h" value="403"/>
+					<param name="sel_w" value="222"/>
+					<param name="sel_h" value="419"/>
 					<param name="poster_w" value="198"/>
 					<param name="poster_h" value="395"/>
 					<param name="mask" value="tall"/>
@@ -384,12 +404,14 @@
 			</itemlayout>
 
 			<focusedlayout height="60" width="1860">
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1860"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1860</width>
 					<height>60</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+					<visible>!$EXP[SelectorPicture]</visible>
 				</control>
 				<control type="image">
 					<left>10</left>
@@ -404,8 +426,8 @@
 					<width>1340</width>
 					<height>60</height>
 					<font>font_reg</font>
-					<textcolor>$VAR[AccentTextColor]</textcolor>
-					<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
 				</control>
@@ -424,7 +446,7 @@
 					<width>140</width>
 					<height>60</height>
 					<font>font_small</font>
-					<textcolor>$VAR[AccentTextColor]</textcolor>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Property(WatchedEpisodes)]$INFO[ListItem.Property(TotalEpisodes), / ,]</label>
@@ -436,8 +458,8 @@
 					<width>240</width>
 					<height>60</height>
 					<font>font_small</font>
-					<textcolor>$VAR[AccentTextColor]</textcolor>
-					<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label2]</label>
@@ -491,19 +513,19 @@
 		<include content="ScrollSortBadge">
 			<param name="top" value="808"/>
 			<param name="width" value="150"/>
-			<param name="font" value="font60"/>
+			<param name="font" value="font60_sym"/>
 			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + !String.IsEmpty(ListItem.SortLetter) + ![[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + ![[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + !Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="808"/>
 			<param name="width" value="260"/>
-			<param name="font" value="font40"/>
+			<param name="font" value="font40_sym"/>
 			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + !Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="808"/>
 			<param name="width" value="340"/>
-			<param name="font" value="font24"/>
+			<param name="font" value="font24_sym"/>
 			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + !Skin.HasSetting(infobar_top)"/>
 		</include>
 
@@ -511,19 +533,19 @@
 		<include content="ScrollSortBadge">
 			<param name="top" value="122"/>
 			<param name="width" value="150"/>
-			<param name="font" value="font60"/>
+			<param name="font" value="font60_sym"/>
 			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + !String.IsEmpty(ListItem.SortLetter) + ![[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + ![[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="122"/>
 			<param name="width" value="260"/>
-			<param name="font" value="font40"/>
+			<param name="font" value="font40_sym"/>
 			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="122"/>
 			<param name="width" value="340"/>
-			<param name="font" value="font24"/>
+			<param name="font" value="font24_sym"/>
 			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + Skin.HasSetting(infobar_top)"/>
 		</include>
 
@@ -570,7 +592,7 @@
 				<control type="label">
 					<width min="0" max="560">auto</width>
 					<height>30</height>
-					<font>font_reg</font>
+					<font>font_reg_sym</font>
 					<textcolor>text_dim</textcolor>
 					<label>$VAR[ItemDurationLabel]$VAR[ItemEndsAtLabel]$VAR[ItemStarRatingLabel]</label>
 				</control>
@@ -648,7 +670,7 @@
 				<control type="label">
 					<width min="0" max="560">auto</width>
 					<height>30</height>
-					<font>font_reg</font>
+					<font>font_reg_sym</font>
 					<textcolor>text_dim</textcolor>
 					<label>$VAR[ItemDurationLabel]$VAR[ItemEndsAtLabel]$VAR[ItemStarRatingLabel]</label>
 				</control>
@@ -755,11 +777,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31199] $INFO[Container.Viewmode]</label>
 					<onclick>Skin.ToggleSetting(view_menu_open)</onclick>
@@ -777,11 +799,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31200</label>
 					<onclick>Container.SetViewMode(51)</onclick>
@@ -801,11 +823,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31014</label>
 					<onclick>Container.SetViewMode(50)</onclick>
@@ -830,11 +852,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31201] $INFO[Container.SortMethod]</label>
 					<onclick>Skin.ToggleSetting(sort_menu_open)</onclick>
@@ -859,11 +881,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31880</label>
 					<onclick>Container.SetSortMethod(23)</onclick>
@@ -885,11 +907,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31140</label>
 					<!-- Movie/TV title nodes sort by "sorttitle" = SortBySortTitle
@@ -918,11 +940,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31141</label>
 					<onclick>Container.SetSortMethod(16)</onclick>
@@ -944,11 +966,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31142</label>
 					<onclick>Container.SetSortMethod(17)</onclick>
@@ -970,11 +992,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31143</label>
 					<onclick>Container.SetSortMethod(40)</onclick>
@@ -1000,11 +1022,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31144</label>
 					<onclick>Container.SetSortMethod(41)</onclick>
@@ -1024,14 +1046,14 @@
 					<visible>!$EXP[kids_hide]</visible>
 					<width>380</width>
 					<height>60</height>
-					<font>font_reg</font>
+					<font>font_reg_sym</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31202] $VAR[SortDirectionLabel]</label>
 					<onclick>Skin.Reset(sort_want)</onclick>
@@ -1055,11 +1077,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31203] $VAR[FilterStateLabel]</label>
 					<onclick>Skin.ToggleSetting(filter_menu_open)</onclick>
@@ -1085,11 +1107,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[20367]</label>
 					<!-- Picking a watched mode clears the Local Only filter so the
@@ -1120,11 +1142,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31204] $VAR[GenreFilterLabel]</label>
 					<onclick>Skin.SetBool(genre_menu_open)</onclick>
@@ -1153,11 +1175,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31395]</label>
 					<onclick condition="Container.Content(tvshows)">Skin.SetString(random_command,play_tvshows)</onclick>
@@ -1188,11 +1210,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31394] $VAR[AgeFilterLabel]</label>
 					<onclick condition="String.IsEmpty(Skin.String(age_filter))">Skin.SetString(age_filter,10)</onclick>
@@ -1225,11 +1247,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31993] $VAR[DecadeFilterLabel]</label>
 					<onclick condition="String.IsEmpty(Skin.String(decade_filter))">Skin.SetString(decade_filter,2020)</onclick>
@@ -1275,11 +1297,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31627]</label>
 					<onclick>Container.Update(videodb://movies/sets/)</onclick>
@@ -1300,11 +1322,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$VAR[CollectionsShowLabel]</label>
 					<onclick>Skin.SetString(collections_command,cycle)</onclick>
@@ -1331,11 +1353,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31478]$INFO[Skin.String(search_active),: ,]</label>
 					<onclick>Skin.SetString(search_command,prompt)</onclick>
@@ -1352,11 +1374,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>70</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31480</label>
 					<onclick>Skin.SetString(search_command,clear)</onclick>
@@ -1376,11 +1398,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31205]$INFO[Playlist.Length(video)])</label>
 					<onclick>ActivateWindow(VideoPlaylist)</onclick>
@@ -1416,11 +1438,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31206</label>
 					<onclick>Skin.ToggleSetting(layout_adjust)</onclick>
@@ -1439,11 +1461,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31207] $VAR[GallerySizeLabel]</label>
 					<onclick condition="String.IsEmpty(Skin.String(gallery_size))">Skin.SetString(gallery_size,small)</onclick>
@@ -1465,11 +1487,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31208] $VAR[InfoBarPositionLabel]</label>
 					<onclick>Skin.ToggleSetting(infobar_top)</onclick>
@@ -1489,11 +1511,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31209] $VAR[PosterShapeLabel]</label>
 					<onclick>Skin.ToggleSetting(compact_posters)</onclick>
@@ -1512,10 +1534,10 @@
 					<font>font_small</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31210</label>
 					<onclick>Skin.SetString(layout_command,top_dec)</onclick>
@@ -1533,10 +1555,10 @@
 					<font>font_small</font>
 					<textcolor>$VAR[AccentColor]</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31211] $INFO[Skin.String(infobar_clearance_top)] $LOCALIZE[31212]</label>
 					<onclick>Skin.SetNumeric(infobar_clearance_top)</onclick>
@@ -1554,10 +1576,10 @@
 					<font>font_small</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31213</label>
 					<onclick>Skin.SetString(layout_command,top_inc)</onclick>
@@ -1574,10 +1596,10 @@
 					<font>font_small</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[31214] $VAR[SmallColsLabel]</label>
 					<onclick condition="String.IsEqual(Skin.String(small_cols),11)">Skin.Reset(small_cols)</onclick>
@@ -1596,11 +1618,11 @@
 					<font>font_reg</font>
 					<textcolor>text</textcolor>
 					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31028</label>
 					<onclick condition="Control.IsVisible(50)">SetFocus(50)</onclick>
@@ -1743,10 +1765,10 @@
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>31216</label>
 				<onclick condition="Control.IsVisible(50)">SetFocus(50)</onclick>

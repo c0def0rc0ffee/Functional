@@ -180,9 +180,9 @@
     },
     {
      "id": "7330",
-     "label": "Theme",
+     "label": "Season",
      "heading": "SEASONAL THEMES",
-     "help": "Picks a theme by hand: Halloween, Devil's Night, Christmas, Christmas Eve or off.\nWhere: the colours and seasonal scenery on every screen.",
+     "help": "Picks a season by hand: Halloween, Devil's Night, Christmas, Christmas Eve or off.\nWhere: the colours and seasonal scenery on every screen.",
      "enable": null,
      "kind": "cycle",
      "key": "theme",
@@ -396,6 +396,159 @@
      "enable": null,
      "kind": "hidden",
      "reason": "the About strip, not a setting"
+    }
+   ]
+  },
+  {
+   "key": "themes",
+   "id": "7010",
+   "label": "Themes",
+   "help": "Themes: a look for the whole skin, its lettering, text size and selector, each of which can also be set on its own.",
+   "rows": [
+    {
+     "id": "7244",
+     "label": "Theme",
+     "heading": "THEME",
+     "help": "A look for the whole skin: Comic Book, or Off for the skin as it always was. The rows under it change its parts one by one. Applies when you leave Skin Settings, after about half a minute of reloads.\nWhere: every screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look",
+     "values": [
+      {
+       "value": "comic",
+       "label": "Comic Book"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off",
+     "pictures": [
+      "preview/look_comic.png",
+      "preview/look_default.png"
+     ]
+    },
+    {
+     "id": "7245",
+     "label": "Font",
+     "heading": "THEME",
+     "help": "The lettering. Theme's Choice follows the theme. Comic has Latin letters only. Applies when you leave Skin Settings, after about half a minute of reloads.\nWhere: every screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_font",
+     "values": [
+      {
+       "value": "noto",
+       "label": "Noto Sans"
+      },
+      {
+       "value": "comic",
+       "label": "Comic"
+      },
+      {
+       "value": "",
+       "label": "Theme's Choice (Noto Sans)"
+      }
+     ],
+     "empty_label": "Theme's Choice (Noto Sans)",
+     "pictures": [
+      "preview/look_font_comic.png",
+      "preview/look_font_default.png",
+      "preview/look_font_noto.png"
+     ]
+    },
+    {
+     "id": "7246",
+     "label": "Text Size",
+     "heading": "THEME",
+     "help": "How big the lettering is; Normal is the usual size. Larger sizes cut long labels short sooner. Applies when you leave Skin Settings, after about half a minute of reloads.\nWhere: every screen.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_size",
+     "values": [
+      {
+       "value": "smaller",
+       "label": "Smaller"
+      },
+      {
+       "value": "normal",
+       "label": "Normal"
+      },
+      {
+       "value": "larger",
+       "label": "Larger"
+      },
+      {
+       "value": "largest",
+       "label": "Largest"
+      },
+      {
+       "value": "",
+       "label": "Theme's Choice (Normal)"
+      }
+     ],
+     "empty_label": "Theme's Choice (Normal)",
+     "pictures": [
+      "preview/look_size_default.png",
+      "preview/look_size_larger.png",
+      "preview/look_size_largest.png",
+      "preview/look_size_normal.png",
+      "preview/look_size_smaller.png"
+     ]
+    },
+    {
+     "id": "7247",
+     "label": "Selector",
+     "heading": "THEME",
+     "help": "The picture behind what has focus. Plain is the accent colour. The presets also show on settings rows and dialog buttons. Your Own Picture shows on lists only, from the Selector Picture row.\nWhere: posters, Home rows, lists and buttons.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_selector",
+     "values": [
+      {
+       "value": "plain",
+       "label": "Plain"
+      },
+      {
+       "value": "burst",
+       "label": "Comic Burst"
+      },
+      {
+       "value": "hearts",
+       "label": "Hearts"
+      },
+      {
+       "value": "planes",
+       "label": "Planes"
+      },
+      {
+       "value": "own",
+       "label": "Your Own Picture"
+      },
+      {
+       "value": "",
+       "label": "Theme's Choice (Plain)"
+      }
+     ],
+     "empty_label": "Theme's Choice (Plain)",
+     "pictures": [
+      "preview/look_selector_burst.png",
+      "preview/look_selector_default.png",
+      "preview/look_selector_hearts.png",
+      "preview/look_selector_own.png",
+      "preview/look_selector_plain.png",
+      "preview/look_selector_planes.png"
+     ]
+    },
+    {
+     "id": "7248",
+     "label": "Selector Picture",
+     "heading": "THEME",
+     "help": "The picture Your Own Picture shows, from the TV's own files, stretched to fit.\nWhere: posters, Home rows and lists.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's image browser"
     }
    ]
   },

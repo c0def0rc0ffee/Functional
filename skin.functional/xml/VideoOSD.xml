@@ -325,7 +325,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>SetProperty(sleep_menu_only,true,home)</onclick>
 			<onclick>ActivateWindow(shutdownmenu)</onclick>
@@ -350,7 +350,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Previous)</onclick>
 			<onleft>215</onleft>
@@ -373,7 +373,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Rewind)</onclick>
 			<onleft>200</onleft>
@@ -396,7 +396,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Play)</onclick>
 			<onleft>202</onleft>
@@ -429,7 +429,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Stop)</onclick>
 			<onleft>222</onleft>
@@ -452,7 +452,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Forward)</onclick>
 			<onleft>223</onleft>
@@ -475,7 +475,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>PlayerControl(Next)</onclick>
 			<onleft>203</onleft>
@@ -498,7 +498,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>ActivateWindow(OSDAudioSettings)</onclick>
 			<onleft>201</onleft>
@@ -525,7 +525,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>ActivateWindow(OSDSubtitleSettings)</onclick>
 			<onleft>211</onleft>
@@ -548,7 +548,7 @@
 			<height>56</height>
 			<label></label>
 			<disabledcolor>disabled_over</disabledcolor>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick>ActivateWindow(OSDVideoSettings)</onclick>
 			<onleft>212</onleft>
@@ -590,11 +590,11 @@
 			<font>font_small</font>
 			<textcolor>text_over</textcolor>
 			<disabledcolor>disabled_over</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<label>$VAR[OsdFullBufferLabel]</label>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_over">white.png</texturenofocus>
 			<onclick condition="String.IsEmpty(Window(home).Property(buffer_fullfile))">Skin.SetString(cache_command,fullfile)</onclick>
 			<onclick condition="!String.IsEmpty(Window(home).Property(buffer_fullfile))">Skin.SetString(cache_command,normalbuffer)</onclick>

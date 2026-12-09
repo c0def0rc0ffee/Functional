@@ -3374,6 +3374,11 @@ class FunctionalHelper(xbmc.Monitor):
         self._theme_seen = None          # theme last logged
         self._theme_colours_ok = None    # colour set last confirmed in Kodi's setting
         self._theme_colours_at = 0.0     # monotonic time of that read
+        self._theme_font_ok = None       # LOOK-FONT: font set last confirmed in Kodi's setting
+        self._theme_font_at = 0.0        # monotonic time of that read
+        self._theme_skin_ok = None       # LOOK-SELECTOR: texture theme last confirmed in Kodi's setting
+        self._theme_skin_at = 0.0        # monotonic time of that read
+        self._theme_reload_at = None     # LOOK-RELOAD: monotonic time of the last reload write
         self._theme_live_since = None    # monotonic time Functional went live, see note_live
         self._theme_motion_live = False  # bat and lightning timers are running
         self._crow_state = None          # None = no crow; else as in _crow_set
@@ -14113,6 +14118,31 @@ class FunctionalHelper(xbmc.Monitor):
     # SKIN-SWITCH: seconds Functional must have been live, after a switch
     # from another skin, before the colour set may be changed (see note_live).
     THEME_LIVE_SETTLE = 15.0
+    # LOOK-FONT (THEMES, 08/12/2026): the Themes page. A theme is
+    # Skin.String(look), empty for Off; each theme gives a default for the
+    # font, the text size and the selector, and each of those has its own
+    # row that overrides it, empty meaning Theme's Choice. LOOKS holds the
+    # defaults; LOOK_FONTS and LOOK_SIZES the values the rows may hold, by
+    # the family and size names build_fonts.py uses for its font sets.
+    # LOOK-SELECTOR: "selector" is the theme's Selector; LOOK_SKINTHEMES are
+    # the presets that also ship as texture themes (media/NAME.xbt, made by
+    # build_selector_art.py) for the buttons. Plain and a user's own picture
+    # leave the buttons on Kodi's SKINDEFAULT.
+    LOOKS = {"": {"font": "noto", "size": "normal", "selector": "plain"},
+             "comic": {"font": "comic", "size": "normal", "selector": "burst"}}
+    LOOK_SKINTHEMES = ("burst", "hearts", "planes")
+    LOOK_SKINTHEME_DEFAULT = "SKINDEFAULT"
+    # LOOK-RELOAD (08/12/2026): every write of the colours, the font set or
+    # the texture theme reloads the skin, and Kodi 21.3 has crashed on an
+    # action arriving mid reload. Writes are kept THEME_RELOAD_GAP seconds
+    # apart, all three sharing the gap. Setting the texture theme also makes
+    # Kodi set the colour and font settings to the theme's name (seen on
+    # the test Kodi 08/12/2026), so those names count as ours for both and
+    # are put right on the following rounds.
+    THEME_RELOAD_GAP = 12.0
+    LOOK_FONTS = {"noto": "Noto", "comic": "Comic"}
+    LOOK_SIZES = {"smaller": "Smaller", "normal": "Normal", "larger": "Larger", "largest": "Largest"}
+    LOOK_FONTSET_DEFAULT = "Default"
     CROW_LAND_SECS = 6.5               # ThemeCrow's landing slide is 6 s
     CROW_LEAVE_SECS = 5.5              # and its take off 5 s
 
@@ -14145,6 +14175,208 @@ class FunctionalHelper(xbmc.Monitor):
             if first_saturday <= now.tm_mday <= 26:
                 return "christmas"
         return ""
+
+    @classmethod
+    def _look_fontset(cls, look, font, size):
+        """
+        <summary>
+        LOOK-FONT: the Kodi font set for a theme and the Font and Text Size
+        rows, each row winning over the theme unless it is Theme's Choice.
+        </summary>
+        <param name="look">Skin.String(look): "" (Off) or a key of LOOKS.</param>
+        <param name="font">Skin.String(look_font): "" or a key of LOOK_FONTS.</param>
+        <param name="size">Skin.String(look_size): "" or a key of LOOK_SIZES.</param>
+        <returns>"Default" for Noto Sans at Normal, otherwise Family_Size as
+        build_fonts.py names its sets.</returns>
+        <remarks>Anything unknown counts as empty, so a stale or hand typed
+        value falls back to the theme, and an unknown theme to Off.</remarks>
+        """
+        defaults = cls.LOOKS.get(look, cls.LOOKS[""])
+        family = cls.LOOK_FONTS[font if font in cls.LOOK_FONTS else defaults["font"]]
+        step = cls.LOOK_SIZES[size if size in cls.LOOK_SIZES else defaults["size"]]
+        if family == "Noto" and step == "Normal":
+            return cls.LOOK_FONTSET_DEFAULT
+        return "%s_%s" % (family, step)
+
+    @classmethod
+    def _look_fontsets(cls):
+        """
+        <summary>Every font set the Themes page can ask for.</summary>
+        <returns>A set of font set ids, Default included.</returns>
+        """
+        return {cls._look_fontset("", f, s) for f in cls.LOOK_FONTS for s in cls.LOOK_SIZES}
+
+    def _theme_reload_free(self, now):
+        """
+        <summary>LOOK-RELOAD: whether a reload write may happen now.</summary>
+        <param name="now">time.monotonic().</param>
+        <returns>True when no colour, font set or texture theme write has
+        happened in the last THEME_RELOAD_GAP seconds.</returns>
+        <remarks>Read with getattr so a helper built without __init__, as
+        the tests do, starts free.</remarks>
+        """
+        last = getattr(self, "_theme_reload_at", None)
+        return last is None or now - last >= self.THEME_RELOAD_GAP
+
+    @classmethod
+    def _look_skintheme(cls, look, selector):
+        """
+        <summary>
+        LOOK-SELECTOR: Kodi's texture theme for a theme and the Selector row,
+        the row winning unless it is Theme's Choice.
+        </summary>
+        <param name="look">Skin.String(look): "" (Off) or a key of LOOKS.</param>
+        <param name="selector">Skin.String(look_selector): "", plain, a
+        preset or own.</param>
+        <returns>A preset's name when the selector in force is one of
+        LOOK_SKINTHEMES, otherwise SKINDEFAULT.</returns>
+        <remarks>The XML works out the lists' selector from the same two
+        strings (the SelectorPreset expression), so buttons and lists agree.
+        Anything unknown counts as Theme's Choice.</remarks>
+        """
+        if selector not in cls.LOOK_SKINTHEMES + ("plain", "own"):
+            selector = cls.LOOKS.get(look, cls.LOOKS[""])["selector"]
+        return selector if selector in cls.LOOK_SKINTHEMES else cls.LOOK_SKINTHEME_DEFAULT
+
+    def _look_update(self, colours):
+        """
+        <summary>
+        LOOK-FONT: publish the theme in force as look_name on Home and bring
+        Kodi's font set in step with the theme and the Font and Text Size
+        rows, the buttons' texture theme in step with the Selector row
+        (LOOK-SELECTOR), and Kodi's colour set in step with the season.
+        </summary>
+        <param name="colours">The colour set update_theme worked out.</param>
+        <remarks>Called from update_theme on the slow tick, after the
+        colours, so a theme that changes both costs two skin reloads (seen
+        on the test Kodi 08/12/2026), never a loop. LOOK-RELOAD: the
+        texture theme is tried first, because Kodi copies its name into the
+        colour and font settings, then the colours, then the font set; the
+        shared THEME_RELOAD_GAP lets one of them write per gap, so Kodi never
+        gets two reloads at once.</remarks>
+        """
+        look = xbmc.getInfoLabel("Skin.String(look)").strip()
+        if look not in self.LOOKS:
+            look = ""
+        self._theme_prop("look_name", look)
+        self._theme_skintheme(self._look_skintheme(
+            look, xbmc.getInfoLabel("Skin.String(look_selector)").strip()))
+        self._theme_colours(colours)
+        self._theme_font(self._look_fontset(
+            look,
+            xbmc.getInfoLabel("Skin.String(look_font)").strip(),
+            xbmc.getInfoLabel("Skin.String(look_size)").strip()))
+
+    def _theme_font(self, fontset):
+        """
+        <summary>
+        LOOK-FONT: bring Kodi's font set setting (lookandfeel.font) to the
+        given set when it is safe to reload the skin.
+        </summary>
+        <param name="fontset">A set id from _look_fontset.</param>
+        <returns>True when the setting was written this time (a reload is
+        on its way), otherwise False.</returns>
+        <remarks>
+        The same rules as _theme_colours, with its own clock: a change
+        reloads the skin, so it waits while anything plays, a modal dialog
+        is up, Skin Settings or the start up window is open, or Functional
+        has not been live for THEME_LIVE_SETTLE seconds; the setting is read
+        at most every THEME_LOOK_EVERY seconds once it matches; no write
+        within THEME_RELOAD_GAP of any other reload write (LOOK-RELOAD); and
+        going back to Default only happens from one of our own sets or a
+        texture theme name Kodi copied in, so a set somebody picked by hand
+        in Kodi's settings is left be (a set named after one of our texture
+        themes cannot be told apart and is put right). Its state is
+        read with getattr so a helper the tests build without __init__
+        starts with nothing confirmed.
+        </remarks>
+        """
+        now = time.monotonic()
+        since = getattr(self, "_theme_live_since", 0.0)
+        if since is None or now - since < self.THEME_LIVE_SETTLE:
+            return False
+        if (fontset == getattr(self, "_theme_font_ok", None)
+                and now - getattr(self, "_theme_font_at", 0.0) < self.THEME_LOOK_EVERY):
+            return False
+        reply = _jsonrpc("Settings.GetSettingValue", {"setting": "lookandfeel.font"})
+        current = ((reply or {}).get("result") or {}).get("value")
+        if current is None:
+            self._theme_font_at = now
+            return False
+        ours = self._look_fontsets() | set(self.LOOK_SKINTHEMES) | {self.LOOK_SKINTHEME_DEFAULT}
+        if current == fontset or (fontset == self.LOOK_FONTSET_DEFAULT and current not in ours):
+            self._theme_font_ok = fontset
+            self._theme_font_at = now
+            return False
+        if xbmc.getCondVisibility(
+                "Player.HasMedia | System.HasModalDialog | Window.IsActive(skinsettings) | Window.IsActive(startup)"):
+            return False
+        if not self._theme_reload_free(now):
+            return False
+        self._theme_reload_at = now
+        _dlog("theme: font set {0} -> {1}, Kodi reloads the skin".format(current, fontset))
+        reply = _jsonrpc("Settings.SetSettingValue", {"setting": "lookandfeel.font", "value": fontset})
+        if (reply or {}).get("result") is not True:
+            _dlog("theme: setting the font set failed: {0}".format(reply), xbmc.LOGWARNING)
+        self._theme_font_ok = None
+        self._theme_font_at = now
+        return True
+
+    def _theme_skintheme(self, skintheme):
+        """
+        <summary>
+        LOOK-SELECTOR: bring Kodi's texture theme setting
+        (lookandfeel.skintheme) to the given theme when it is safe to reload
+        the skin, so the buttons' selector.png is the preset's.
+        </summary>
+        <param name="skintheme">A name from _look_skintheme.</param>
+        <returns>True when the setting was written this time, otherwise False.</returns>
+        <remarks>
+        The same rules as _theme_font, with its own clock: nothing until
+        Functional has been live THEME_LIVE_SETTLE seconds; read at most
+        every THEME_LOOK_EVERY seconds once it matches; no write while
+        anything plays, a modal dialog is up, or Skin Settings or the start
+        up window is open; no write within THEME_RELOAD_GAP of any other
+        reload write (LOOK-RELOAD); and back to SKINDEFAULT only from one of
+        our own presets, so a texture theme somebody picked by hand is left
+        be, unless it is one of ours by name. A write clears the colour and
+        font confirmations, because Kodi copies the theme's name into both.
+        </remarks>
+        """
+        now = time.monotonic()
+        since = getattr(self, "_theme_live_since", 0.0)
+        if since is None or now - since < self.THEME_LIVE_SETTLE:
+            return False
+        if (skintheme == getattr(self, "_theme_skin_ok", None)
+                and now - getattr(self, "_theme_skin_at", 0.0) < self.THEME_LOOK_EVERY):
+            return False
+        reply = _jsonrpc("Settings.GetSettingValue", {"setting": "lookandfeel.skintheme"})
+        current = ((reply or {}).get("result") or {}).get("value")
+        if current is None:
+            self._theme_skin_at = now
+            return False
+        if current == skintheme or (skintheme == self.LOOK_SKINTHEME_DEFAULT
+                                    and current not in self.LOOK_SKINTHEMES):
+            self._theme_skin_ok = skintheme
+            self._theme_skin_at = now
+            return False
+        if xbmc.getCondVisibility(
+                "Player.HasMedia | System.HasModalDialog | Window.IsActive(skinsettings) | Window.IsActive(startup)"):
+            return False
+        if not self._theme_reload_free(now):
+            return False
+        self._theme_reload_at = now
+        _dlog("theme: texture theme {0} -> {1}, Kodi reloads the skin".format(current, skintheme))
+        reply = _jsonrpc("Settings.SetSettingValue", {"setting": "lookandfeel.skintheme", "value": skintheme})
+        if (reply or {}).get("result") is not True:
+            _dlog("theme: setting the texture theme failed: {0}".format(reply), xbmc.LOGWARNING)
+        self._theme_skin_ok = None
+        self._theme_skin_at = now
+        # Kodi copies the theme's name into the colour and font settings, so
+        # their confirmations no longer hold: read them on the next free round.
+        self._theme_colours_ok = None
+        self._theme_font_ok = None
+        return True
 
     @staticmethod
     def _theme_prop(key, value):
@@ -14212,7 +14444,8 @@ class FunctionalHelper(xbmc.Monitor):
         file, anything else for the skin default (COLOUR-THEMES, item 23).
         A colour set is not a theme: theme_name stays empty for it, so no
         seasonal scenery, accent or font follows. Everything else is the
-        XML reading theme_name.
+        XML reading theme_name. The Themes page (LOOK-FONT) is separate from
+        the seasons: see _look_update, called after the colours.
         </remarks>
         """
         manual = xbmc.getInfoLabel("Skin.String(theme)").strip()
@@ -14241,7 +14474,7 @@ class FunctionalHelper(xbmc.Monitor):
             colours = self.THEME_COLOURS.get(want, self.THEME_COLOURS_DEFAULT)
         else:
             colours = colour_pick or self.THEME_COLOURS_DEFAULT
-        self._theme_colours(colours)
+        self._look_update(colours)
         self._theme_motion(want)
 
     def _theme_intro_check(self, seasonal, manual):
@@ -14289,14 +14522,19 @@ class FunctionalHelper(xbmc.Monitor):
         safe to reload the skin.
         </summary>
         <param name="colours">A value of THEME_COLOURS or COLOUR_THEMES, or THEME_COLOURS_DEFAULT.</param>
+        <returns>True when the setting was written this time, otherwise False.</returns>
         <remarks>
+        LOOK-RELOAD: no write within THEME_RELOAD_GAP of any other reload
+        write, and the texture theme names Kodi copies in count as ours.
         Changing lookandfeel.skincolors makes Kodi reload the skin, which
         flashes the screen and drops focus to the window's default, so the
         change waits while anything is playing, a modal dialog is up or
         Skin Settings is open; it lands the first quiet second after. The
         setting is read at most every THEME_LOOK_EVERY seconds once it
         matches. Going back to the default only happens from our own set:
-        a colour set somebody picked by hand in Kodi's settings is left be.
+        a colour set somebody picked by hand in Kodi's settings is left be,
+        unless it carries one of our texture theme names, which Kodi copies
+        in by itself (LOOK-RELOAD) and which is put right.
         A failed read or write is logged and tried again on the next round.
 
         SKIN-SWITCH: nothing is written until Functional has been the live
@@ -14315,28 +14553,33 @@ class FunctionalHelper(xbmc.Monitor):
         now = time.monotonic()
         since = getattr(self, "_theme_live_since", 0.0)
         if since is None or now - since < self.THEME_LIVE_SETTLE:
-            return
+            return False
         if colours == self._theme_colours_ok and now - self._theme_colours_at < self.THEME_LOOK_EVERY:
-            return
+            return False
         reply = _jsonrpc("Settings.GetSettingValue", {"setting": "lookandfeel.skincolors"})
         current = ((reply or {}).get("result") or {}).get("value")
         if current is None:
             self._theme_colours_at = now
-            return
-        ours = set(self.THEME_COLOURS.values()) | set(self.COLOUR_THEMES)
+            return False
+        ours = (set(self.THEME_COLOURS.values()) | set(self.COLOUR_THEMES)
+                | set(self.LOOK_SKINTHEMES) | {self.LOOK_SKINTHEME_DEFAULT})
         if current == colours or (colours == self.THEME_COLOURS_DEFAULT and current not in ours):
             self._theme_colours_ok = colours
             self._theme_colours_at = now
-            return
+            return False
         if xbmc.getCondVisibility(
                 "Player.HasMedia | System.HasModalDialog | Window.IsActive(skinsettings) | Window.IsActive(startup)"):
-            return
+            return False
+        if not self._theme_reload_free(now):
+            return False
+        self._theme_reload_at = now
         _dlog("theme: skin colours {0} -> {1}, Kodi reloads the skin".format(current, colours))
         reply = _jsonrpc("Settings.SetSettingValue", {"setting": "lookandfeel.skincolors", "value": colours})
         if (reply or {}).get("result") is not True:
             _dlog("theme: setting the skin colours failed: {0}".format(reply), xbmc.LOGWARNING)
         self._theme_colours_ok = None
         self._theme_colours_at = now
+        return True
 
     def note_live(self, is_live, first):
         """

@@ -93,6 +93,7 @@ TV_ONLY = {
     "7311": "uses the TV's folder browser",
     "7312": "clears the log folder chosen on the TV",
     "7110": "uses the TV's image browser",
+    "7248": "uses the TV's image browser",
     "7111": "clears the image chosen on the TV",
     "7120": "uses the TV's folder browser",
     "7337": "opens a window on the TV",

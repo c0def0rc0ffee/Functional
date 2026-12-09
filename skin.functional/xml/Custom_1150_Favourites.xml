@@ -127,13 +127,14 @@
 			</itemlayout>
 
 			<focusedlayout height="70" width="1800">
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1800"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1800</width>
 					<height>70</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>Control.HasFocus(50)</visible>
+					<visible>[Control.HasFocus(50)] + !$EXP[SelectorPicture]</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -157,8 +158,8 @@
 					<width>1450</width>
 					<height>70</height>
 					<font>font_reg</font>
-					<textcolor>$VAR[AccentTextColor]</textcolor>
-					<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
 				</control>
@@ -168,8 +169,8 @@
 					<width>240</width>
 					<height>70</height>
 					<font>font_small</font>
-					<textcolor>$VAR[AccentTextColor]</textcolor>
-					<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Property(favcat)]</label>

@@ -29,7 +29,7 @@ PO = os.path.join(SKIN, "language", "resource.language.en_gb", "strings.po")
 MAP = os.path.join(SKIN, "settings_map.json")
 
 # <summary>Page keys in the order the category buttons appear, as the spec names them.</summary>
-EXPECTED_PAGE_COUNT = 9
+EXPECTED_PAGE_COUNT = 10  # Themes added 08/12/2026 (LOOK-PAGE)
 
 # <summary>Characters that could break out of a Kodi builtin string.</summary>
 UNSAFE_CHARS = set(",()[]{}'\"$\\;")
@@ -336,7 +336,7 @@ def xml_toggle(ctrl):
 
 class PageStructureTests(unittest.TestCase):
     """
-    <summary>The top level format and the nine pages.</summary>
+    <summary>The top level format and the ten pages.</summary>
     """
 
     def test_format_header(self):
@@ -348,9 +348,9 @@ class PageStructureTests(unittest.TestCase):
         self.assertEqual(j["source"], "SkinSettings.xml")
         self.assertIsInstance(j["pages"], list)
 
-    def test_nine_pages_in_button_order(self):
+    def test_ten_pages_in_button_order(self):
         """
-        <summary>Pages are the nine category buttons, in on screen order, with their ids.</summary>
+        <summary>Pages are the ten category buttons, in on screen order, with their ids.</summary>
         """
         cats = DATA["cats"]
         self.assertEqual(len(cats), EXPECTED_PAGE_COUNT)

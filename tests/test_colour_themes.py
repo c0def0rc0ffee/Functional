@@ -123,6 +123,11 @@ def _helper(service):
     h._intro_start = None
     h._theme_intro_check = lambda *a, **k: None
     h._theme_motion = lambda *a, **k: None
+    # THEMES (08/12/2026): the font set and texture theme writers share the
+    # call path and the fake JSON-RPC answers every setting with the colour
+    # file, so they are switched off here; tests/test_themes.py covers them.
+    h._theme_font = lambda *a, **k: False
+    h._theme_skintheme = lambda *a, **k: False
     return h
 
 
@@ -150,6 +155,7 @@ def _run(service, h, current, colour_theme, theme="", when=(2026, 6, 15, 20, 0),
     CALLS.clear()
     h._theme_colours_ok = None
     h._theme_colours_at = 0.0
+    h._theme_reload_at = None  # LOOK-RELOAD: each case starts with the reload gap free
 
     def jsonrpc(method, params=None):
         """<summary>Stand in for Kodi's JSON-RPC: records the call and answers with the current colour file.</summary>"""

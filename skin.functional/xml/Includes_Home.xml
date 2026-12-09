@@ -27,7 +27,7 @@
   </remarks>
 -->
 <includes>
-	<!-- <summary>STAGE-GROUNDWORK, 05/11/2026: the stats column, moved out of Home.xml unchanged. flip_movies, flip_tvshows, flip_jellystat and flip_engage show a block the other way round while true; Home leaves them false.</summary> -->
+	<!-- <summary>STAGE-GROUNDWORK, 05/11/2026: the stats column, moved out of Home.xml unchanged. THEMES, 09/12/2026: it uses font_stat and font_stat_head, which stop growing at Larger, and a 172 pixel label column, so Text Size cannot push it past its fixed grid. flip_movies, flip_tvshows, flip_jellystat and flip_engage show a block the other way round while true; Home leaves them false.</summary> -->
 	<include name="HomeStatsColumn">
 		<param name="flip_movies" default="false"/>
 		<param name="flip_tvshows" default="false"/>
@@ -54,7 +54,7 @@
 					<top>0</top>
 					<width>310</width>
 					<height>40</height>
-					<font>font_med</font>
+					<font>font_stat_head</font>
 					<textcolor>$VAR[AccentColor]</textcolor>
 					<label>31087</label>
 				</control>
@@ -69,9 +69,9 @@
 				<control type="label">
 					<left>0</left>
 					<top>60</top>
-					<width>160</width>
+					<width>172</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over_dim</textcolor>
 					<label>31088</label>
 				</control>
@@ -80,7 +80,7 @@
 					<top>60</top>
 					<width>130</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_movies_total)]</label>
 				</control>
@@ -88,9 +88,9 @@
 				<control type="label">
 					<left>0</left>
 					<top>100</top>
-					<width>160</width>
+					<width>172</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over_dim</textcolor>
 					<label>31089</label>
 				</control>
@@ -99,7 +99,7 @@
 					<top>100</top>
 					<width>130</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>$VAR[AccentColor]</textcolor>
 					<label>$INFO[Skin.String(stat_movies_unwatched)]</label>
 				</control>
@@ -107,9 +107,9 @@
 				<control type="label">
 					<left>0</left>
 					<top>140</top>
-					<width>160</width>
+					<width>172</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over_dim</textcolor>
 					<label>31080</label>
 				</control>
@@ -118,7 +118,7 @@
 					<top>140</top>
 					<width>130</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_movies_watched)]</label>
 				</control>
@@ -137,7 +137,7 @@
 					<top>220</top>
 					<width>310</width>
 					<height>40</height>
-					<font>font_med</font>
+					<font>font_stat_head</font>
 					<textcolor>$VAR[AccentColor]</textcolor>
 					<label>31090</label>
 				</control>
@@ -152,9 +152,9 @@
 				<control type="label">
 					<left>0</left>
 					<top>280</top>
-					<width>160</width>
+					<width>172</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over_dim</textcolor>
 					<label>31091</label>
 				</control>
@@ -163,7 +163,7 @@
 					<top>280</top>
 					<width>130</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_tvshows_total)]</label>
 				</control>
@@ -171,9 +171,9 @@
 				<control type="label">
 					<left>0</left>
 					<top>320</top>
-					<width>160</width>
+					<width>172</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over_dim</textcolor>
 					<label>31092</label>
 				</control>
@@ -182,7 +182,7 @@
 					<top>320</top>
 					<width>130</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over</textcolor>
 					<label>$INFO[Skin.String(stat_episodes_total)]</label>
 				</control>
@@ -190,9 +190,9 @@
 				<control type="label">
 					<left>0</left>
 					<top>360</top>
-					<width>160</width>
+					<width>172</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>text_over_dim</textcolor>
 					<label>31089</label>
 				</control>
@@ -201,7 +201,7 @@
 					<top>360</top>
 					<width>130</width>
 					<height>34</height>
-					<font>font_reg</font>
+					<font>font_stat</font>
 					<textcolor>$VAR[AccentColor]</textcolor>
 					<label>$INFO[Skin.String(stat_tvshows_unwatched)]</label>
 				</control>
@@ -226,7 +226,7 @@
 						<top>440</top>
 						<width>310</width>
 						<height>40</height>
-						<font>font_med</font>
+						<font>font_stat_head</font>
 						<textcolor>$VAR[AccentColor]</textcolor>
 						<label>31400</label>
 					</control>
@@ -240,9 +240,9 @@
 					<control type="label">
 						<left>0</left>
 						<top>500</top>
-						<width>160</width>
+						<width>172</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>text_over_dim</textcolor>
 						<label>31401</label>
 					</control>
@@ -251,7 +251,7 @@
 						<top>500</top>
 						<width>150</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>text_over</textcolor>
 						<align>right</align>
 						<label>$INFO[Window(home).Property(JellyStat.Month.Hours)]</label>
@@ -259,9 +259,9 @@
 					<control type="label">
 						<left>0</left>
 						<top>540</top>
-						<width>160</width>
+						<width>172</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>text_over_dim</textcolor>
 						<label>31403</label>
 					</control>
@@ -270,7 +270,7 @@
 						<top>540</top>
 						<width>150</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>text_over</textcolor>
 						<align>right</align>
 						<label>$INFO[Window(home).Property(JellyStat.Month.Titles)]</label>
@@ -278,9 +278,9 @@
 					<control type="label">
 						<left>0</left>
 						<top>580</top>
-						<width>160</width>
+						<width>172</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>text_over_dim</textcolor>
 						<label>31402</label>
 					</control>
@@ -289,7 +289,7 @@
 						<top>580</top>
 						<width>150</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>$VAR[AccentColor]</textcolor>
 						<align>right</align>
 						<label>$INFO[Window(home).Property(JellyStat.AllTime.Hours)]</label>
@@ -340,7 +340,7 @@
 						<top>650</top>
 						<width>310</width>
 						<height>40</height>
-						<font>font_med</font>
+						<font>font_stat_head</font>
 						<textcolor>$VAR[AccentColor]</textcolor>
 						<label>31634</label>
 					</control>
@@ -356,7 +356,7 @@
 						<top>706</top>
 						<width>310</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>text_over</textcolor>
 						<scroll>true</scroll>
 						<label>$INFO[Window(home).Property(Engage.Next.Label)]</label>
@@ -366,7 +366,7 @@
 						<top>744</top>
 						<width>310</width>
 						<height>34</height>
-						<font>font_reg</font>
+						<font>font_stat</font>
 						<textcolor>text_over</textcolor>
 						<label>$INFO[Window(home).Property(Engage.Next.When)]</label>
 					</control>
@@ -550,11 +550,11 @@
 				<height>36</height>
 				<font>font_small</font>
 				<textcolor>text</textcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<label>31385</label>
 				<!-- Every condition here is read before any line runs (Kodi
@@ -607,11 +607,11 @@
 				<height>36</height>
 				<font>font_small</font>
 				<textcolor>text</textcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<label>31385</label>
 				<!-- Every condition here is read before any line runs (Kodi
@@ -649,11 +649,11 @@
 				<height>36</height>
 				<font>font_small</font>
 				<textcolor>text</textcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<label>31468</label>
 				<!-- Mirror of the Continue tab's click logic for the other page. -->
@@ -697,11 +697,11 @@
 				<height>36</height>
 				<font>font_small</font>
 				<textcolor>text</textcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<label>31468</label>
 				<!-- Mirror of the Continue tab's click logic for the other page. -->
@@ -732,11 +732,11 @@
 				<height>36</height>
 				<font>font_small</font>
 				<textcolor>text</textcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<label>31891</label>
 				<!-- The same click logic as the Recently Added tab, for this page.
@@ -785,11 +785,11 @@
 				<height>36</height>
 				<font>font_small</font>
 				<textcolor>text</textcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<label>31891</label>
 				<!-- The same click logic as the Recently Added tab, for this page.
@@ -900,10 +900,10 @@
 					<font>font_reg</font>
 					<textcolor>text_over</textcolor>
 					<disabledcolor>disabled_over</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 					<label>31049</label>
 					<!-- KIDS-FENCE: Add to list changes the box's lists, so not for a child. -->
@@ -1074,7 +1074,7 @@
 				<width>50</width>
 				<height>160</height>
 				<disabledcolor>disabled</disabledcolor>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<label></label>
 				<visible>[[Skin.HasSetting(bg_step_buttons) + !$PARAM[flip_step]] | [!Skin.HasSetting(bg_step_buttons) + $PARAM[flip_step]]] + !String.IsEmpty(Window(home).Property(home_bg_fanart)) + !$EXP[bg_video_showing]</visible>
@@ -1306,11 +1306,11 @@
 					<font>font_reg</font>
 					<textcolor>text_over</textcolor>
 					<disabledcolor>disabled_over</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
 					<textoffsetx>20</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[AccentHiColor]">white.png</texturenofocus>
 					<label>$LOCALIZE[31096] $INFO[VideoPlayer.Title]$INFO[MusicPlayer.Title]</label>
 					<onclick condition="Player.HasVideo">ActivateWindow(fullscreenvideo)</onclick>
@@ -1327,11 +1327,11 @@
 					<font>font_small</font>
 					<textcolor>text_over</textcolor>
 					<disabledcolor>disabled_over</disabledcolor>
-					<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textoffsetx>0</textoffsetx>
-					<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 					<label>$VAR[QueueCountLabel]</label>
 					<onclick condition="Integer.IsGreater(Playlist.Length(video),0)">ActivateWindow(VideoPlaylist)</onclick>
@@ -1733,13 +1733,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9252)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9252)</visible>
+							<visible>[Control.HasFocus(9252)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -1829,13 +1830,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9253)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9253)</visible>
+							<visible>[Control.HasFocus(9253)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -1927,13 +1929,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9262)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9262)</visible>
+							<visible>[Control.HasFocus(9262)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2023,13 +2026,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9263)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9263)</visible>
+							<visible>[Control.HasFocus(9263)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2149,13 +2153,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9254)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9254)</visible>
+							<visible>[Control.HasFocus(9254)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2245,13 +2250,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9255)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9255)</visible>
+							<visible>[Control.HasFocus(9255)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2343,13 +2349,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9264)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9264)</visible>
+							<visible>[Control.HasFocus(9264)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2439,13 +2446,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9265)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9265)</visible>
+							<visible>[Control.HasFocus(9265)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2565,13 +2573,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9256)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9256)</visible>
+							<visible>[Control.HasFocus(9256)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2661,13 +2670,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9257)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9257)</visible>
+							<visible>[Control.HasFocus(9257)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2759,13 +2769,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9266)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9266)</visible>
+							<visible>[Control.HasFocus(9266)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2855,13 +2866,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9267)"/><param name="border" value="20"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>Control.HasFocus(9267)</visible>
+							<visible>[Control.HasFocus(9267)] + !$EXP[SelectorPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>

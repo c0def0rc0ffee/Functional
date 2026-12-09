@@ -1801,6 +1801,74 @@
 	     every use was the fixed colour name accent_hi, so a red accent had
 	     blue highlights. -->
 	<!-- THEME-SEASON: the Theme row's value, from Skin.String(theme). -->
+	<!-- LOOK-PAGE (THEMES, 08/12/2026): <summary>the values of the Themes
+	     page's Theme, Font and Text Size rows. Empty is Off for the theme
+	     and Theme's Choice for the others; service.py:_look_fontset reads
+	     the same strings. Theme's Choice is shown with what it gives under
+	     the theme in force, in brackets (user role test, 08/12/2026).</summary> -->
+	<variable name="LookLabel">
+		<value condition="String.IsEqual(Skin.String(look),comic)">$LOCALIZE[32100]</value>
+		<value>$LOCALIZE[31103]</value>
+	</variable>
+	<variable name="LookFontLabel">
+		<value condition="String.IsEqual(Skin.String(look_font),noto)">$LOCALIZE[32103]</value>
+		<value condition="String.IsEqual(Skin.String(look_font),comic)">$LOCALIZE[32104]</value>
+		<value condition="String.IsEqual(Skin.String(look),comic)">$LOCALIZE[32102] ($LOCALIZE[32104])</value>
+		<value>$LOCALIZE[32102] ($LOCALIZE[32103])</value>
+	</variable>
+	<variable name="LookSizeLabel">
+		<value condition="String.IsEqual(Skin.String(look_size),smaller)">$LOCALIZE[32106]</value>
+		<value condition="String.IsEqual(Skin.String(look_size),normal)">$LOCALIZE[32107]</value>
+		<value condition="String.IsEqual(Skin.String(look_size),larger)">$LOCALIZE[32108]</value>
+		<value condition="String.IsEqual(Skin.String(look_size),largest)">$LOCALIZE[32109]</value>
+		<value>$LOCALIZE[32102] ($LOCALIZE[32107])</value>
+	</variable>
+	<!-- LOOK-SELECTOR (THEMES, 08/12/2026): <summary>the picture behind the
+	     focused item on lists: library posters, Home rows, and list and menu
+	     rows. Skin.String(look_selector) is "" (Theme's Choice), plain,
+	     burst, hearts, planes or own (Skin.String(look_selector_file), set
+	     by the Selector Picture row). Theme's Choice is Comic Burst under
+	     Comic Book and Plain otherwise. Plain is today's accent fill or
+	     frame, untouched: every SelectorBack is hidden and every accent
+	     fill shown, so Off looks exactly as before.</summary>
+	     <remarks>Worked out here, not in service.py, so a list redraws the
+	     moment the row changes. service.py:_look_skintheme reads the same
+	     strings for the buttons' texture theme. Own picture with no file
+	     picked counts as Plain.</remarks> -->
+	<expression name="SelectorOwn">String.IsEqual(Skin.String(look_selector),own) + !String.IsEmpty(Skin.String(look_selector_file))</expression>
+	<expression name="SelectorPreset">String.IsEqual(Skin.String(look_selector),burst) | String.IsEqual(Skin.String(look_selector),hearts) | String.IsEqual(Skin.String(look_selector),planes) | [String.IsEmpty(Skin.String(look_selector)) + String.IsEqual(Skin.String(look),comic)]</expression>
+	<!-- <summary>SelectorPicture: either picture is on, so the accent fill
+	     or frame hides.</summary> -->
+	<expression name="SelectorPicture">$EXP[SelectorPreset] | $EXP[SelectorOwn]</expression>
+	<!-- LOOK-SELECTOR, buttons: <summary>the colour on a button's focus
+	     fill (selector.png). White under one of the preset texture themes, so
+	     the preset art shows in its own colours; the accent otherwise, which
+	     on the plain white selector.png is exactly the old accent fill.</summary>
+	     <remarks>Keyed on the texture theme Kodi has in force, not on the
+	     rows, so the colour never runs ahead of the art during the reload
+	     service.py:_theme_skintheme causes.</remarks> -->
+	<variable name="SelectorDiffuse">
+		<value condition="String.IsEqual(Skin.CurrentTheme,burst) | String.IsEqual(Skin.CurrentTheme,hearts) | String.IsEqual(Skin.CurrentTheme,planes)">FFFFFFFF</value>
+		<value>$VAR[AccentColor]</value>
+	</variable>
+	<!-- <summary>SelectorPresetTexture: the preset's file. Only read while
+	     SelectorPreset holds, so the last value, burst, also covers Theme's
+	     Choice under Comic Book.</summary> -->
+	<variable name="SelectorPresetTexture">
+		<value condition="String.IsEqual(Skin.String(look_selector),hearts)">selector/hearts.png</value>
+		<value condition="String.IsEqual(Skin.String(look_selector),planes)">selector/planes.png</value>
+		<value>selector/burst.png</value>
+	</variable>
+	<!-- LOOK-SELECTOR: <summary>the Selector row's value; empty is Theme's Choice.</summary> -->
+	<variable name="LookSelectorLabel">
+		<value condition="String.IsEqual(Skin.String(look_selector),plain)">$LOCALIZE[32115]</value>
+		<value condition="String.IsEqual(Skin.String(look_selector),burst)">$LOCALIZE[32116]</value>
+		<value condition="String.IsEqual(Skin.String(look_selector),hearts)">$LOCALIZE[32117]</value>
+		<value condition="String.IsEqual(Skin.String(look_selector),planes)">$LOCALIZE[32118]</value>
+		<value condition="String.IsEqual(Skin.String(look_selector),own)">$LOCALIZE[32119]</value>
+		<value condition="String.IsEqual(Skin.String(look),comic)">$LOCALIZE[32102] ($LOCALIZE[32116])</value>
+		<value>$LOCALIZE[32102] ($LOCALIZE[32115])</value>
+	</variable>
 	<variable name="ThemeLabel">
 		<value condition="String.IsEqual(Skin.String(theme),halloween)">$LOCALIZE[31639]</value>
 		<value condition="String.IsEqual(Skin.String(theme),devilsnight)">$LOCALIZE[31640]</value>
@@ -1857,6 +1925,22 @@
 	<variable name="AccentTextColor">
 		<value condition="String.IsEqual(Skin.String(accent_text),auto) + $EXP[accent_light]">FF101418</value>
 		<value>FFFFFFFF</value>
+	</variable>
+	<!-- LOOK-SELECTOR: <summary>focused text over the selector. Dark ink
+	     on a preset, whose middle is always light; the usual text on accent
+	     otherwise, so Plain is unchanged. SelectorTextColor is for buttons
+	     and follows the texture theme Kodi has in force, as SelectorDiffuse
+	     does; SelectorListTextColor is for list rows and follows the rows,
+	     as SelectorBack does.</summary>
+	     <remarks>A user's own picture keeps the text on accent colour;
+	     whether that reads on a photo is for the live check.</remarks> -->
+	<variable name="SelectorTextColor">
+		<value condition="String.IsEqual(Skin.CurrentTheme,burst) | String.IsEqual(Skin.CurrentTheme,hearts) | String.IsEqual(Skin.CurrentTheme,planes)">FF141418</value>
+		<value>$VAR[AccentTextColor]</value>
+	</variable>
+	<variable name="SelectorListTextColor">
+		<value condition="$EXP[SelectorPreset] + !$EXP[SelectorOwn]">FF141418</value>
+		<value>$VAR[AccentTextColor]</value>
 	</variable>
 	<variable name="AccentTextLabel">
 		<value condition="String.IsEqual(Skin.String(accent_text),auto)">$LOCALIZE[31857]</value>
@@ -2111,13 +2195,71 @@
 		</definition>
 	</include>
 
+	<!-- LOOK-SELECTOR: <summary>the selector picture behind a focused item,
+	     drawn only when the selector is a picture ($EXP[SelectorPicture]);
+	     the accent fill or frame it stands in for is hidden by the same
+	     expression, so Plain draws exactly what it always did.</summary>
+	     <param name="left">Left edge, in the layout's coordinates.</param>
+	     <param name="top">Top edge.</param>
+	     <param name="width">Width.</param>
+	     <param name="height">Height.</param>
+	     <param name="visible">The condition the accent fill had (focus on
+	     its list), "true" when it had none.</param>
+	     <param name="border">Nine slice border of the preset art, in
+	     pixels; kept below half the row height on thin rows.</param>
+	     <remarks>A preset is nine sliced so its edge keeps its shape at any
+	     size; a user's own picture is stretched to the item, as agreed
+	     08/12/2026. Two controls because Kodi reads border once.</remarks> -->
+	<include name="SelectorBack">
+		<param name="left" default="0"/>
+		<param name="top" default="0"/>
+		<param name="width"/>
+		<param name="height"/>
+		<param name="visible" default="true"/>
+		<param name="border" default="20"/>
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture border="$PARAM[border]">$VAR[SelectorPresetTexture]</texture>
+				<visible>[$PARAM[visible]] + $EXP[SelectorPreset] + !$EXP[SelectorOwn]</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio>stretch</aspectratio>
+				<texture background="true">$INFO[Skin.String(look_selector_file)]</texture>
+				<visible>[$PARAM[visible]] + $EXP[SelectorOwn]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- <summary>The focused gallery tile: the accent fill behind the poster
+	     (plain, or through the corner mask with Rounded Corners), then the
+	     tile itself. LOOK-SELECTOR: a SelectorBack 8 pixels larger than the
+	     tile is drawn first, and both fills hide while a selector picture
+	     is on, so Plain draws as before.</summary>
+	     <param name="tile_w">Tile width.</param>
+	     <param name="bg_h">Fill height.</param>
+	     <param name="poster_w">Poster width.</param>
+	     <param name="poster_h">Poster height.</param>
+	     <param name="mask">Corner mask name under media/masks.</param> -->
 	<include name="GalleryFocusedBody">
 		<param name="tile_w">208</param>
 		<param name="bg_h">308</param>
 		<param name="poster_w">200</param>
 		<param name="poster_h">300</param>
 		<param name="mask" default="poster"/>
+		<!-- LOOK-SELECTOR: <param name="sel_w">tile_w plus 16.</param>
+		     <param name="sel_h">bg_h plus 16.</param> Kodi cannot add, so callers pass them. -->
+		<param name="sel_w"/>
+		<param name="sel_h"/>
 		<definition>
+			<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="$PARAM[sel_w]"/><param name="height" value="$PARAM[sel_h]"/></include>
 			<!-- Focused tile background (sits behind poster, clipped 4px shorter at bottom) -->
 			<control type="image">
 				<left>0</left>
@@ -2125,7 +2267,7 @@
 				<width>$PARAM[tile_w]</width>
 				<height>$PARAM[bg_h]</height>
 				<texture colordiffuse="$VAR[AccentHiColor]">white.png</texture>
-				<visible>!Skin.HasSetting(rounded_corners)</visible>
+				<visible>!Skin.HasSetting(rounded_corners) + !$EXP[SelectorPicture]</visible>
 			</control>
 			<!-- Rounded Corners: the same art through a corner mask. Kodi takes the
 			     diffuse file name literally, so the switch is a second control. -->
@@ -2135,7 +2277,7 @@
 				<width>$PARAM[tile_w]</width>
 				<height>$PARAM[bg_h]</height>
 				<texture colordiffuse="$VAR[AccentHiColor]" diffuse="masks/$PARAM[mask].png">white.png</texture>
-				<visible>Skin.HasSetting(rounded_corners)</visible>
+				<visible>Skin.HasSetting(rounded_corners) + !$EXP[SelectorPicture]</visible>
 			</control>
 			<include content="GalleryTileBody">
 				<param name="poster_w" value="$PARAM[poster_w]"/>
@@ -2559,21 +2701,31 @@
 	     engine fills the glyph from the active layout and routes the click
 	     by control ID. Special keys (space/shift/etc.) pass their own
 	     static label since Kodi doesn't overwrite those. -->
+	<!-- <summary>One keyboard key button.</summary>
+	     <param name="id">Control id.</param>
+	     <param name="width">Key width.</param>
+	     <param name="label">Fixed label, empty for a character key.</param>
+	     <param name="font">LOOK-SYMBOLS: the key's font, font_med unless
+	     its label is a symbol the comic fonts lack.</param>
+	     <remarks>LOOK-SELECTOR: focused, the key draws selector.png with
+	     SelectorDiffuse and SelectorTextColor, which are the accent fill and
+	     text on accent while no preset texture theme is in force.</remarks> -->
 	<include name="KeyboardKey">
 		<param name="id" />
 		<param name="width" default="80" />
 		<param name="label" default="" />
+		<param name="font" default="font_med" />
 		<definition>
 			<control type="button" id="$PARAM[id]">
 				<width>$PARAM[width]</width>
 				<height>80</height>
-				<font>font_med</font>
+				<font>$PARAM[font]</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorListTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>$PARAM[label]</label>
 			</control>
@@ -2587,11 +2739,11 @@
 		<height>85</height>
 		<font>font_med</font>
 		<textcolor>text</textcolor>
-		<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+		<focusedcolor>$VAR[SelectorListTextColor]</focusedcolor>
 		<disabledcolor>disabled</disabledcolor>
 		<align>center</align>
 		<aligny>center</aligny>
-		<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+		<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 		<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 	</include>
 
@@ -2692,8 +2844,8 @@
 						<width>$PARAM[label_width]</width>
 						<height>60</height>
 						<font>font_reg</font>
-						<textcolor>$VAR[AccentTextColor]</textcolor>
-						<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
 					</control>
@@ -2703,8 +2855,8 @@
 						<width>200</width>
 						<height>60</height>
 						<font>font_small</font>
-						<textcolor>$VAR[AccentTextColor]</textcolor>
-						<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<align>right</align>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label2]</label>
@@ -3248,11 +3400,11 @@
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>left</align>
 				<aligny>center</aligny>
 				<textoffsetx>30</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible] + !$EXP[kids_hide] + !ListItem.IsParentFolder + [Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylist)] + [[!ListItem.IsFolder + !String.IsEmpty(ListItem.FilenameAndPath)] | [Window.IsActive(videos) + [String.IsEqual(ListItem.DBTYPE,tvshow) | [String.IsEqual(ListItem.DBTYPE,season) + !String.IsEmpty(ListItem.Season)]] + Integer.IsGreater(ListItem.DBID,0)]]</visible>
@@ -3309,11 +3461,11 @@
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>left</align>
 				<aligny>center</aligny>
 				<textoffsetx>30</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>$LOCALIZE[31628] $INFO[ListItem.Set]</label>
 				<visible>Skin.HasSetting(library_collections) + !$EXP[kids_hide] + Window.IsActive(videos) + !String.IsEmpty(ListItem.SetId) + !ListItem.IsParentFolder + !String.StartsWith(Container.FolderPath,videodb://movies/sets/)</visible>
@@ -3356,11 +3508,11 @@
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>left</align>
 				<aligny>center</aligny>
 				<textoffsetx>30</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>31956</label>
 				<visible>Skin.HasSetting(show_play_menu) + !$EXP[kids_hide] + Window.IsActive(videos) + String.IsEqual(ListItem.DBTYPE,tvshow) + Integer.IsGreater(ListItem.DBID,0) + !ListItem.IsParentFolder</visible>
@@ -3425,11 +3577,11 @@
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>left</align>
 				<aligny>center</aligny>
 				<textoffsetx>30</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>$PARAM[label]</label>
 				<visible>$EXP[kids_menu_play] + $PARAM[shown]</visible>
@@ -3466,11 +3618,11 @@
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>left</align>
 				<aligny>center</aligny>
 				<textoffsetx>30</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>$PARAM[label]</label>
 				<visible>$EXP[continue_menu] + $PARAM[shown]</visible>
@@ -3562,12 +3714,12 @@
 				<animation effect="slide" end="-190,0" time="0" condition="$PARAM[shift2]">Conditional</animation>
 				<animation effect="slide" end="-190,0" time="0" condition="$PARAM[shift3]">Conditional</animation>
 				<animation effect="slide" end="-190,0" time="0" condition="$PARAM[shift4]">Conditional</animation>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="bg_panel">white.png</texturenofocus>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<label>$PARAM[label]  $INFO[Window(home).Property(Fav.CatCount.$PARAM[cat]),(,)]</label>
@@ -3760,7 +3912,7 @@
 				<top>112</top>
 				<width>990</width>
 				<height>30</height>
-				<font>font_reg</font>
+				<font>font_reg_sym</font>
 				<textcolor>text_over_dim</textcolor>
 				<label>$INFO[VideoPlayer.Genre]$VAR[FsInfoDurationLabel]$VAR[FsInfoRatingLabel]$VAR[FsInfoMpaaLabel]</label>
 			</control>
@@ -4222,13 +4374,14 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="70" width="660">
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(9505)"/><param name="border" value="20"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>660</width>
 						<height>70</height>
 						<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-						<visible>Control.HasFocus(9505)</visible>
+						<visible>[Control.HasFocus(9505)] + !$EXP[SelectorPicture]</visible>
 					</control>
 					<control type="image">
 						<left>0</left>
@@ -4244,7 +4397,7 @@
 						<width>560</width>
 						<height>70</height>
 						<font>font_reg</font>
-						<textcolor>$VAR[AccentTextColor]</textcolor>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
 					</control>
@@ -4253,7 +4406,7 @@
 						<top>19</top>
 						<width>32</width>
 						<height>32</height>
-						<texture colordiffuse="$VAR[AccentTextColor]">tick.png</texture>
+						<texture colordiffuse="$VAR[SelectorListTextColor]">tick.png</texture>
 						<visible>!String.IsEmpty(ListItem.Property(ticked))</visible>
 					</control>
 				</focusedlayout>
@@ -4320,13 +4473,14 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="70" width="660">
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus($PARAM[id])"/><param name="border" value="20"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>660</width>
 						<height>70</height>
 						<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-						<visible>Control.HasFocus($PARAM[id])</visible>
+						<visible>[Control.HasFocus($PARAM[id])] + !$EXP[SelectorPicture]</visible>
 					</control>
 					<control type="image">
 						<left>0</left>
@@ -4342,7 +4496,7 @@
 						<width>612</width>
 						<height>70</height>
 						<font>font_reg</font>
-						<textcolor>$VAR[AccentTextColor]</textcolor>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
 					</control>

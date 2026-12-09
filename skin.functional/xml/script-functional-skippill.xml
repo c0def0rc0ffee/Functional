@@ -37,13 +37,13 @@
 				<width>280</width>
 				<height>56</height>
 				<font>font_reg</font>
-				<textcolor>$VAR[AccentTextColor]</textcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<textcolor>$VAR[SelectorTextColor]</textcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<disabledcolor>disabled</disabledcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsety>-2</textoffsety>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="$VAR[AccentColor]">white.png</texturenofocus>
 				<label>$INFO[Window.Property(SkipPill.Label)]</label>
 				<onleft>9361</onleft>

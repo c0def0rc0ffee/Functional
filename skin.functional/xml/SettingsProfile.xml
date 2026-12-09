@@ -33,12 +33,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="80" width="1800">
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1800"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1800</width>
 					<height>80</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+					<visible>!$EXP[SelectorPicture]</visible>
 				</control>
 				<control type="label">
 					<left>40</left>
@@ -46,8 +48,8 @@
 					<width>1700</width>
 					<height>80</height>
 					<font>font_med</font>
-					<textcolor>$VAR[AccentTextColor]</textcolor>
-					<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
 				</control>
@@ -63,11 +65,11 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<textureradioonfocus colordiffuse="white">dot.png</textureradioonfocus>
 			<textureradioonnofocus colordiffuse="$VAR[AccentColor]">dot.png</textureradioonnofocus>
@@ -89,11 +91,11 @@
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
 			<disabledcolor>disabled</disabledcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<align>left</align>
 			<aligny>center</aligny>
 			<textoffsetx>20</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<label>$LOCALIZE[33084]</label>
 			<label2>$INFO[System.ProfileAutoLogin]</label2>

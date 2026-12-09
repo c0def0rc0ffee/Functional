@@ -35,7 +35,7 @@ XML = os.path.join(SKIN, "xml")
 OUT = os.path.join(XML, "Includes_Guide.xml")
 ROW_TYPES = ("button", "radiobutton", "togglebutton", "spincontrolex", "spincontrol", "edit", "sliderex")
 # the page list's order and each page's sidebar string, from SkinSettings.xml, used only for a page with no summary
-PAGES = (("overall", 31235), ("mainmenu", 31437), ("home", 31237), ("background", 31236),
+PAGES = (("overall", 31235), ("themes", 32097), ("mainmenu", 31437), ("home", 31237), ("background", 31236),
          ("media", 31238), ("lists", 31438), ("video", 31239), ("radarr", 31580), ("addons", 31687))
 # prose sections: section key, its list label string, its body strings in order
 GUIDE_PROSE = (

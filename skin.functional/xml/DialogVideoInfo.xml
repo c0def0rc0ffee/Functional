@@ -149,7 +149,7 @@
 			<top>234</top>
 			<right>80</right>
 			<height>34</height>
-			<font>font_reg</font>
+			<font>font_reg_sym</font>
 			<textcolor>text_over</textcolor>
 			<label>★ $INFO[ListItem.Rating]$INFO[ListItem.Votes,   (,)]$INFO[ListItem.UserRating,    $LOCALIZE[31055] ,]</label>
 			<visible>!String.IsEmpty(ListItem.Rating)</visible>
@@ -265,13 +265,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="160" width="104">
+				<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="114"/><param name="height" value="152"/><param name="visible" value="Control.HasFocus(9360)"/><param name="border" value="20"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>98</width>
 					<height>136</height>
 					<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-					<visible>Control.HasFocus(9360)</visible>
+					<visible>[Control.HasFocus(9360)] + !$EXP[SelectorPicture]</visible>
 				</control>
 				<control type="image">
 					<left>4</left>
@@ -370,12 +371,12 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<label>$VAR[VideoInfoPlayLabel]</label>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			</control>
 			<!-- 9 = Resume -->
@@ -385,12 +386,12 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<label>$LOCALIZE[13381]</label>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<visible>Control.IsEnabled(9)</visible>
 			</control>
@@ -401,12 +402,12 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<label>$LOCALIZE[20410]</label>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<visible>!String.IsEmpty(ListItem.Trailer)</visible>
 			</control>
@@ -421,12 +422,12 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<label>$LOCALIZE[20339]</label>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<visible>!String.IsEmpty(ListItem.Director)</visible>
 			</control>
@@ -437,7 +438,7 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
@@ -446,7 +447,7 @@
 				     this director; rating, art, refresh and This Show change the
 				     library or the box, so they hide. -->
 				<visible>!$EXP[kids_hide]</visible>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			</control>
 			<!-- 10 = Choose art -->
@@ -456,12 +457,12 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<label>$LOCALIZE[13511]</label>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<visible>Control.IsEnabled(10) + !$EXP[kids_hide]</visible>
 			</control>
@@ -472,12 +473,12 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<label>$LOCALIZE[184]</label>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<visible>Control.IsEnabled(6) + !$EXP[kids_hide]</visible>
 			</control>
@@ -503,12 +504,12 @@
 				<font>font_reg</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled</disabledcolor>
-				<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<label>$VAR[ThisShowLabel]</label>
-				<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<visible>String.IsEqual(ListItem.DBType,tvshow) + [!String.IsEmpty(Skin.String(next_card)) | Skin.HasSetting(skip_pill)] + !$EXP[kids_hide]</visible>
 				<onclick>Skin.SetString(next_card_command,show:$INFO[ListItem.DBID])</onclick>

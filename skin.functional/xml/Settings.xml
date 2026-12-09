@@ -46,12 +46,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="100" width="900">
+				<include content="SelectorBack"><param name="left" value="10"/><param name="top" value="10"/><param name="width" value="880"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/></include>
 				<control type="image">
 					<left>10</left>
 					<top>10</top>
 					<width>880</width>
 					<height>80</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+					<visible>!$EXP[SelectorPicture]</visible>
 				</control>
 				<control type="label">
 					<left>40</left>
@@ -59,8 +61,8 @@
 					<width>820</width>
 					<height>80</height>
 					<font>font_med</font>
-					<textcolor>$VAR[AccentTextColor]</textcolor>
-					<selectedcolor>$VAR[AccentTextColor]</selectedcolor>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
 				</control>

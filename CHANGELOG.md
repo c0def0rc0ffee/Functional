@@ -13,6 +13,17 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- New: Themes, a page of its own in Skin Settings. The first theme is
+  Comic Book: comic lettering (Bangers and Comic Neue, both under the
+  SIL Open Font Licence) and a Comic Burst behind whatever has focus.
+  Font, Text Size (Smaller, Normal, Larger, Largest) and Selector (Plain,
+  Comic Burst, Hearts, Planes or Your Own Picture) each override the
+  theme on their own. Your Own Picture shows on lists; menus and buttons
+  keep the accent colour with it. Off by default, and Off is the skin as
+  it was. A change applies when you leave Skin Settings and reloads the
+  skin up to three times, about twelve seconds apart.
+- Changed: the seasonal Theme row on the Overall page is now called
+  Season, so it is not confused with the new Themes page.
 - Changed: Declutter's Keep Background Captions now keeps only the
   caption text. The Add To List button beside it and the previous and
   next buttons at the screen edges each have a Keep row of their own on

@@ -24,9 +24,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIN = os.path.join(ROOT, "skin.functional")
 XML = os.path.join(SKIN, "xml")
 PO = os.path.join(SKIN, "language", "resource.language.en_gb", "strings.po")
-SIDEBAR = {"overall": "7003", "mainmenu": "7006", "home": "7001", "background": "7005", "media": "7002",
+SIDEBAR = {"overall": "7003", "themes": "7010", "mainmenu": "7006", "home": "7001", "background": "7005", "media": "7002",
            "lists": "7007", "video": "7004", "radarr": "7008", "addons": "7009"}  # the page list buttons
-PAGES = {"overall": "31235", "mainmenu": "31437", "home": "31237",
+PAGES = {"overall": "31235", "themes": "32097", "mainmenu": "31437", "home": "31237",
          "background": "31236", "media": "31238", "lists": "31438",
          "video": "31239", "radarr": "31580", "addons": "31687"}
 ROW_TYPES = ("button", "radiobutton", "togglebutton", "spincontrolex",
@@ -238,7 +238,7 @@ def main():
     # Page keys come from SkinSettings.xml.
     if settings is not None:
         found = set(re.findall(r"settings_category\),(\w+)\)", read("SkinSettings.xml")))
-        check("settings page keys are the nine expected", set(PAGES) <= found, str(sorted(found)))
+        check("settings page keys are the ten expected", set(PAGES) <= found, str(sorted(found)))
 
     # 3. Page content.
     text_by_key = dict(zip(keys, [t for _, t in (values or [])[:-1]])) if values else {}

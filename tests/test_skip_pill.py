@@ -1311,13 +1311,16 @@ def test_dialog_xml(service):
         fail("the button's label is %r" % text(button, "label"))
     if bar is None or bar.get("type") != "progress":
         fail("the pill has no progress bar %s" % service.FunctionalHelper.SKIP_PROGRESS_ID)
-    for tex in ("texturefocus", "texturenofocus"):
+    # LOOK-SELECTOR (08/12/2026): focused, every OSD button draws the
+    # selector (selector.png, the accent plate while the selector is Plain).
+    plates = {"texturefocus": ("selector.png", "$VAR[SelectorDiffuse]", "20"),
+              "texturenofocus": ("white.png", "$VAR[AccentColor]", None)}
+    for tex, want in plates.items():
         el = button.find(tex) if button is not None else None
-        if (el is None or (el.text or "").strip() != "white.png"
-                or el.get("colordiffuse") != "$VAR[AccentColor]" or el.get("border")):
-            fail("the button's %s is not the accent plate the OSD buttons use" % tex)
-    if button is not None and (text(button, "height") != "56" or text(button, "focusedcolor") != "$VAR[AccentTextColor]"):
-        fail("the button is not drawn as an OSD button (56 tall, Text on Accent's colour)")
+        if el is None or ((el.text or "").strip(), el.get("colordiffuse"), el.get("border")) != want:
+            fail("the button's %s is not the plate the OSD buttons use" % tex)
+    if button is not None and (text(button, "height") != "56" or text(button, "focusedcolor") != "$VAR[SelectorTextColor]"):
+        fail("the button is not drawn as an OSD button (56 tall, the selector's text colour)")
 
 
 def test_rows():

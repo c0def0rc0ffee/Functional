@@ -52,12 +52,12 @@
 			<height>60</height>
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<disabledcolor>disabled</disabledcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<textoffsetx>0</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<label>&lt;</label>
 			<onleft>22</onleft>
@@ -94,12 +94,12 @@
 			<height>60</height>
 			<font>font_reg</font>
 			<textcolor>text</textcolor>
-			<focusedcolor>$VAR[AccentTextColor]</focusedcolor>
+			<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 			<disabledcolor>disabled</disabledcolor>
 			<align>center</align>
 			<aligny>center</aligny>
 			<textoffsetx>0</textoffsetx>
-			<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>
+			<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 			<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 			<label>&gt;</label>
 			<onleft>20</onleft>
@@ -167,7 +167,7 @@
 				<itemgap>4</itemgap>
 				<onleft>4004</onleft>
 				<onright>4004</onright>
-				<control type="button" id="23"><include>NumericKey</include><label>←</label><onup>17</onup><ondown>20</ondown></control>
+				<control type="button" id="23"><font>font_med_sym</font><include>NumericKey</include><label>←</label><onup>17</onup><ondown>20</ondown></control>
 				<control type="button" id="10"><include>NumericKey</include><label>$LOCALIZE[12310]</label><onup>18</onup><ondown>12</ondown></control>
 				<control type="button" id="21"><include>NumericKey</include><label>31056</label><onup>19</onup><ondown>22</ondown></control>
 			</control>
