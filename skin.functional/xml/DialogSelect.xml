@@ -132,14 +132,14 @@
 			</itemlayout>
 
 			<focusedlayout height="60" width="880">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="880"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(3)"/><param name="border" value="20"/><param name="own" value="false"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="880"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(3)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>880</width>
 					<height>60</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>[Control.HasFocus(3)] + !$EXP[SelectorPreset]</visible>
+					<visible>[Control.HasFocus(3)] + !$EXP[ListPreset]</visible>
 				</control>
 				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="44"/><param name="visible" value="Control.HasFocus(3)"/></include>
 				<control type="image">
@@ -149,7 +149,7 @@
 					<height>22</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[AccentHiColor]">tick.png</texture>
-					<visible>[ListItem.IsSelected] + ![$EXP[SelectorOwn] + Control.HasFocus(3)]</visible>
+					<visible>[ListItem.IsSelected] + ![$EXP[ListOwn] + Control.HasFocus(3)]</visible>
 				</control>
 				<control type="image">
 					<left>62</left>
@@ -158,7 +158,7 @@
 					<height>22</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[AccentHiColor]">tick.png</texture>
-					<visible>[ListItem.IsSelected] + [$EXP[SelectorOwn] + Control.HasFocus(3)]</visible>
+					<visible>[ListItem.IsSelected] + [$EXP[ListOwn] + Control.HasFocus(3)]</visible>
 				</control>
 				<control type="label">
 					<left>70</left>
@@ -170,7 +170,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(3)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(3)]</visible>
 				</control>
 				<control type="label">
 					<left>98</left>
@@ -182,7 +182,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(3)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(3)]</visible>
 				</control>
 				<control type="label">
 					<right>30</right>
@@ -259,14 +259,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="110" width="880">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="880"/><param name="height" value="110"/><param name="visible" value="Control.HasFocus(6)"/><param name="border" value="20"/><param name="own" value="false"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="880"/><param name="height" value="110"/><param name="visible" value="Control.HasFocus(6)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>880</width>
 					<height>110</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>[Control.HasFocus(6)] + !$EXP[SelectorPreset]</visible>
+					<visible>[Control.HasFocus(6)] + !$EXP[ListPreset]</visible>
 				</control>
 				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="27"/><param name="size" value="56"/><param name="visible" value="Control.HasFocus(6)"/></include>
 				<control type="image">
@@ -276,7 +276,7 @@
 					<height>22</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[AccentHiColor]">tick.png</texture>
-					<visible>[ListItem.IsSelected] + ![$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>[ListItem.IsSelected] + ![$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 				<control type="image">
 					<left>74</left>
@@ -285,7 +285,7 @@
 					<height>22</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[AccentHiColor]">tick.png</texture>
-					<visible>[ListItem.IsSelected] + [$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>[ListItem.IsSelected] + [$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 				<control type="image">
 					<left>50</left>
@@ -294,7 +294,7 @@
 					<height>90</height>
 					<aspectratio>keep</aspectratio>
 					<texture>$INFO[ListItem.Icon]</texture>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 				<control type="image">
 					<left>110</left>
@@ -303,7 +303,7 @@
 					<height>90</height>
 					<aspectratio>keep</aspectratio>
 					<texture>$INFO[ListItem.Icon]</texture>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 				<control type="label">
 					<left>160</left>
@@ -315,7 +315,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 				<control type="label">
 					<left>220</left>
@@ -327,7 +327,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 				<control type="label">
 					<left>160</left>
@@ -339,7 +339,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label2]</label>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 				<control type="label">
 					<left>220</left>
@@ -351,7 +351,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label2]</label>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(6)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(6)]</visible>
 				</control>
 			</focusedlayout>
 		</control>

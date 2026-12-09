@@ -171,14 +171,14 @@
 			</itemlayout>
 
 			<focusedlayout height="80" width="1840">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1840"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1840"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1840</width>
 					<height>80</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>!$EXP[SelectorPreset]</visible>
+					<visible>!$EXP[ListPreset]</visible>
 				</control>
 				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="12"/><param name="size" value="56"/><param name="visible" value="true"/></include>
 				<!-- Kodi draws the focused layout INSTEAD of the item layout, not
@@ -199,7 +199,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.CurrentItem]</label>
-					<visible>[!ListItem.IsPlaying] + !$EXP[SelectorOwn]</visible>
+					<visible>[!ListItem.IsPlaying] + !$EXP[ListOwn]</visible>
 				</control>
 				<control type="label">
 					<left>74</left>
@@ -212,7 +212,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.CurrentItem]</label>
-					<visible>[!ListItem.IsPlaying] + $EXP[SelectorOwn]</visible>
+					<visible>[!ListItem.IsPlaying] + $EXP[ListOwn]</visible>
 				</control>
 				<control type="image">
 					<left>26</left>
@@ -223,7 +223,7 @@
 					<texture colordiffuse="white">icons/play.png</texture>
 					<!-- playlistposition is 0-based and Playlist.Position 1-based, so the old
 					     comparison lit the row AFTER the playing one. -->
-					<visible>[ListItem.IsPlaying] + !$EXP[SelectorOwn]</visible>
+					<visible>[ListItem.IsPlaying] + !$EXP[ListOwn]</visible>
 				</control>
 				<control type="image">
 					<left>90</left>
@@ -234,7 +234,7 @@
 					<texture colordiffuse="white">icons/play.png</texture>
 					<!-- playlistposition is 0-based and Playlist.Position 1-based, so the old
 					     comparison lit the row AFTER the playing one. -->
-					<visible>[ListItem.IsPlaying] + $EXP[SelectorOwn]</visible>
+					<visible>[ListItem.IsPlaying] + $EXP[ListOwn]</visible>
 				</control>
 				<!-- Thumb -->
 				<control type="image">
@@ -244,7 +244,7 @@
 					<height>60</height>
 					<aspectratio>scale</aspectratio>
 					<texture fallback="DefaultVideo.png" background="true">$INFO[ListItem.Art(thumb)]</texture>
-					<visible>!$EXP[SelectorOwn]</visible>
+					<visible>!$EXP[ListOwn]</visible>
 				</control>
 				<control type="image">
 					<left>154</left>
@@ -253,7 +253,7 @@
 					<height>60</height>
 					<aspectratio>scale</aspectratio>
 					<texture fallback="DefaultVideo.png" background="true">$INFO[ListItem.Art(thumb)]</texture>
-					<visible>$EXP[SelectorOwn]</visible>
+					<visible>$EXP[ListOwn]</visible>
 				</control>
 				<!-- Title -->
 				<control type="label">
@@ -266,7 +266,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>!$EXP[SelectorOwn]</visible>
+					<visible>!$EXP[ListOwn]</visible>
 				</control>
 				<control type="label">
 					<left>284</left>
@@ -278,7 +278,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>$EXP[SelectorOwn]</visible>
+					<visible>$EXP[ListOwn]</visible>
 				</control>
 				<!-- Duration -->
 				<control type="label">

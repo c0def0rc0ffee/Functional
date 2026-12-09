@@ -135,14 +135,14 @@
 			</itemlayout>
 
 			<focusedlayout height="70" width="560">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="560"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="560"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>560</width>
 					<height>70</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>[Control.HasFocus(50)] + !$EXP[SelectorPreset]</visible>
+					<visible>[Control.HasFocus(50)] + !$EXP[ListPreset]</visible>
 				</control>
 				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="54"/><param name="visible" value="Control.HasFocus(50)"/></include>
 				<control type="image">
@@ -163,7 +163,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(50)]</visible>
 				</control>
 				<control type="label">
 					<left>72</left>
@@ -175,7 +175,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(50)]</visible>
 				</control>
 				<control type="label">
 					<left>20</left>
@@ -187,7 +187,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label2]</label>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(50)]</visible>
 				</control>
 				<control type="label">
 					<left>72</left>
@@ -199,7 +199,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label2]</label>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(50)]</visible>
 				</control>
 			</focusedlayout>
 
@@ -301,14 +301,14 @@
 				</itemlayout>
 
 				<focusedlayout height="70" width="1180">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1180"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(51)"/><param name="border" value="20"/><param name="own" value="false"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1180"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(51)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>1180</width>
 						<height>70</height>
 						<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-						<visible>[Control.HasFocus(51)] + !$EXP[SelectorPreset]</visible>
+						<visible>[Control.HasFocus(51)] + !$EXP[ListPreset]</visible>
 					</control>
 					<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="54"/><param name="visible" value="Control.HasFocus(51)"/></include>
 					<control type="image">
@@ -330,7 +330,7 @@
 						<align>right</align>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.CurrentItem]</label>
-						<visible>![$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>![$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>72</left>
@@ -343,7 +343,7 @@
 						<align>right</align>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.CurrentItem]</label>
-						<visible>[$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="image">
 						<left>80</left>
@@ -352,7 +352,7 @@
 						<height>60</height>
 						<aspectratio>scale</aspectratio>
 						<texture fallback="DefaultVideo.png" background="true">$INFO[ListItem.Icon]</texture>
-						<visible>![$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>![$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="image">
 						<left>142</left>
@@ -361,7 +361,7 @@
 						<height>60</height>
 						<aspectratio>scale</aspectratio>
 						<texture fallback="DefaultVideo.png" background="true">$INFO[ListItem.Icon]</texture>
-						<visible>[$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>210</left>
@@ -373,7 +373,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
-						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + ![$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + ![$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>272</left>
@@ -385,7 +385,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
-						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + [$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + [$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>210</left>
@@ -397,7 +397,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label2]</label>
-						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + ![$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + ![$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>272</left>
@@ -409,7 +409,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label2]</label>
-						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + [$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[!Skin.HasSetting(lists_quick_buttons) | !Control.HasFocus(51)] + [$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>210</left>
@@ -421,7 +421,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
-						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + ![$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + ![$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>272</left>
@@ -433,7 +433,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
-						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + [$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + [$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>210</left>
@@ -445,7 +445,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label2]</label>
-						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + ![$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + ![$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<control type="label">
 						<left>272</left>
@@ -457,7 +457,7 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label2]</label>
-						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + [$EXP[SelectorOwn] + Control.HasFocus(51)]</visible>
+						<visible>[Skin.HasSetting(lists_quick_buttons) + Control.HasFocus(51)] + [$EXP[ListOwn] + Control.HasFocus(51)]</visible>
 					</control>
 					<!-- LISTS-QUICK: up, down and remove at the right end of the
 					     focused row. Right steps along them, left steps back to

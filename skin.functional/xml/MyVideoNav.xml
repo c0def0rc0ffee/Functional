@@ -404,14 +404,14 @@
 			</itemlayout>
 
 			<focusedlayout height="60" width="1860">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1860"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1860"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1860</width>
 					<height>60</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>!$EXP[SelectorPreset]</visible>
+					<visible>!$EXP[ListPreset]</visible>
 				</control>
 				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="44"/><param name="visible" value="true"/></include>
 				<control type="image">
@@ -420,7 +420,7 @@
 					<width>50</width>
 					<height>50</height>
 					<texture fallback="DefaultFolder.png">$INFO[ListItem.Icon]</texture>
-					<visible>!$EXP[SelectorOwn]</visible>
+					<visible>!$EXP[ListOwn]</visible>
 				</control>
 				<control type="image">
 					<left>62</left>
@@ -428,7 +428,7 @@
 					<width>50</width>
 					<height>50</height>
 					<texture fallback="DefaultFolder.png">$INFO[ListItem.Icon]</texture>
-					<visible>$EXP[SelectorOwn]</visible>
+					<visible>$EXP[ListOwn]</visible>
 				</control>
 				<control type="label">
 					<left>80</left>
@@ -440,7 +440,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>!$EXP[SelectorOwn]</visible>
+					<visible>!$EXP[ListOwn]</visible>
 				</control>
 				<control type="label">
 					<left>132</left>
@@ -452,7 +452,7 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>$EXP[SelectorOwn]</visible>
+					<visible>$EXP[ListOwn]</visible>
 				</control>
 				<control type="image">
 					<right>280</right>

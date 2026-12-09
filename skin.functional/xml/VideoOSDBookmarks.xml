@@ -189,7 +189,7 @@
 						<width>288</width>
 						<height>166</height>
 						<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-						<visible>[Control.HasFocus(11)] + !$EXP[SelectorPicture]</visible>
+						<visible>[Control.HasFocus(11)] + !$EXP[GalleryPicture]</visible>
 					</control>
 					<control type="image">
 						<left>4</left>

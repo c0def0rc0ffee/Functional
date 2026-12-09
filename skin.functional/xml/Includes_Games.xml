@@ -385,14 +385,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout width="1430" height="100">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1430"/><param name="height" value="100"/><param name="visible" value="Control.HasFocus(3)"/><param name="border" value="20"/><param name="own" value="false"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1430"/><param name="height" value="100"/><param name="visible" value="Control.HasFocus(3)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1430</width>
 					<height>100</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>[Control.HasFocus(3)] + !$EXP[SelectorPreset]</visible>
+					<visible>[Control.HasFocus(3)] + !$EXP[ListPreset]</visible>
 				</control>
 				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="22"/><param name="size" value="56"/><param name="visible" value="Control.HasFocus(3)"/></include>
 				<control type="label">
@@ -404,7 +404,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(3)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(3)]</visible>
 				</control>
 				<control type="label">
 					<left>74</left>
@@ -415,7 +415,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(3)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(3)]</visible>
 				</control>
 				<control type="label">
 					<left>820</left>
@@ -622,14 +622,14 @@
 				</control>
 			</itemlayout>
 			<focusedlayout width="1740" height="96">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1740"/><param name="height" value="96"/><param name="visible" value="Control.HasFocus(7)"/><param name="border" value="20"/><param name="own" value="false"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1740"/><param name="height" value="96"/><param name="visible" value="Control.HasFocus(7)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1740</width>
 					<height>96</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>[Control.HasFocus(7)] + !$EXP[SelectorPreset]</visible>
+					<visible>[Control.HasFocus(7)] + !$EXP[ListPreset]</visible>
 				</control>
 				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="20"/><param name="size" value="56"/><param name="visible" value="Control.HasFocus(7)"/></include>
 				<control type="label">
@@ -641,7 +641,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>![$EXP[SelectorOwn] + Control.HasFocus(7)]</visible>
+					<visible>![$EXP[ListOwn] + Control.HasFocus(7)]</visible>
 				</control>
 				<control type="label">
 					<left>74</left>
@@ -652,7 +652,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>[$EXP[SelectorOwn] + Control.HasFocus(7)]</visible>
+					<visible>[$EXP[ListOwn] + Control.HasFocus(7)]</visible>
 				</control>
 				<control type="label">
 					<left>920</left>

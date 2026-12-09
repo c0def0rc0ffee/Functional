@@ -28,15 +28,17 @@ A theme is a look for the whole skin. Each of its parts has a row of its own, wh
 - **Theme**: Off or Comic Book (comic lettering and a Comic Burst behind whatever has focus)
 - **Font**: Theme's Choice, Noto Sans or Comic (Bangers for headings, Comic Neue for the rest; Latin letters only, so a title in another script shows as boxes)
 - **Text Size**: Theme's Choice, Smaller, Normal, Larger or Largest; long labels are cut short sooner at the larger sizes
-- **Selector**: the picture behind the focused poster, Home row item, list row, Home menu tile, settings row and dialog button: Theme's Choice, Plain (the accent colour), Comic Burst, Hearts, Planes or Your Own Picture
-- **Selector Picture**: the picture Your Own Picture shows: stretched round a focused poster, and cut to a small badge at the start of a focused list row, which keeps the accent colour behind it; settings rows and buttons keep the accent colour with it
-- **Badge Shape**: the badge's shape, Square or Round
-- **Menu Selector**: how Your Own Picture marks the focused Home menu tile: Picture Fill (the picture fills the tile), Badge Above, Badge Below (a badge in the Badge Shape by the tile, or on its lower edge where the screen has no room) or Big Picture (the picture half as large again as the tile, over the tiles either side, with the name on top)
+- **Main Menu Selector**: what marks the focused Home menu tile: Theme's Choice (Flash under Comic Book, Plain otherwise), Plain (the accent outline), Comic Burst, Hearts, Planes (the picture fills the tile), Flash (a lightning flash in the accent colour behind the tile, bigger than it, popping up as it takes focus), Glow (an accent glow round the tile that brightens and fades once a second) or Your Own Picture; with Reduce Motion neither the Flash nor the Glow moves
+- **Picture Style**: with Your Own Picture on the Main Menu Selector, how it marks the tile: Picture Fill (the picture fills the tile), Badge Above, Badge Below (a small badge by the tile, or on its lower edge where the screen has no room) or Big Picture (the picture half as large again as the tile, over the tiles either side, with the name on top)
 - **Picture Shape**: the shape of your picture with Picture Fill and Big Picture: Rectangle, Square or Round, the last two cut like the badges and centred on the tile
 - **Border**: On or Off, the accent outline, frame or ring round Picture Fill and Big Picture; Off leaves only your picture marking the tile
-- **Menu Flash**: Off, Flash (a lightning flash in the accent colour behind the focused Home menu tile, bigger than the tile, popping up as it takes focus) or Glow (an accent glow round the tile that brightens and fades once a second); works with every Selector, and neither moves with Reduce Motion
+- **Sub Menu Selector**: the picture behind every other focused button (settings rows, side menus, dialog buttons): Theme's Choice (Comic Burst under Comic Book, Plain otherwise), Plain, Comic Burst, Hearts or Planes; a button has only one focus picture, so your own picture cannot show here
+- **Library Gallery Selector**: the picture behind a focused poster, in the library and on the Home poster rows: Theme's Choice, Plain, Comic Burst, Hearts, Planes or Your Own Picture, which frames the poster
+- **Library List Selector**: the picture behind a focused list row: the same choices; Your Own Picture sits in a small badge at the start of the row, which keeps the accent colour behind it
+- **Badge Shape**: that badge's shape, Square or Round
+- **Selector Picture**: the one picture every Your Own Picture shows, picked from the TV's own files; shown while any selector is set to Your Own Picture
 
-Theme, Font, Text Size and a Selector change that reaches the menus apply when you leave Skin Settings. The skin reloads up to three times, about twelve seconds apart, so give it half a minute.
+Theme, Font, Text Size and the Sub Menu Selector apply when you leave Skin Settings. The skin reloads up to three times, about twelve seconds apart, so give it half a minute.
 
 ## Background
 

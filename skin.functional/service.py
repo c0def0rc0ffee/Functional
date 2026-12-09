@@ -14226,13 +14226,13 @@ class FunctionalHelper(xbmc.Monitor):
         the row winning unless it is Theme's Choice.
         </summary>
         <param name="look">Skin.String(look): "" (Off) or a key of LOOKS.</param>
-        <param name="selector">Skin.String(look_selector): "", plain, a
-        preset or own.</param>
+        <param name="selector">Skin.String(look_sel_sub), the Sub Menu
+        Selector (LOOK-SPLIT): "", plain or a preset.</param>
         <returns>A preset's name when the selector in force is one of
         LOOK_SKINTHEMES, otherwise SKINDEFAULT.</returns>
-        <remarks>The XML works out the lists' selector from the same two
-        strings (the SelectorPreset expression), so buttons and lists agree.
-        Anything unknown counts as Theme's Choice.</remarks>
+        <remarks>Only the buttons follow this: the Home menu, posters and
+        lists have their own selector rows, worked out in the XML. Anything
+        unknown counts as Theme's Choice.</remarks>
         """
         if selector not in cls.LOOK_SKINTHEMES + ("plain", "own"):
             selector = cls.LOOKS.get(look, cls.LOOKS[""])["selector"]
@@ -14243,8 +14243,8 @@ class FunctionalHelper(xbmc.Monitor):
         <summary>
         LOOK-FONT: publish the theme in force as look_name on Home and bring
         Kodi's font set in step with the theme and the Font and Text Size
-        rows, the buttons' texture theme in step with the Selector row
-        (LOOK-SELECTOR), and Kodi's colour set in step with the season.
+        rows, the buttons' texture theme in step with the Sub Menu Selector
+        row (LOOK-SELECTOR, LOOK-SPLIT), and Kodi's colour set in step with the season.
         </summary>
         <param name="colours">The colour set update_theme worked out.</param>
         <remarks>Called from update_theme on the slow tick, after the
@@ -14260,7 +14260,7 @@ class FunctionalHelper(xbmc.Monitor):
             look = ""
         self._theme_prop("look_name", look)
         self._theme_skintheme(self._look_skintheme(
-            look, xbmc.getInfoLabel("Skin.String(look_selector)").strip()))
+            look, xbmc.getInfoLabel("Skin.String(look_sel_sub)").strip()))
         self._theme_colours(colours)
         self._theme_font(self._look_fontset(
             look,

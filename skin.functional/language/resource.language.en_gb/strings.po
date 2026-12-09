@@ -4233,7 +4233,7 @@ msgid "Themes: a look for the whole skin, its lettering, text size and selector,
 msgstr ""
 
 msgctxt "#32114"
-msgid "Selector:"
+msgid "Library Gallery Selector:"
 msgstr ""
 
 msgctxt "#32115"
@@ -4261,11 +4261,11 @@ msgid "Selector Picture"
 msgstr ""
 
 msgctxt "#32121"
-msgid "The picture behind what has focus. Plain is the accent colour. The presets also show on the Home menu, settings rows and dialog buttons. Your Own Picture frames posters, sits in a badge on list rows and marks the Home menu as Menu Selector says.[CR]Where: posters, Home rows, lists and buttons."
+msgid "The picture behind a focused poster. Plain is the accent colour; Your Own Picture frames the poster. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.[CR]Where: library posters and the Home poster rows."
 msgstr ""
 
 msgctxt "#32122"
-msgid "The picture Your Own Picture shows, from the TV's own files: stretched round posters, cut to a badge on list rows, and on the Home menu as Menu Selector says.[CR]Where: posters, Home rows, the Home menu and lists."
+msgid "The picture every Your Own Picture shows, from the TV's own files.[CR]Where: wherever a selector is set to Your Own Picture."
 msgstr ""
 
 msgctxt "#32123"
@@ -4281,11 +4281,11 @@ msgid "Round"
 msgstr ""
 
 msgctxt "#32126"
-msgid "The shape of the badge your own picture sits in at the start of a focused list row, Square or Round. The row keeps the accent colour behind it.[CR]Where: lists."
+msgid "The shape of the badge your own picture sits in at the start of a focused list row, Square or Round. The row keeps the accent colour behind it.[CR]Where: library lists and other lists."
 msgstr ""
 
 msgctxt "#32127"
-msgid "Menu Selector:"
+msgid "Picture Style:"
 msgstr ""
 
 msgctxt "#32128"
@@ -4305,7 +4305,7 @@ msgid "Big Picture"
 msgstr ""
 
 msgctxt "#32132"
-msgid "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge (Badge Shape) by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge.[CR]Where: the Home menu."
+msgid "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge.[CR]Where: the Home menu."
 msgstr ""
 
 msgctxt "#32133"
@@ -4337,11 +4337,11 @@ msgid "Whether Picture Fill and Big Picture have the accent coloured outline, fr
 msgstr ""
 
 msgctxt "#32140"
-msgid "Menu Flash:"
+msgid "Main Menu Selector:"
 msgstr ""
 
 msgctxt "#32141"
-msgid "Marks the focused Home menu tile with any Selector. Flash puts a lightning flash in the accent colour behind it, bigger than the tile, that pops up as the tile takes focus. Glow is a soft accent glow round it that brightens and fades once a second. With Reduce Motion neither moves.[CR]Where: the Home menu."
+msgid "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes fill the tile, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out by the rows under it. Theme's Choice is Flash under Comic Book and Plain otherwise.[CR]Where: the Home menu."
 msgstr ""
 
 msgctxt "#32142"
@@ -4350,4 +4350,20 @@ msgstr ""
 
 msgctxt "#32143"
 msgid "Glow"
+msgstr ""
+
+msgctxt "#32144"
+msgid "Sub Menu Selector:"
+msgstr ""
+
+msgctxt "#32146"
+msgid "Library List Selector:"
+msgstr ""
+
+msgctxt "#32147"
+msgid "The picture behind every other focused button: settings rows, side menus and dialog buttons. Plain is the accent colour. Your own picture cannot show here, because a button has only one focus picture. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.[CR]Where: buttons and menus."
+msgstr ""
+
+msgctxt "#32148"
+msgid "The picture behind a focused list row. Plain is the accent colour; Your Own Picture sits in a small badge (Badge Shape) at the row's start. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.[CR]Where: library lists and other lists."
 msgstr ""

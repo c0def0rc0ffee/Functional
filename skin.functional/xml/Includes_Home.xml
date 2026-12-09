@@ -1476,12 +1476,12 @@
 		<param name="id" default="9000"/>
 		<param name="p" default="90"/>
 		<definition>
-			<!-- LOOK-FLASH, 09/12/2026: <summary>Menu Flash (row 7253): a
-			     lightning flash behind the focused tile or a pulsing accent
-			     glow round it, under any Selector,
-			     drawn by a shadow row like LOOK-MENU's and behind them.</summary> -->
+			<!-- LOOK-FLASH, LOOK-SPLIT, 09/12/2026: <summary>Flash and Glow on
+			     the Main Menu Selector (row 7253): a lightning flash behind the
+			     focused tile or a pulsing accent glow round it, drawn by a
+			     shadow row like LOOK-MENU's and behind them.</summary> -->
 			<control type="grouplist">
-				<visible>!String.IsEmpty(Skin.String(look_menuflash))</visible>
+				<visible>$EXP[MainFlash] | $EXP[MainGlow]</visible>
 				<include>HomeMenuSlides</include>
 				<left>0</left>
 				<top>400</top>
@@ -1522,12 +1522,12 @@
 			     slots, each slot as wide as its tile and shown on the same
 			     condition, so every slot lands exactly over its tile. Neither
 			     row can take focus. This one is drawn under the tiles and holds
-			     Picture Fill; the one after the tiles is drawn over them and
+			     Picture Fill and the Main Menu Selector presets (LOOK-SPLIT); the one after the tiles is drawn over them and
 			     holds the badges and Big Picture.</summary>
 			     <remarks>Each row reaches 80 pixels above and below the tile
 			     band, so nothing it draws is cut off by its own edges.</remarks> -->
 			<control type="grouplist">
-				<visible>$EXP[SelectorOwn] + String.IsEmpty(Skin.String(look_menusel))</visible>
+				<visible>[$EXP[MainOwn] + String.IsEmpty(Skin.String(look_menusel))] | $EXP[MainPreset]</visible>
 				<include>HomeMenuSlides</include>
 				<left>0</left>
 				<top>400</top>
@@ -1709,7 +1709,7 @@
 			<!-- LOOK-MENU: <summary>The front shadow row: badges and Big
 			     Picture, over the tiles.</summary> -->
 			<control type="grouplist">
-				<visible>$EXP[SelectorOwn] + !String.IsEmpty(Skin.String(look_menusel))</visible>
+				<visible>$EXP[MainOwn] + !String.IsEmpty(Skin.String(look_menusel))</visible>
 				<include>HomeMenuSlides</include>
 				<left>0</left>
 				<top>400</top>
@@ -1868,7 +1868,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9252)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9252)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -1965,7 +1965,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9253)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9253)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2064,7 +2064,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9262)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9262)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2161,7 +2161,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9263)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9263)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2288,7 +2288,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9254)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9254)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2385,7 +2385,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9255)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9255)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2484,7 +2484,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9264)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9264)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2581,7 +2581,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9265)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9265)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2708,7 +2708,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9256)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9256)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2805,7 +2805,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9257)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9257)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -2904,7 +2904,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9266)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9266)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>
@@ -3001,7 +3001,7 @@
 							<width>118</width>
 							<height>173</height>
 							<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-							<visible>[Control.HasFocus(9267)] + !$EXP[SelectorPicture]</visible>
+							<visible>[Control.HasFocus(9267)] + !$EXP[GalleryPicture]</visible>
 						</control>
 						<control type="image">
 							<left>4</left>

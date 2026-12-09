@@ -554,7 +554,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9201)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9201)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>
@@ -692,7 +692,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9203)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9203)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>
@@ -848,7 +848,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9205)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9205)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>
@@ -992,7 +992,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9221)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9221)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>
@@ -1103,7 +1103,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9223)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9223)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>
@@ -1256,7 +1256,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9231)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9231)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>
@@ -1373,7 +1373,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9233)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9233)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>
@@ -1501,7 +1501,7 @@
 								<width>148</width>
 								<height>218</height>
 								<texture colordiffuse="$VAR[AccentColor]" border="4">border.png</texture>
-								<visible>[Control.HasFocus(9235)] + !$EXP[SelectorPicture]</visible>
+								<visible>[Control.HasFocus(9235)] + !$EXP[GalleryPicture]</visible>
 							</control>
 							<control type="image">
 								<left>4</left>

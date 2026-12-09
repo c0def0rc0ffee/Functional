@@ -498,13 +498,13 @@
      ]
     },
     {
-     "id": "7247",
-     "label": "Selector",
+     "id": "7253",
+     "label": "Main Menu Selector",
      "heading": "THEME",
-     "help": "The picture behind what has focus. Plain is the accent colour. The presets also show on the Home menu, settings rows and dialog buttons. Your Own Picture frames posters, sits in a badge on list rows and marks the Home menu as Menu Selector says.\nWhere: posters, Home rows, lists and buttons.",
+     "help": "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes fill the tile, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out by the rows under it. Theme's Choice is Flash under Comic Book and Plain otherwise.\nWhere: the Home menu.",
      "enable": null,
      "kind": "cycle",
-     "key": "look_selector",
+     "key": "look_sel_main",
      "values": [
       {
        "value": "plain",
@@ -523,6 +523,14 @@
        "label": "Planes"
       },
       {
+       "value": "flash",
+       "label": "Flash"
+      },
+      {
+       "value": "glow",
+       "label": "Glow"
+      },
+      {
        "value": "own",
        "label": "Your Own Picture"
       },
@@ -531,50 +539,13 @@
        "label": "Theme's Choice (Plain)"
       }
      ],
-     "empty_label": "Theme's Choice (Plain)",
-     "pictures": [
-      "preview/look_selector_burst.png",
-      "preview/look_selector_default.png",
-      "preview/look_selector_hearts.png",
-      "preview/look_selector_own.png",
-      "preview/look_selector_plain.png",
-      "preview/look_selector_planes.png"
-     ]
-    },
-    {
-     "id": "7248",
-     "label": "Selector Picture",
-     "heading": "THEME",
-     "help": "The picture Your Own Picture shows, from the TV's own files: stretched round posters, cut to a badge on list rows, and on the Home menu as Menu Selector says.\nWhere: posters, Home rows, the Home menu and lists.",
-     "enable": null,
-     "kind": "tv",
-     "reason": "uses the TV's image browser"
-    },
-    {
-     "id": "7249",
-     "label": "Badge Shape",
-     "heading": "THEME",
-     "help": "The shape of the badge your own picture sits in at the start of a focused list row, Square or Round. The row keeps the accent colour behind it.\nWhere: lists.",
-     "enable": null,
-     "kind": "cycle",
-     "key": "look_badge",
-     "values": [
-      {
-       "value": "round",
-       "label": "Round"
-      },
-      {
-       "value": "",
-       "label": "Square"
-      }
-     ],
-     "empty_label": "Square"
+     "empty_label": "Theme's Choice (Plain)"
     },
     {
      "id": "7250",
-     "label": "Menu Selector",
+     "label": "Picture Style",
      "heading": "THEME",
-     "help": "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge (Badge Shape) by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge.\nWhere: the Home menu.",
+     "help": "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge.\nWhere: the Home menu.",
      "enable": null,
      "kind": "cycle",
      "key": "look_menusel",
@@ -643,28 +614,145 @@
      "empty_label": "On"
     },
     {
-     "id": "7253",
-     "label": "Menu Flash",
+     "id": "7254",
+     "label": "Sub Menu Selector",
      "heading": "THEME",
-     "help": "Marks the focused Home menu tile with any Selector. Flash puts a lightning flash in the accent colour behind it, bigger than the tile, that pops up as the tile takes focus. Glow is a soft accent glow round it that brightens and fades once a second. With Reduce Motion neither moves.\nWhere: the Home menu.",
+     "help": "The picture behind every other focused button: settings rows, side menus and dialog buttons. Plain is the accent colour. Your own picture cannot show here, because a button has only one focus picture. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: buttons and menus.",
      "enable": null,
      "kind": "cycle",
-     "key": "look_menuflash",
+     "key": "look_sel_sub",
      "values": [
       {
-       "value": "flash",
-       "label": "Flash"
+       "value": "plain",
+       "label": "Plain"
       },
       {
-       "value": "glow",
-       "label": "Glow"
+       "value": "burst",
+       "label": "Comic Burst"
+      },
+      {
+       "value": "hearts",
+       "label": "Hearts"
+      },
+      {
+       "value": "planes",
+       "label": "Planes"
       },
       {
        "value": "",
-       "label": "Off"
+       "label": "Theme's Choice (Plain)"
       }
      ],
-     "empty_label": "Off"
+     "empty_label": "Theme's Choice (Plain)"
+    },
+    {
+     "id": "7247",
+     "label": "Library Gallery Selector",
+     "heading": "THEME",
+     "help": "The picture behind a focused poster. Plain is the accent colour; Your Own Picture frames the poster. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: library posters and the Home poster rows.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_selector",
+     "values": [
+      {
+       "value": "plain",
+       "label": "Plain"
+      },
+      {
+       "value": "burst",
+       "label": "Comic Burst"
+      },
+      {
+       "value": "hearts",
+       "label": "Hearts"
+      },
+      {
+       "value": "planes",
+       "label": "Planes"
+      },
+      {
+       "value": "own",
+       "label": "Your Own Picture"
+      },
+      {
+       "value": "",
+       "label": "Theme's Choice (Plain)"
+      }
+     ],
+     "empty_label": "Theme's Choice (Plain)",
+     "pictures": [
+      "preview/look_selector_burst.png",
+      "preview/look_selector_default.png",
+      "preview/look_selector_hearts.png",
+      "preview/look_selector_own.png",
+      "preview/look_selector_plain.png",
+      "preview/look_selector_planes.png"
+     ]
+    },
+    {
+     "id": "7255",
+     "label": "Library List Selector",
+     "heading": "THEME",
+     "help": "The picture behind a focused list row. Plain is the accent colour; Your Own Picture sits in a small badge (Badge Shape) at the row's start. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: library lists and other lists.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_sel_list",
+     "values": [
+      {
+       "value": "plain",
+       "label": "Plain"
+      },
+      {
+       "value": "burst",
+       "label": "Comic Burst"
+      },
+      {
+       "value": "hearts",
+       "label": "Hearts"
+      },
+      {
+       "value": "planes",
+       "label": "Planes"
+      },
+      {
+       "value": "own",
+       "label": "Your Own Picture"
+      },
+      {
+       "value": "",
+       "label": "Theme's Choice (Plain)"
+      }
+     ],
+     "empty_label": "Theme's Choice (Plain)"
+    },
+    {
+     "id": "7249",
+     "label": "Badge Shape",
+     "heading": "THEME",
+     "help": "The shape of the badge your own picture sits in at the start of a focused list row, Square or Round. The row keeps the accent colour behind it.\nWhere: library lists and other lists.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_badge",
+     "values": [
+      {
+       "value": "round",
+       "label": "Round"
+      },
+      {
+       "value": "",
+       "label": "Square"
+      }
+     ],
+     "empty_label": "Square"
+    },
+    {
+     "id": "7248",
+     "label": "Selector Picture",
+     "heading": "THEME",
+     "help": "The picture every Your Own Picture shows, from the TV's own files.\nWhere: wherever a selector is set to Your Own Picture.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's image browser"
     }
    ]
   },
