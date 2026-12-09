@@ -1900,6 +1900,17 @@
 		<value condition="String.IsEqual(Skin.String(look),comic)">$LOCALIZE[32102] ($LOCALIZE[32116])</value>
 		<value>$LOCALIZE[32102] ($LOCALIZE[32115])</value>
 	</variable>
+	<!-- LOOK-GALLERY: <summary>LookGallerySelLabel: row 7256's value, Border (empty) or Big Picture.</summary> -->
+	<variable name="LookGallerySelLabel">
+		<value condition="String.IsEqual(Skin.String(look_gallerysel),big)">$LOCALIZE[32131]</value>
+		<value>$LOCALIZE[32157]</value>
+	</variable>
+	<!-- LOOK-GALLERY-SHAPE: <summary>LookGalleryShapeLabel: row 7257's value.</summary> -->
+	<variable name="LookGalleryShapeLabel">
+		<value condition="String.IsEqual(Skin.String(look_galleryshape),square)">$LOCALIZE[32124]</value>
+		<value condition="String.IsEqual(Skin.String(look_galleryshape),round)">$LOCALIZE[32125]</value>
+		<value>$LOCALIZE[32134]</value>
+	</variable>
 	<!-- LOOK-BADGE: <summary>LookBadgeLabel: row 7249's value.</summary> -->
 	<variable name="LookBadgeLabel">
 		<value condition="String.IsEqual(Skin.String(look_badge),round)">$LOCALIZE[32125]</value>
@@ -2316,9 +2327,20 @@
 	     pixels; kept below half the row height on thin rows.</param>
 	     <param name="own">"false" on a list row, which shows Your Own
 	     Picture as a badge instead (SelectorBadge).</param>
+	     <remarks>LOOK-GALLERY: under Picture Style Big Picture
+	     (Skin.String(look_gallerysel) big, row 7256) the own picture is
+	     zoomed to 1.5 times about its centre, on callers passing big true, so it spills over the
+	     neighbouring posters (Kodi draws the focused item last); it pops in
+	     from poster size as the item takes focus, unless Reduce Motion. The
+	     list still clips it at its own edge.</remarks>
 	     <param name="preset">LOOK-SPLIT: the kind's preset expression,
 	     $EXP[GalleryPreset] (the default) or $EXP[ListPreset].</param>
 	     <param name="texture">The kind's preset picture variable, to match.</param>
+	     <param name="big">"true" only on the library poster galleries
+	     (GalleryFocusedBody), where there is room round the poster for Big
+	     Picture; thumbnails in tight rows (the Home poster rows, cast,
+	     bookmarks, the file browser) keep the border, since their list
+	     would cut the larger picture off.</param>
 	     <remarks>A preset is nine sliced so its edge keeps its shape at any
 	     size; a user's own picture is stretched to the item, as agreed
 	     08/12/2026. Two controls because Kodi reads border once.</remarks> -->
@@ -2332,6 +2354,7 @@
 		<param name="own" default="true"/>
 		<param name="preset" default="$EXP[GalleryPreset]"/>
 		<param name="texture" default="$VAR[GalleryPresetTexture]"/>
+		<param name="big" default="false"/>
 		<definition>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2348,7 +2371,9 @@
 				<height>$PARAM[height]</height>
 				<aspectratio>stretch</aspectratio>
 				<texture background="true">$INFO[Skin.String(look_selector_file)]</texture>
-				<visible>[$PARAM[visible]] + [$PARAM[own]] + $EXP[GalleryOwn]</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[own]] + $EXP[GalleryOwn] + ![[$PARAM[big]] + String.IsEqual(Skin.String(look_gallerysel),big) + !String.IsEmpty(Skin.String(look_galleryshape))]</visible>
+				<animation effect="zoom" end="150" center="auto" time="0" condition="[$PARAM[big]] + String.IsEqual(Skin.String(look_gallerysel),big)">Conditional</animation>
+				<animation effect="zoom" start="67" end="100" center="auto" time="250" tween="back" easing="out" condition="[$PARAM[big]] + String.IsEqual(Skin.String(look_gallerysel),big) + !Skin.HasSetting(reduce_motion)">Focus</animation>
 			</control>
 		</definition>
 	</include>
@@ -2362,12 +2387,16 @@
 	     <param name="left">Badge left, in the layout.</param>
 	     <param name="top">Badge top.</param>
 	     <param name="size">Badge width and height.</param>
-	     <param name="visible">The row's own focus condition, if any.</param> -->
+	     <param name="visible">The row's own focus condition, if any.</param>
+	     <param name="own">Which selector's Your Own Picture it shows for:
+	     $EXP[ListOwn] (the default) on list rows, $EXP[MainOwn] on the Home
+	     menu (LOOK-SPLIT).</param> -->
 	<include name="SelectorBadge">
 		<param name="left"/>
 		<param name="top"/>
 		<param name="size"/>
 		<param name="visible" default="true"/>
+		<param name="own" default="$EXP[ListOwn]"/>
 		<definition>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2376,7 +2405,7 @@
 				<height>$PARAM[size]</height>
 				<aspectratio>scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_square.png">$INFO[Skin.String(look_selector_file)]</texture>
-				<visible>[$PARAM[visible]] + $EXP[ListOwn] + !String.IsEqual(Skin.String(look_badge),round)</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[own]] + !String.IsEqual(Skin.String(look_badge),round)</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2385,7 +2414,7 @@
 				<height>$PARAM[size]</height>
 				<aspectratio>scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
-				<visible>[$PARAM[visible]] + $EXP[ListOwn] + String.IsEqual(Skin.String(look_badge),round)</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[own]] + String.IsEqual(Skin.String(look_badge),round)</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2393,7 +2422,7 @@
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
 				<texture colordiffuse="$VAR[AccentTextColor]">selector/badge_square_ring.png</texture>
-				<visible>[$PARAM[visible]] + $EXP[ListOwn] + !String.IsEqual(Skin.String(look_badge),round)</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[own]] + !String.IsEqual(Skin.String(look_badge),round)</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2401,7 +2430,7 @@
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
 				<texture colordiffuse="$VAR[AccentTextColor]">selector/badge_round_ring.png</texture>
-				<visible>[$PARAM[visible]] + $EXP[ListOwn] + String.IsEqual(Skin.String(look_badge),round)</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[own]] + String.IsEqual(Skin.String(look_badge),round)</visible>
 			</control>
 		</definition>
 	</include>
@@ -2415,13 +2444,17 @@
 	     <param name="top">Top, in the slot.</param>
 	     <param name="size">Width and height.</param>
 	     <param name="visible">The slot's focus and style condition.</param>
-	     <param name="ring">A condition for the accent ring; "false" for none.</param> -->
+	     <param name="ring">A condition for the accent ring; "false" for none.</param>
+	     <param name="shape">The Skin.String holding the shape: look_menushape
+	     (the default) or, for the Library Gallery's Big Picture,
+	     look_galleryshape (LOOK-GALLERY-SHAPE).</param> -->
 	<include name="HomeShapedPicture">
 		<param name="left"/>
 		<param name="top"/>
 		<param name="size"/>
 		<param name="visible"/>
 		<param name="ring" default="false"/>
+		<param name="shape" default="look_menushape"/>
 		<definition>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2430,7 +2463,7 @@
 				<height>$PARAM[size]</height>
 				<aspectratio>scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_square.png">$INFO[Skin.String(look_selector_file)]</texture>
-				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String(look_menushape),square)</visible>
+				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String($PARAM[shape]),square)</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2439,7 +2472,7 @@
 				<height>$PARAM[size]</height>
 				<aspectratio>scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
-				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String(look_menushape),round)</visible>
+				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String($PARAM[shape]),round)</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2447,7 +2480,7 @@
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
 				<texture colordiffuse="$VAR[AccentColor]">selector/badge_square_ring.png</texture>
-				<visible>[$PARAM[visible]] + [$PARAM[ring]] + String.IsEqual(Skin.String(look_menushape),square)</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[ring]] + String.IsEqual(Skin.String($PARAM[shape]),square)</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2455,7 +2488,7 @@
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
 				<texture colordiffuse="$VAR[AccentColor]">selector/badge_round_ring.png</texture>
-				<visible>[$PARAM[visible]] + [$PARAM[ring]] + String.IsEqual(Skin.String(look_menushape),round)</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[ring]] + String.IsEqual(Skin.String($PARAM[shape]),round)</visible>
 			</control>
 		</definition>
 	</include>
@@ -2624,9 +2657,9 @@
 					<label>$INFO[Window(home).Property(Tile.$PARAM[n].Label)]</label>
 					<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),big)</visible>
 				</control>
-				<include content="SelectorBadge"><param name="left" value="$PARAM[badge_left]"/><param name="top" value="8"/><param name="size" value="64"/><param name="visible" value="Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),above) + !$EXP[menu_top]"/></include>
-				<include content="SelectorBadge"><param name="left" value="$PARAM[badge_left]"/><param name="top" value="208"/><param name="size" value="64"/><param name="visible" value="Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),below) + !$EXP[menu_top] + !$EXP[menu_bottom]"/></include>
-				<include content="SelectorBadge"><param name="left" value="$PARAM[edge_left]"/><param name="top" value="172"/><param name="size" value="48"/><param name="visible" value="Control.HasFocus($PARAM[id]) + [[String.IsEqual(Skin.String(look_menusel),above) + $EXP[menu_top]] | [String.IsEqual(Skin.String(look_menusel),below) + [$EXP[menu_top] | $EXP[menu_bottom]]]]"/></include>
+				<include content="SelectorBadge"><param name="own" value="$EXP[MainOwn]"/><param name="left" value="$PARAM[badge_left]"/><param name="top" value="8"/><param name="size" value="64"/><param name="visible" value="Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),above) + !$EXP[menu_top]"/></include>
+				<include content="SelectorBadge"><param name="own" value="$EXP[MainOwn]"/><param name="left" value="$PARAM[badge_left]"/><param name="top" value="208"/><param name="size" value="64"/><param name="visible" value="Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),below) + !$EXP[menu_top] + !$EXP[menu_bottom]"/></include>
+				<include content="SelectorBadge"><param name="own" value="$EXP[MainOwn]"/><param name="left" value="$PARAM[edge_left]"/><param name="top" value="172"/><param name="size" value="48"/><param name="visible" value="Control.HasFocus($PARAM[id]) + [[String.IsEqual(Skin.String(look_menusel),above) + $EXP[menu_top]] | [String.IsEqual(Skin.String(look_menusel),below) + [$EXP[menu_top] | $EXP[menu_bottom]]]]"/></include>
 			</control>
 		</definition>
 	</include>
@@ -2651,8 +2684,27 @@
 		     <param name="sel_h">bg_h plus 16.</param> Kodi cannot add, so callers pass them. -->
 		<param name="sel_w"/>
 		<param name="sel_h"/>
+		<!-- LOOK-GALLERY-SHAPE: <param name="sq_size">sel_h times 1.5, nudged by up to a pixel so the square centres on whole pixels across.</param>
+		     <param name="sq_left">-8 plus half of sel_w less sq_size.</param>
+		     <param name="sq_top">-8 plus half of sel_h less sq_size.</param>
+		     Kodi cannot work these out, so callers pass them. -->
+		<param name="sq_size"/>
+		<param name="sq_left"/>
+		<param name="sq_top"/>
 		<definition>
-			<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="$PARAM[sel_w]"/><param name="height" value="$PARAM[sel_h]"/></include>
+			<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="$PARAM[sel_w]"/><param name="height" value="$PARAM[sel_h]"/><param name="big" value="true"/></include>
+			<!-- LOOK-GALLERY-SHAPE: <summary>Big Picture cut to a Square or
+			     Round (row 7257), centred on the poster and popping in like
+			     the rectangle.</summary> -->
+			<control type="group">
+				<left>$PARAM[sq_left]</left>
+				<top>$PARAM[sq_top]</top>
+				<width>$PARAM[sq_size]</width>
+				<height>$PARAM[sq_size]</height>
+				<visible>$EXP[GalleryOwn] + String.IsEqual(Skin.String(look_gallerysel),big) + !String.IsEmpty(Skin.String(look_galleryshape))</visible>
+				<animation effect="zoom" start="67" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Focus</animation>
+				<include content="HomeShapedPicture"><param name="left" value="0"/><param name="top" value="0"/><param name="size" value="$PARAM[sq_size]"/><param name="visible" value="true"/><param name="ring" value="true"/><param name="shape" value="look_galleryshape"/></include>
+			</control>
 			<!-- Focused tile background (sits behind poster, clipped 4px shorter at bottom) -->
 			<control type="image">
 				<left>0</left>

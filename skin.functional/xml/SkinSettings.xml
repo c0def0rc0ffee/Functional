@@ -693,13 +693,15 @@
 
 
 		<!-- ========== THEMES CATEGORY (LOOK-PAGE, 08/12/2026) ==========
-		     <summary>One grouplist column: a theme (Skin.String(look)) and the
-		     rows that override its parts one by one, empty meaning Theme's
-		     Choice: Theme (7244), Font (7245), Text Size (7246), then the
-		     selectors (LOOK-SPLIT): Main Menu (7253) with Picture Style
-		     (7250), Picture Shape (7251) and Border (7252), Sub Menu (7254),
-		     Library Gallery (7247), Library List (7255) with Badge Shape
-		     (7249), and Selector Picture (7248). The lists read the selector
+		     <summary>Two grouplist columns (LOOK-GROUP). Left: THEME, a theme
+		     (Skin.String(look)) and the rows that override its parts, empty
+		     meaning Theme's Choice: Theme (7244), Font (7245), Text Size
+		     (7246); then SELECTORS (LOOK-SPLIT): Main Menu (7253), Sub Menu
+		     (7254), Library Gallery (7247) and Library List (7255). Right,
+		     greyed out until it applies: YOUR OWN PICTURE, Selector Picture
+		     (7248); HOME MENU PICTURE, Picture Style (7250), Picture Shape
+		     (7251) and Border (7252); GALLERY PICTURE (LOOK-GALLERY),
+		     Picture Style (7256) and Picture Shape (7257); BADGE, Badge Shape (7249). The lists read the selector
 		     rows straight away (SelectorBack in Includes.xml); for the rest
 		     service.py:_look_update brings Kodi's texture theme, colours and
 		     font set in step on its slow round once Skin Settings is closed,
@@ -735,7 +737,7 @@
 				<orientation>vertical</orientation>
 				<pagecontrol>7058</pagecontrol>
 				<onleft>7000</onleft>
-				<onright>7058</onright>
+				<onright>7029</onright>
 
 				<control type="label" id="7075">
 					<width>680</width>
@@ -760,7 +762,7 @@
 					<onclick condition="String.IsEmpty(Skin.String(look))">Skin.SetString(look,comic)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look),comic)">Skin.Reset(look)</onclick>
 					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onright>7029</onright>
 				</control>
 				<control type="button" id="7245">
 					<width>680</width>
@@ -779,7 +781,7 @@
 					<onclick condition="String.IsEqual(Skin.String(look_font),noto)">Skin.SetString(look_font,comic)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_font),comic)">Skin.Reset(look_font)</onclick>
 					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onright>7029</onright>
 				</control>
 				<control type="button" id="7246">
 					<width>680</width>
@@ -800,7 +802,15 @@
 					<onclick condition="String.IsEqual(Skin.String(look_size),larger)">Skin.SetString(look_size,largest)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_size),largest)">Skin.Reset(look_size)</onclick>
 					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onright>7029</onright>
+				</control>
+				<!-- LOOK-GROUP: <summary>SELECTORS: what marks the focused item, one row per kind.</summary> -->
+				<control type="label" id="7076">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32145</label>
 				</control>
 				<!-- LOOK-SPLIT, 09/12/2026: <summary>Main Menu Selector: the Home menu
 				     tiles. Theme's Choice (Flash under Comic Book, Plain otherwise),
@@ -828,76 +838,7 @@
 					<onclick condition="String.IsEqual(Skin.String(look_sel_main),glow)">Skin.SetString(look_sel_main,own)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_sel_main),own)">Skin.Reset(look_sel_main)</onclick>
 					<onleft>7000</onleft>
-					<onright>7058</onright>
-				</control>
-				<!-- LOOK-MENU, 09/12/2026: <summary>Menu Selector: how Your Own
-				     Picture marks the focused Home menu tile: Picture Fill (empty),
-				     Badge Above, Badge Below or Big Picture.</summary> -->
-				<control type="button" id="7250">
-					<visible>String.IsEqual(Skin.String(look_sel_main),own)</visible>
-					<width>680</width>
-					<height>60</height>
-					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
-					<align>left</align>
-					<aligny>center</aligny>
-					<textoffsetx>40</textoffsetx>
-					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
-					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
-					<label>$LOCALIZE[32127] $VAR[LookMenuSelLabel]</label>
-					<onclick condition="String.IsEmpty(Skin.String(look_menusel))">Skin.SetString(look_menusel,above)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(look_menusel),above)">Skin.SetString(look_menusel,below)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(look_menusel),below)">Skin.SetString(look_menusel,big)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(look_menusel),big)">Skin.Reset(look_menusel)</onclick>
-					<onleft>7000</onleft>
-					<onright>7058</onright>
-				</control>
-				<!-- LOOK-MENU-SHAPE, 09/12/2026: <summary>Picture Shape: Picture
-				     Fill and Big Picture as a Rectangle (empty), Square or Round;
-				     shown only for those two Menu Selector styles.</summary> -->
-				<control type="button" id="7251">
-					<visible>String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]</visible>
-					<width>680</width>
-					<height>60</height>
-					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
-					<align>left</align>
-					<aligny>center</aligny>
-					<textoffsetx>40</textoffsetx>
-					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
-					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
-					<label>$LOCALIZE[32133] $VAR[LookMenuShapeLabel]</label>
-					<onclick condition="String.IsEmpty(Skin.String(look_menushape))">Skin.SetString(look_menushape,square)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(look_menushape),square)">Skin.SetString(look_menushape,round)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(look_menushape),round)">Skin.Reset(look_menushape)</onclick>
-					<onleft>7000</onleft>
-					<onright>7058</onright>
-				</control>
-				<!-- LOOK-MENU-BORDER, 09/12/2026: <summary>Border: On (empty) or
-				     Off, the accent outline, frame or ring round Picture Fill and
-				     Big Picture; shown with Picture Shape.</summary> -->
-				<control type="button" id="7252">
-					<visible>String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]</visible>
-					<width>680</width>
-					<height>60</height>
-					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
-					<align>left</align>
-					<aligny>center</aligny>
-					<textoffsetx>40</textoffsetx>
-					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
-					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
-					<label>$LOCALIZE[32136] $VAR[LookMenuBorderLabel]</label>
-					<onclick condition="String.IsEmpty(Skin.String(look_menuborder))">Skin.SetString(look_menuborder,off)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(look_menuborder),off)">Skin.Reset(look_menuborder)</onclick>
-					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onright>7029</onright>
 				</control>
 				<!-- LOOK-SPLIT: <summary>Sub Menu Selector: every other button, through
 				     Kodi's texture theme, so Plain or a preset only.</summary> -->
@@ -920,7 +861,7 @@
 					<onclick condition="String.IsEqual(Skin.String(look_sel_sub),hearts)">Skin.SetString(look_sel_sub,planes)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_sel_sub),planes)">Skin.Reset(look_sel_sub)</onclick>
 					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onright>7029</onright>
 				</control>
 				<!-- LOOK-SELECTOR (08/12/2026), LOOK-SPLIT: <summary>Library Gallery
 				     Selector: posters, over Skin.String(look_selector), the old
@@ -945,7 +886,7 @@
 					<onclick condition="String.IsEqual(Skin.String(look_selector),planes)">Skin.SetString(look_selector,own)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_selector),own)">Skin.Reset(look_selector)</onclick>
 					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onright>7029</onright>
 				</control>
 				<!-- LOOK-SPLIT: <summary>Library List Selector: list rows; Your Own
 				     Picture is a badge there (Badge Shape, 7249).</summary> -->
@@ -969,13 +910,45 @@
 					<onclick condition="String.IsEqual(Skin.String(look_sel_list),planes)">Skin.SetString(look_sel_list,own)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_sel_list),own)">Skin.Reset(look_sel_list)</onclick>
 					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onright>7029</onright>
 				</control>
-				<!-- LOOK-BADGE, 09/12/2026: <summary>Badge Shape: the badge Your
-				     Own Picture sits in at the start of a focused list row,
-				     Square (empty) or Round.</summary> -->
-				<control type="button" id="7249">
-					<visible>String.IsEqual(Skin.String(look_sel_list),own)</visible>
+			</control>
+			<!-- LOOK-GROUP: <summary>The right column: everything that only
+			     matters with Your Own Picture.</summary> -->
+			<control type="grouplist" id="7029">
+				<left>1160</left>
+				<top>190</top>
+				<width>680</width>
+				<height>840</height>
+				<itemgap>10</itemgap>
+				<orientation>vertical</orientation>
+				<pagecontrol>7059</pagecontrol>
+				<onleft>7028</onleft>
+				<onright>7059</onright>
+
+				<!-- LOOK-GROUP: <summary>YOUR OWN PICTURE: the picture, and how it shows.</summary> -->
+				<control type="label" id="7077">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32149</label>
+				</control>
+				<!-- LOOK-GROUP: <summary>A hint while no selector is Your Own
+				     Picture, saying why this column is greyed out.</summary> -->
+				<control type="label" id="7080">
+					<width>680</width>
+					<height>40</height>
+					<visible>!String.IsEqual(Skin.String(look_sel_main),own) + !String.IsEqual(Skin.String(look_selector),own) + !String.IsEqual(Skin.String(look_sel_list),own)</visible>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32152</label>
+				</control>
+				<!-- LOOK-SPLIT, LOOK-GROUP: <summary>Selector Picture: the one picture
+				     every Your Own Picture uses, greyed out until a selector is
+				     set to it.</summary> -->
+				<control type="button" id="7248">
+					<enable>String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)</enable>
 					<width>680</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -984,34 +957,220 @@
 					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
 					<align>left</align>
 					<aligny>center</aligny>
-					<textoffsetx>40</textoffsetx>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>32120</label>
+					<onclick>Skin.SetImage(look_selector_file)</onclick>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
+				</control>
+				<!-- LOOK-GROUP: <summary>HOME MENU PICTURE: Your Own Picture on the Main Menu selector.</summary> -->
+				<control type="label" id="7078">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32150</label>
+				</control>
+				<!-- LOOK-GROUP: <summary>Why Home Menu Picture is greyed out while another selector uses Your Own Picture.</summary> -->
+				<control type="label" id="7081">
+					<width>680</width>
+					<height>40</height>
+					<visible>!String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)]</visible>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32153</label>
+				</control>
+				<!-- LOOK-MENU, 09/12/2026: <summary>Menu Selector: how Your Own
+				     Picture marks the focused Home menu tile: Picture Fill (empty),
+				     Badge Above, Badge Below or Big Picture.</summary> -->
+				<control type="button" id="7250">
+					<enable>String.IsEqual(Skin.String(look_sel_main),own)</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32127] $VAR[LookMenuSelLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_menusel))">Skin.SetString(look_menusel,above)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menusel),above)">Skin.SetString(look_menusel,below)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menusel),below)">Skin.SetString(look_menusel,big)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menusel),big)">Skin.Reset(look_menusel)</onclick>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
+				</control>
+				<!-- LOOK-GROUP: <summary>Why Picture Shape and Border are greyed out with a badge.</summary> -->
+				<control type="label" id="7082">
+					<width>680</width>
+					<height>40</height>
+					<visible>String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]</visible>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32154</label>
+				</control>
+				<!-- LOOK-MENU-SHAPE, 09/12/2026: <summary>Picture Shape: Picture
+				     Fill and Big Picture as a Rectangle (empty), Square or Round;
+				     shown only for those two Menu Selector styles.</summary> -->
+				<control type="button" id="7251">
+					<enable>String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32133] $VAR[LookMenuShapeLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_menushape))">Skin.SetString(look_menushape,square)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menushape),square)">Skin.SetString(look_menushape,round)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menushape),round)">Skin.Reset(look_menushape)</onclick>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
+				</control>
+				<!-- LOOK-MENU-BORDER, 09/12/2026: <summary>Border: On (empty) or
+				     Off, the accent outline, frame or ring round Picture Fill and
+				     Big Picture; shown with Picture Shape.</summary> -->
+				<control type="button" id="7252">
+					<enable>String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32136] $VAR[LookMenuBorderLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_menuborder))">Skin.SetString(look_menuborder,off)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menuborder),off)">Skin.Reset(look_menuborder)</onclick>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
+				</control>
+				<!-- LOOK-GROUP: <summary>GALLERY PICTURE: Your Own Picture on the Library Gallery selector (LOOK-GALLERY).</summary> -->
+				<control type="label" id="7084">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32156</label>
+				</control>
+				<!-- LOOK-GROUP: <summary>Why Gallery Picture is greyed out while another selector uses Your Own Picture.</summary> -->
+				<control type="label" id="7085">
+					<width>680</width>
+					<height>40</height>
+					<visible>!String.IsEqual(Skin.String(look_selector),own) + [String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_sel_list),own)]</visible>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32159</label>
+				</control>
+				<!-- LOOK-BADGE, LOOK-GROUP: <summary>Picture Style for posters: Border (empty), your picture
+				     as a frame round the focused poster, or Big Picture, 1.5 times
+				     the poster and over its neighbours; greyed out until Library
+				     Gallery is Your Own Picture.</summary> -->
+				<control type="button" id="7256">
+					<enable>String.IsEqual(Skin.String(look_selector),own)</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32127] $VAR[LookGallerySelLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_gallerysel))">Skin.SetString(look_gallerysel,big)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_gallerysel),big)">Skin.Reset(look_gallerysel)</onclick>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
+				</control>
+				<!-- LOOK-GALLERY-SHAPE: <summary>Why Picture Shape is greyed out
+				     with Border.</summary> -->
+				<control type="label" id="7086">
+					<width>680</width>
+					<height>40</height>
+					<visible>String.IsEqual(Skin.String(look_selector),own) + !String.IsEqual(Skin.String(look_gallerysel),big)</visible>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32161</label>
+				</control>
+				<!-- LOOK-GALLERY-SHAPE: <summary>Picture Shape for posters' Big
+				     Picture: Rectangle (empty), Square or Round; greyed out until
+				     Picture Style is Big Picture.</summary> -->
+				<control type="button" id="7257">
+					<enable>String.IsEqual(Skin.String(look_selector),own) + String.IsEqual(Skin.String(look_gallerysel),big)</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32133] $VAR[LookGalleryShapeLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_galleryshape))">Skin.SetString(look_galleryshape,square)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_galleryshape),square)">Skin.SetString(look_galleryshape,round)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_galleryshape),round)">Skin.Reset(look_galleryshape)</onclick>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
+				</control>
+				<!-- LOOK-GROUP: <summary>BADGE: the small badge's shape.</summary> -->
+				<control type="label" id="7079">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32151</label>
+				</control>
+				<!-- LOOK-GROUP: <summary>Why Badge Shape is greyed out while a selector uses Your Own Picture.</summary> -->
+				<control type="label" id="7083">
+					<width>680</width>
+					<height>40</height>
+					<visible>[String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_main),own)] + !String.IsEqual(Skin.String(look_sel_list),own) + ![String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</visible>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32155</label>
+				</control>
+				<!-- LOOK-BADGE, LOOK-GROUP: <summary>Badge Shape: Square or Round, for
+				     the list row badge and the Home menu's Badge Above and Badge
+				     Below; greyed out until either is in use.</summary> -->
+				<control type="button" id="7249">
+					<enable>String.IsEqual(Skin.String(look_sel_list),own) | [String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
 					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>$LOCALIZE[32123] $VAR[LookBadgeLabel]</label>
 					<onclick condition="String.IsEmpty(Skin.String(look_badge))">Skin.SetString(look_badge,round)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_badge),round)">Skin.Reset(look_badge)</onclick>
-					<onleft>7000</onleft>
-					<onright>7058</onright>
-				</control>
-				<!-- LOOK-SPLIT: <summary>Selector Picture: the one picture every
-				     Your Own Picture uses, shown while any selector is set to it.</summary> -->
-				<control type="button" id="7248">
-					<visible>String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)</visible>
-					<width>680</width>
-					<height>60</height>
-					<font>font_reg</font>
-					<textcolor>text</textcolor>
-					<disabledcolor>disabled</disabledcolor>
-					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
-					<align>left</align>
-					<aligny>center</aligny>
-					<textoffsetx>40</textoffsetx>
-					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
-					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
-					<label>32120</label>
-					<onclick>Skin.SetImage(look_selector_file)</onclick>
-					<onleft>7000</onleft>
-					<onright>7058</onright>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
 				</control>
 			</control>
 			<control type="scrollbar" id="7058">
@@ -1022,7 +1181,20 @@
 				<orientation>vertical</orientation>
 				<showonepage>false</showonepage>
 				<onleft>7028</onleft>
-				<onright>7028</onright>
+				<onright>7029</onright>
+				<texturesliderbackground colordiffuse="grey_mid">white.png</texturesliderbackground>
+				<texturesliderbar colordiffuse="$VAR[AccentColor]">white.png</texturesliderbar>
+				<texturesliderbarfocus colordiffuse="$VAR[AccentHiColor]">white.png</texturesliderbarfocus>
+			</control>
+			<control type="scrollbar" id="7059">
+				<left>1852</left>
+				<top>190</top>
+				<width>8</width>
+				<height>840</height>
+				<orientation>vertical</orientation>
+				<showonepage>false</showonepage>
+				<onleft>7029</onleft>
+				<onright>7029</onright>
 				<texturesliderbackground colordiffuse="grey_mid">white.png</texturesliderbackground>
 				<texturesliderbar colordiffuse="$VAR[AccentColor]">white.png</texturesliderbar>
 				<texturesliderbarfocus colordiffuse="$VAR[AccentHiColor]">white.png</texturesliderbarfocus>

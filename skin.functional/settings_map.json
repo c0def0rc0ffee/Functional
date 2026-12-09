@@ -409,7 +409,7 @@
      "id": "7244",
      "label": "Theme",
      "heading": "THEME",
-     "help": "A look for the whole skin: Comic Book, or Off for the skin as it always was. The rows under it change its parts one by one. Applies when you leave Skin Settings, after about half a minute of reloads.\nWhere: every screen.",
+     "help": "A look for the whole skin: Comic Book, or Off for the skin as it always was. Font, Text Size and the selectors change its parts one by one. Applies when you leave Skin Settings, after about half a minute of reloads.\nWhere: every screen.",
      "enable": null,
      "kind": "cycle",
      "key": "look",
@@ -499,9 +499,9 @@
     },
     {
      "id": "7253",
-     "label": "Main Menu Selector",
-     "heading": "THEME",
-     "help": "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes fill the tile, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out by the rows under it. Theme's Choice is Flash under Comic Book and Plain otherwise.\nWhere: the Home menu.",
+     "label": "Main Menu",
+     "heading": "SELECTORS",
+     "help": "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes fill the tile, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out under Home Menu Picture on the right. Theme's Choice is Flash under Comic Book and Plain otherwise.\nWhere: the Home menu.",
      "enable": null,
      "kind": "cycle",
      "key": "look_sel_main",
@@ -542,81 +542,9 @@
      "empty_label": "Theme's Choice (Plain)"
     },
     {
-     "id": "7250",
-     "label": "Picture Style",
-     "heading": "THEME",
-     "help": "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge.\nWhere: the Home menu.",
-     "enable": null,
-     "kind": "cycle",
-     "key": "look_menusel",
-     "values": [
-      {
-       "value": "above",
-       "label": "Badge Above"
-      },
-      {
-       "value": "below",
-       "label": "Badge Below"
-      },
-      {
-       "value": "big",
-       "label": "Big Picture"
-      },
-      {
-       "value": "",
-       "label": "Picture Fill"
-      }
-     ],
-     "empty_label": "Picture Fill"
-    },
-    {
-     "id": "7251",
-     "label": "Picture Shape",
-     "heading": "THEME",
-     "help": "The shape of your own picture with Picture Fill and Big Picture: Rectangle fills the tile, Square and Round are cut like the badges and centred on it.\nWhere: the Home menu.",
-     "enable": null,
-     "kind": "cycle",
-     "key": "look_menushape",
-     "values": [
-      {
-       "value": "square",
-       "label": "Square"
-      },
-      {
-       "value": "round",
-       "label": "Round"
-      },
-      {
-       "value": "",
-       "label": "Rectangle"
-      }
-     ],
-     "empty_label": "Rectangle"
-    },
-    {
-     "id": "7252",
-     "label": "Border",
-     "heading": "THEME",
-     "help": "Whether Picture Fill and Big Picture have the accent coloured outline, frame or ring round them. Off leaves only your picture marking the tile.\nWhere: the Home menu.",
-     "enable": null,
-     "kind": "cycle",
-     "key": "look_menuborder",
-     "values": [
-      {
-       "value": "off",
-       "label": "Off"
-      },
-      {
-       "value": "",
-       "label": "On"
-      }
-     ],
-     "empty_label": "On"
-    },
-    {
      "id": "7254",
-     "label": "Sub Menu Selector",
-     "heading": "THEME",
+     "label": "Sub Menu",
+     "heading": "SELECTORS",
      "help": "The picture behind every other focused button: settings rows, side menus and dialog buttons. Plain is the accent colour. Your own picture cannot show here, because a button has only one focus picture. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: buttons and menus.",
      "enable": null,
      "kind": "cycle",
@@ -647,9 +575,9 @@
     },
     {
      "id": "7247",
-     "label": "Library Gallery Selector",
-     "heading": "THEME",
-     "help": "The picture behind a focused poster. Plain is the accent colour; Your Own Picture frames the poster. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: library posters and the Home poster rows.",
+     "label": "Library Gallery",
+     "heading": "SELECTORS",
+     "help": "The picture behind a focused poster. Plain is the accent colour; Your Own Picture frames the poster, or shows larger behind it (Picture Style, under Gallery Picture). Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: library posters and the Home poster rows.",
      "enable": null,
      "kind": "cycle",
      "key": "look_selector",
@@ -691,8 +619,8 @@
     },
     {
      "id": "7255",
-     "label": "Library List Selector",
-     "heading": "THEME",
+     "label": "Library List",
+     "heading": "SELECTORS",
      "help": "The picture behind a focused list row. Plain is the accent colour; Your Own Picture sits in a small badge (Badge Shape) at the row's start. Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: library lists and other lists.",
      "enable": null,
      "kind": "cycle",
@@ -726,11 +654,136 @@
      "empty_label": "Theme's Choice (Plain)"
     },
     {
+     "id": "7248",
+     "label": "Choose Picture...",
+     "heading": "YOUR OWN PICTURE",
+     "help": "The picture every Your Own Picture shows, from the TV's own files. Greyed out until a selector is set to Your Own Picture.\nWhere: wherever a selector is set to Your Own Picture.",
+     "enable": "String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)",
+     "kind": "tv",
+     "reason": "uses the TV's image browser"
+    },
+    {
+     "id": "7250",
+     "label": "Picture Style",
+     "heading": "HOME MENU PICTURE",
+     "help": "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge. Greyed out until Main Menu is Your Own Picture.\nWhere: the Home menu.",
+     "enable": "String.IsEqual(Skin.String(look_sel_main),own)",
+     "kind": "cycle",
+     "key": "look_menusel",
+     "values": [
+      {
+       "value": "above",
+       "label": "Badge Above"
+      },
+      {
+       "value": "below",
+       "label": "Badge Below"
+      },
+      {
+       "value": "big",
+       "label": "Big Picture"
+      },
+      {
+       "value": "",
+       "label": "Picture Fill"
+      }
+     ],
+     "empty_label": "Picture Fill"
+    },
+    {
+     "id": "7251",
+     "label": "Picture Shape",
+     "heading": "HOME MENU PICTURE",
+     "help": "The shape of your own picture with Picture Fill and Big Picture: Rectangle fills the tile, Square and Round are cut like the badges and centred on it.\nWhere: the Home menu.",
+     "enable": "String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]",
+     "kind": "cycle",
+     "key": "look_menushape",
+     "values": [
+      {
+       "value": "square",
+       "label": "Square"
+      },
+      {
+       "value": "round",
+       "label": "Round"
+      },
+      {
+       "value": "",
+       "label": "Rectangle"
+      }
+     ],
+     "empty_label": "Rectangle"
+    },
+    {
+     "id": "7252",
+     "label": "Border",
+     "heading": "HOME MENU PICTURE",
+     "help": "Whether Picture Fill and Big Picture have the accent coloured outline, frame or ring round them. Off leaves only your picture marking the tile.\nWhere: the Home menu.",
+     "enable": "String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]",
+     "kind": "cycle",
+     "key": "look_menuborder",
+     "values": [
+      {
+       "value": "off",
+       "label": "Off"
+      },
+      {
+       "value": "",
+       "label": "On"
+      }
+     ],
+     "empty_label": "On"
+    },
+    {
+     "id": "7256",
+     "label": "Picture Style",
+     "heading": "GALLERY PICTURE",
+     "help": "How your own picture marks the focused poster in a library gallery. Border shows it as a frame round the poster. Big Picture shows it half as large again as the poster, behind it and over the posters around it, popping up as the poster takes focus; posters at the edge of the gallery cut it off there. The Home poster rows and other small thumbnails always use Border. Greyed out until Library Gallery is Your Own Picture.\nWhere: library posters.",
+     "enable": "String.IsEqual(Skin.String(look_selector),own)",
+     "kind": "cycle",
+     "key": "look_gallerysel",
+     "values": [
+      {
+       "value": "big",
+       "label": "Big Picture"
+      },
+      {
+       "value": "",
+       "label": "Border"
+      }
+     ],
+     "empty_label": "Border"
+    },
+    {
+     "id": "7257",
+     "label": "Picture Shape",
+     "heading": "GALLERY PICTURE",
+     "help": "The shape of Big Picture behind the focused poster. Rectangle is half as large again as the poster. Square and Round are as tall as that, centred on the poster, cut to shape and ringed in the accent colour, so they spill further over the posters either side. Greyed out until Picture Style is Big Picture.\nWhere: library posters.",
+     "enable": "String.IsEqual(Skin.String(look_selector),own) + String.IsEqual(Skin.String(look_gallerysel),big)",
+     "kind": "cycle",
+     "key": "look_galleryshape",
+     "values": [
+      {
+       "value": "square",
+       "label": "Square"
+      },
+      {
+       "value": "round",
+       "label": "Round"
+      },
+      {
+       "value": "",
+       "label": "Rectangle"
+      }
+     ],
+     "empty_label": "Rectangle"
+    },
+    {
      "id": "7249",
      "label": "Badge Shape",
-     "heading": "THEME",
-     "help": "The shape of the badge your own picture sits in at the start of a focused list row, Square or Round. The row keeps the accent colour behind it.\nWhere: library lists and other lists.",
-     "enable": null,
+     "heading": "BADGE",
+     "help": "The shape of the small badge your own picture sits in, Square or Round: at the start of a focused list row (Library List) and by the focused Home menu tile (Badge Above or Badge Below). Greyed out until either is in use.\nWhere: lists and the Home menu.",
+     "enable": "String.IsEqual(Skin.String(look_sel_list),own) | [String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]",
      "kind": "cycle",
      "key": "look_badge",
      "values": [
@@ -744,15 +797,6 @@
       }
      ],
      "empty_label": "Square"
-    },
-    {
-     "id": "7248",
-     "label": "Selector Picture",
-     "heading": "THEME",
-     "help": "The picture every Your Own Picture shows, from the TV's own files.\nWhere: wherever a selector is set to Your Own Picture.",
-     "enable": null,
-     "kind": "tv",
-     "reason": "uses the TV's image browser"
     }
    ]
   },

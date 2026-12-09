@@ -17,18 +17,22 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
   Comic Book: comic lettering (Bangers and Comic Neue, both under the
   SIL Open Font Licence) and a Comic Burst behind whatever has focus.
   Font, Text Size (Smaller, Normal, Larger, Largest) and four selectors
-  each override the theme on their own. Main Menu Selector marks the
+  each override the theme on their own, set out in two columns, with
+  everything for Your Own Picture on the right, greyed out until a
+  selector uses it. Main Menu marks the
   focused Home menu tile with Plain, Comic Burst, Hearts, Planes, a
   lightning Flash that pops up behind it, a pulsing Glow round it or
   Your Own Picture, which fills the tile, sits in a badge above or below
   it, or shows as a Big Picture over the tiles either side (Picture
   Style), as a Rectangle, Square or Round (Picture Shape), with or
   without a border (Border); Comic Book uses the Flash there. Sub Menu
-  Selector covers every other button with Plain or a preset. Library
-  Gallery Selector and Library List Selector cover posters and list
+  covers every other button with Plain or a preset. Library
+  Gallery and Library List cover posters and list
   rows, each with Plain, a preset or Your Own Picture, which frames a
-  poster and sits in a small Square or Round badge at the start of a
-  list row. Off by default, and Off is the skin as
+  poster or shows half as large again behind it, over its neighbours
+  (Picture Style) as a Rectangle, Square or Round (Picture Shape), and
+  sits in a small Square or Round badge at the start
+  of a list row. Off by default, and Off is the skin as
   it was. A change applies when you leave Skin Settings and reloads the
   skin up to three times, about twelve seconds apart.
 - Changed: the seasonal Theme row on the Overall page is now called

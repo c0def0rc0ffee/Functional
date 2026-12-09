@@ -202,6 +202,9 @@
 					<param name="bg_h" value="249"/>
 					<param name="sel_w" value="185"/>
 					<param name="sel_h" value="265"/>
+					<param name="sq_size" value="399"/>
+					<param name="sq_left" value="-115"/>
+					<param name="sq_top" value="-75"/>
 					<param name="poster_w" value="161"/>
 					<param name="poster_h" value="241"/>
 				</include>
@@ -212,6 +215,9 @@
 					<param name="bg_h" value="228"/>
 					<param name="sel_w" value="171"/>
 					<param name="sel_h" value="244"/>
+					<param name="sq_size" value="367"/>
+					<param name="sq_left" value="-106"/>
+					<param name="sq_top" value="-70"/>
 					<param name="poster_w" value="147"/>
 					<param name="poster_h" value="220"/>
 				</include>
@@ -222,6 +228,9 @@
 					<param name="bg_h" value="344"/>
 					<param name="sel_w" value="248"/>
 					<param name="sel_h" value="360"/>
+					<param name="sq_size" value="540"/>
+					<param name="sq_left" value="-154"/>
+					<param name="sq_top" value="-98"/>
 					<param name="poster_w" value="224"/>
 					<param name="poster_h" value="336"/>
 				</include>
@@ -232,6 +241,9 @@
 					<param name="bg_h" value="461"/>
 					<param name="sel_w" value="326"/>
 					<param name="sel_h" value="477"/>
+					<param name="sq_size" value="716"/>
+					<param name="sq_left" value="-203"/>
+					<param name="sq_top" value="-128"/>
 					<param name="poster_w" value="302"/>
 					<param name="poster_h" value="453"/>
 				</include>
@@ -242,6 +254,9 @@
 					<param name="bg_h" value="305"/>
 					<param name="sel_w" value="222"/>
 					<param name="sel_h" value="321"/>
+					<param name="sq_size" value="482"/>
+					<param name="sq_left" value="-138"/>
+					<param name="sq_top" value="-89"/>
 					<param name="poster_w" value="198"/>
 					<param name="poster_h" value="297"/>
 				</include>
@@ -254,6 +269,9 @@
 					<param name="bg_h" value="312"/>
 					<param name="sel_w" value="185"/>
 					<param name="sel_h" value="328"/>
+					<param name="sq_size" value="493"/>
+					<param name="sq_left" value="-162"/>
+					<param name="sq_top" value="-91"/>
 					<param name="poster_w" value="161"/>
 					<param name="poster_h" value="304"/>
 					<param name="mask" value="tall"/>
@@ -265,6 +283,9 @@
 					<param name="bg_h" value="312"/>
 					<param name="sel_w" value="171"/>
 					<param name="sel_h" value="328"/>
+					<param name="sq_size" value="493"/>
+					<param name="sq_left" value="-169"/>
+					<param name="sq_top" value="-91"/>
 					<param name="poster_w" value="147"/>
 					<param name="poster_h" value="304"/>
 					<param name="mask" value="tall"/>
@@ -276,6 +297,9 @@
 					<param name="bg_h" value="494"/>
 					<param name="sel_w" value="248"/>
 					<param name="sel_h" value="510"/>
+					<param name="sq_size" value="766"/>
+					<param name="sq_left" value="-267"/>
+					<param name="sq_top" value="-136"/>
 					<param name="poster_w" value="224"/>
 					<param name="poster_h" value="486"/>
 					<param name="mask" value="tall"/>
@@ -287,6 +311,9 @@
 					<param name="bg_h" value="585"/>
 					<param name="sel_w" value="326"/>
 					<param name="sel_h" value="601"/>
+					<param name="sq_size" value="902"/>
+					<param name="sq_left" value="-296"/>
+					<param name="sq_top" value="-159"/>
 					<param name="poster_w" value="302"/>
 					<param name="poster_h" value="577"/>
 					<param name="mask" value="tall"/>
@@ -298,6 +325,9 @@
 					<param name="bg_h" value="403"/>
 					<param name="sel_w" value="222"/>
 					<param name="sel_h" value="419"/>
+					<param name="sq_size" value="628"/>
+					<param name="sq_left" value="-211"/>
+					<param name="sq_top" value="-113"/>
 					<param name="poster_w" value="198"/>
 					<param name="poster_h" value="395"/>
 					<param name="mask" value="tall"/>
