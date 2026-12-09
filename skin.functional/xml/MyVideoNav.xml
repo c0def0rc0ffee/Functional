@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!--
   <summary>
-  Video library window: panel 51 (the gallery view) and list 50. The sort
+  Video library window: panel 51 (the gallery view), list 50, and the
+  Showcase (52), Fanart Strip (53), Poster and Plot (54) and Landscape
+  Wall (55) views, chained by onright 51, 50, 52, 53, 54, 55. The sort
   tracker is seeded on load so the Sort dropdown always shows a selection,
   and the genre filter and default sort are published by service.py.
   A genre pick is not loaded from here: the picker hands the choice to
@@ -11,7 +13,7 @@
 -->
 <window>
 	<defaultcontrol always="true">51</defaultcontrol>
-	<views>51,50</views>
+	<views>51,50,52,53,54,55</views>
 	<!-- Seed the sort tracker on first load so the Sort dropdown
 	     always has a radio selected. Calling SetSortMethod here also
 	     guarantees the displayed selection matches the actual sort. -->
@@ -37,6 +39,29 @@
 	<controls>
 
 		<include content="WindowBackground"/>
+
+		<!-- VIEW-FANART-STRIP: <summary>The Fanart Strip view's backdrop: the
+		     focused item's fanart over the whole screen, dimmed so the
+		     synopsis and the info bar stay readable.</summary> -->
+		<control type="group">
+			<visible>Control.IsVisible(53)</visible>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio>scale</aspectratio>
+				<fadetime>300</fadetime>
+				<texture background="true">$INFO[ListItem.Art(fanart)]</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="99000000">white.png</texture>
+			</control>
+		</control>
 
 		<!-- ========== FILTER DEBUG OVERLAY (visible when filter_debug is on) ========== -->
 		<control type="group">
@@ -354,7 +379,10 @@
 			<onleft condition="!$EXP[kids_hide]">8001</onleft>
 			<!-- KIDS-MENU: View, Sort and Direction are hidden in kids mode, so left lands on Filter. -->
 			<onleft condition="$EXP[kids_hide]">8004</onleft>
-			<onright>51</onright>
+			<!-- VIEW-CHAIN: <summary>Right hands on to the next view in the
+			     chain 51, 50, 52, 53, 54, 55 and back to 51, so the side
+			     menu's Right finds whichever view is up.</summary> -->
+			<onright>52</onright>
 			<onfocus>Skin.Reset(left_menu_open)</onfocus>
 			<onfocus>Skin.Reset(genre_menu_open)</onfocus>
 			<scrolltime tween="cubic" easing="out">200</scrolltime>
@@ -522,12 +550,487 @@
 		</control>
 		<!-- ========== /list wrapping group ========== -->
 
+		<!-- ========== SHOWCASE VIEW (id 52) ==========
+		     VIEW-SHOWCASE: <summary>One row of posters with the focused film
+		     large in the middle of the screen and its synopsis underneath;
+		     the posters either side are smaller and dimmed.</summary>
+		     <remarks>A fixedlist, so the focus stays at slot 3 (the centre:
+		     three 250 wide slots, then the 420 wide focused slot, centred on
+		     960) and the posters slide past it. Near the start of a list the
+		     left hand slots are empty, which is how a fixedlist behaves.
+		     Up goes to the side menu, since Left only reaches it from the
+		     first item of a horizontal row. Right from the last item names
+		     the next view in the chain (53), which is hidden, so Kodi walks
+		     the chain back round to this one. The info bar is the shared
+		     one, top or bottom, and the group takes the same clearance
+		     slide as the gallery.</remarks> -->
+		<control type="group">
+			<left>0</left>
+			<top>0</top>
+			<right>0</right>
+			<bottom>140</bottom>
+			<include content="ClearanceAnimations"/>
+			<control type="fixedlist" id="52">
+				<left>0</left>
+				<top>30</top>
+				<width>1920</width>
+				<height>660</height>
+				<onleft condition="!$EXP[kids_hide]">8001</onleft>
+				<onleft condition="$EXP[kids_hide]">8004</onleft>
+				<onup condition="!$EXP[kids_hide]">8001</onup>
+				<onup condition="$EXP[kids_hide]">8004</onup>
+				<onright>53</onright>
+				<onfocus>Skin.Reset(left_menu_open)</onfocus>
+				<onfocus>Skin.Reset(genre_menu_open)</onfocus>
+				<orientation>horizontal</orientation>
+				<focusposition>3</focusposition>
+				<scrolltime tween="cubic" easing="out">250</scrolltime>
+				<viewtype label="32164">wrap</viewtype>
+				<!-- Side poster: 230 by 345, centred on the focused poster's
+				     middle (316) and dimmed. -->
+				<itemlayout height="660" width="250">
+					<control type="group">
+						<left>6</left>
+						<top>140</top>
+						<animation effect="fade" start="100" end="50" time="0" condition="true">Conditional</animation>
+						<include content="GalleryTileBody">
+							<param name="poster_w" value="230"/>
+							<param name="poster_h" value="345"/>
+						</include>
+					</control>
+				</itemlayout>
+				<!-- Centre poster: 400 by 600, with the gallery's selector so
+				     the Look settings apply here too. -->
+				<focusedlayout height="660" width="420">
+					<control type="group">
+						<left>6</left>
+						<top>12</top>
+						<animation effect="zoom" start="80" end="100" center="auto" time="200" tween="cubic" easing="out" condition="!Skin.HasSetting(reduce_motion)">Focus</animation>
+						<include content="GalleryFocusedBody">
+							<param name="tile_w" value="408"/>
+							<param name="bg_h" value="608"/>
+							<param name="sel_w" value="424"/>
+							<param name="sel_h" value="624"/>
+							<!-- The shaped Big Picture is sel_h across here, not
+							     1.5 times: at 936 it covered the posters either
+							     side, which is the whole point of the view. -->
+							<param name="sq_size" value="624"/>
+							<param name="sq_left" value="-108"/>
+							<param name="sq_top" value="-8"/>
+							<param name="poster_w" value="400"/>
+							<param name="poster_h" value="600"/>
+						</include>
+					</control>
+				</focusedlayout>
+			</control>
+			<!-- The synopsis under the centre poster. Outside the list so it
+			     can be wider than the poster without being clipped. -->
+			<!-- VIEW-SYNOPSIS-PANEL: <summary>Dark panel behind the
+			     synopsis, so it reads over a busy background or theme
+			     scene. Hidden when the item has no plot.</summary> -->
+			<control type="image">
+				<left>390</left>
+				<top>695</top>
+				<width>1140</width>
+				<height>235</height>
+				<texture colordiffuse="B3000000">white.png</texture>
+				<visible>Control.IsVisible(52) + !String.IsEmpty(ListItem.Plot)</visible>
+			</control>
+			<control type="textbox">
+				<left>410</left>
+				<top>710</top>
+				<width>1100</width>
+				<height>210</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<align>center</align>
+				<label>$VAR[BrowseDescription]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(reduce_motion)</autoscroll>
+				<visible>Control.IsVisible(52)</visible>
+			</control>
+		</control>
+		<!-- ========== /showcase wrapping group ========== -->
+
+		<!-- ========== FANART STRIP VIEW (id 53) ==========
+		     VIEW-FANART-STRIP: <summary>The focused item's fanart fills the
+		     screen (drawn just above the window background, further up),
+		     with its synopsis on the left and one row of small posters
+		     along the bottom.</summary>
+		     <remarks>A plain horizontal list. Up goes to the side menu, as
+		     in the Showcase. Right from the last item names the next view
+		     (54) so the chain behaves as it does for the others.</remarks> -->
+		<control type="group">
+			<left>0</left>
+			<top>0</top>
+			<right>0</right>
+			<bottom>140</bottom>
+			<include content="ClearanceAnimations"/>
+			<!-- VIEW-SYNOPSIS-PANEL: <summary>Dark panel behind the
+			     synopsis, so it reads over a busy background or theme
+			     scene. Hidden when the item has no plot.</summary> -->
+			<control type="image">
+				<left>40</left>
+				<top>425</top>
+				<width>1140</width>
+				<height>195</height>
+				<texture colordiffuse="B3000000">white.png</texture>
+				<visible>Control.IsVisible(53) + !String.IsEmpty(ListItem.Plot)</visible>
+			</control>
+			<control type="textbox">
+				<left>60</left>
+				<top>440</top>
+				<width>1100</width>
+				<height>170</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<shadowcolor>black</shadowcolor>
+				<label>$VAR[BrowseDescription]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(reduce_motion)</autoscroll>
+				<visible>Control.IsVisible(53)</visible>
+			</control>
+			<control type="list" id="53">
+				<left>40</left>
+				<top>640</top>
+				<width>1840</width>
+				<height>290</height>
+				<onleft condition="!$EXP[kids_hide]">8001</onleft>
+				<onleft condition="$EXP[kids_hide]">8004</onleft>
+				<onup condition="!$EXP[kids_hide]">8001</onup>
+				<onup condition="$EXP[kids_hide]">8004</onup>
+				<onright>54</onright>
+				<onfocus>Skin.Reset(left_menu_open)</onfocus>
+				<onfocus>Skin.Reset(genre_menu_open)</onfocus>
+				<orientation>horizontal</orientation>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<viewtype label="32165">bigwrap</viewtype>
+				<itemlayout height="290" width="186">
+					<control type="group">
+						<left>4</left>
+						<top>12</top>
+						<include content="GalleryTileBody">
+							<param name="poster_w" value="170"/>
+							<param name="poster_h" value="255"/>
+						</include>
+					</control>
+				</itemlayout>
+				<focusedlayout height="290" width="186">
+					<control type="group">
+						<left>4</left>
+						<top>12</top>
+						<include content="GalleryFocusedBody">
+							<param name="tile_w" value="178"/>
+							<param name="bg_h" value="263"/>
+							<param name="sel_w" value="194"/>
+							<param name="sel_h" value="279"/>
+							<!-- sel_h across, not 1.5 times, as in the Showcase:
+							     at 419 it ran off the screen's foot and hid the
+							     posters either side. -->
+							<param name="sq_size" value="279"/>
+							<param name="sq_left" value="-50"/>
+							<param name="sq_top" value="-8"/>
+							<param name="poster_w" value="170"/>
+							<param name="poster_h" value="255"/>
+						</include>
+					</control>
+				</focusedlayout>
+			</control>
+		</control>
+		<!-- ========== /fanart strip wrapping group ========== -->
+
+		<!-- ========== POSTER AND PLOT VIEW (id 54) ==========
+		     VIEW-POSTER-PLOT: <summary>A list of titles down the left, with
+		     the focused item's poster and its full plot on the right.</summary>
+		     <remarks>Rows are the List view's rows cut to 880 wide and
+		     without the small icon, since the large poster is beside them.
+		     Shares scrollbar 60 with the vertical views.</remarks> -->
+		<control type="group">
+			<left>30</left>
+			<top>0</top>
+			<right>30</right>
+			<bottom>140</bottom>
+			<include content="ClearanceAnimations"/>
+			<control type="list" id="54">
+				<left>0</left>
+				<top>10</top>
+				<width>880</width>
+				<height>920</height>
+				<onleft condition="!$EXP[kids_hide]">8001</onleft>
+				<onleft condition="$EXP[kids_hide]">8004</onleft>
+				<onright>55</onright>
+				<onfocus>Skin.Reset(left_menu_open)</onfocus>
+				<onfocus>Skin.Reset(genre_menu_open)</onfocus>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<pagecontrol>60</pagecontrol>
+				<viewtype label="32166">info</viewtype>
+				<itemlayout height="60" width="880">
+					<control type="label">
+						<left>20</left>
+						<top>0</top>
+						<width>640</width>
+						<height>60</height>
+						<font>font_reg</font>
+						<textcolor>text</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>Integer.IsEqual(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="label">
+						<left>20</left>
+						<top>0</top>
+						<width>640</width>
+						<height>60</height>
+						<font>font_reg</font>
+						<textcolor>text_dim</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="image">
+						<right>190</right>
+						<top>18</top>
+						<width>24</width>
+						<height>24</height>
+						<aspectratio>keep</aspectratio>
+						<texture colordiffuse="$VAR[AccentHiColor]">tick.png</texture>
+						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="label">
+						<right>20</right>
+						<top>0</top>
+						<width>160</width>
+						<height>60</height>
+						<font>font_small</font>
+						<textcolor>text_dim</textcolor>
+						<align>right</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label2]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout height="60" width="880">
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="880"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>880</width>
+						<height>60</height>
+						<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+						<visible>!$EXP[ListPreset]</visible>
+					</control>
+					<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="44"/><param name="visible" value="true"/></include>
+					<control type="label">
+						<left>20</left>
+						<top>0</top>
+						<width>640</width>
+						<height>60</height>
+						<font>font_reg</font>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>!$EXP[ListOwn]</visible>
+					</control>
+					<control type="label">
+						<left>70</left>
+						<top>0</top>
+						<width>590</width>
+						<height>60</height>
+						<font>font_reg</font>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>$EXP[ListOwn]</visible>
+					</control>
+					<control type="image">
+						<right>190</right>
+						<top>18</top>
+						<width>24</width>
+						<height>24</height>
+						<aspectratio>keep</aspectratio>
+						<texture colordiffuse="white">tick.png</texture>
+						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="label">
+						<right>20</right>
+						<top>0</top>
+						<width>160</width>
+						<height>60</height>
+						<font>font_small</font>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<align>right</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label2]</label>
+					</control>
+				</focusedlayout>
+			</control>
+			<!-- Right hand side: poster, then the tagline under it, and the
+			     full plot in the column beside. -->
+			<control type="group">
+				<visible>Control.IsVisible(54)</visible>
+				<control type="image">
+					<left>920</left>
+					<top>10</top>
+					<width>400</width>
+					<height>600</height>
+					<aspectratio aligny="top">keep</aspectratio>
+					<fadetime>200</fadetime>
+					<texture fallback="DefaultVideoCover.png" background="true">$VAR[ItemPosterArt]</texture>
+				</control>
+				<control type="textbox">
+					<left>920</left>
+					<top>630</top>
+					<width>400</width>
+					<height>290</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<align>center</align>
+					<label>$INFO[ListItem.Tagline]</label>
+				</control>
+				<control type="textbox">
+					<left>1350</left>
+					<top>10</top>
+					<width>480</width>
+					<height>910</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<label>$VAR[BrowseDescription]</label>
+					<autoscroll delay="10000" time="3000" repeat="10000">!Skin.HasSetting(reduce_motion)</autoscroll>
+				</control>
+			</control>
+		</control>
+		<!-- ========== /poster and plot wrapping group ========== -->
+
+		<!-- ========== LANDSCAPE WALL VIEW (id 55) ==========
+		     VIEW-LANDSCAPE-WALL: <summary>A grid of wide 16:9 tiles, four
+		     across and three down, each with the title underneath.</summary>
+		     <remarks>The art is $VAR[ItemLandscapeArt] (landscape, fanart,
+		     thumb). Rounded Corners does not reach these tiles: the masks
+		     in media/masks are cut for portrait posters.</remarks> -->
+		<control type="group">
+			<left>30</left>
+			<top>0</top>
+			<right>30</right>
+			<bottom>140</bottom>
+			<include content="ClearanceAnimations"/>
+			<control type="panel" id="55">
+				<left>0</left>
+				<top>10</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<onleft condition="!$EXP[kids_hide]">8001</onleft>
+				<onleft condition="$EXP[kids_hide]">8004</onleft>
+				<onright>51</onright>
+				<onup>55</onup>
+				<onfocus>Skin.Reset(left_menu_open)</onfocus>
+				<onfocus>Skin.Reset(genre_menu_open)</onfocus>
+				<orientation>vertical</orientation>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<pagecontrol>60</pagecontrol>
+				<viewtype label="32167">wide</viewtype>
+				<itemlayout height="310" width="465">
+					<control type="image">
+						<left>10</left>
+						<top>10</top>
+						<width>445</width>
+						<height>250</height>
+						<aspectratio>scale</aspectratio>
+						<texture fallback="DefaultVideo.png" background="true">$VAR[ItemLandscapeArt]</texture>
+					</control>
+					<control type="image">
+						<right>10</right>
+						<top>10</top>
+						<width>64</width>
+						<height>64</height>
+						<aspectratio>stretch</aspectratio>
+						<texture colordiffuse="$VAR[AccentColor]">corner_triangle.png</texture>
+						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="image">
+						<right>14</right>
+						<top>12</top>
+						<width>24</width>
+						<height>24</height>
+						<aspectratio>keep</aspectratio>
+						<texture colordiffuse="white">tick.png</texture>
+						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="label">
+						<left>10</left>
+						<top>264</top>
+						<width>445</width>
+						<height>40</height>
+						<font>font_small</font>
+						<textcolor>text</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout height="310" width="465">
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="465"/><param name="height" value="270"/></include>
+					<!-- Not big: under Big Picture with a shape, SelectorBack
+					     hides its own picture and leaves the shape to
+					     GalleryFocusedBody, which a wide tile does not use, so
+					     the focused tile showed nothing at all. -->
+					<control type="image">
+						<left>4</left>
+						<top>4</top>
+						<width>457</width>
+						<height>262</height>
+						<texture colordiffuse="$VAR[AccentHiColor]">white.png</texture>
+						<visible>!$EXP[GalleryPicture]</visible>
+					</control>
+					<control type="image">
+						<left>10</left>
+						<top>10</top>
+						<width>445</width>
+						<height>250</height>
+						<aspectratio>scale</aspectratio>
+						<texture fallback="DefaultVideo.png" background="true">$VAR[ItemLandscapeArt]</texture>
+					</control>
+					<control type="image">
+						<right>10</right>
+						<top>10</top>
+						<width>64</width>
+						<height>64</height>
+						<aspectratio>stretch</aspectratio>
+						<texture colordiffuse="$VAR[AccentColor]">corner_triangle.png</texture>
+						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="image">
+						<right>14</right>
+						<top>12</top>
+						<width>24</width>
+						<height>24</height>
+						<aspectratio>keep</aspectratio>
+						<texture colordiffuse="white">tick.png</texture>
+						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<control type="label">
+						<left>10</left>
+						<top>264</top>
+						<width>445</width>
+						<height>40</height>
+						<font>font_small</font>
+						<textcolor>$VAR[AccentHiColor]</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<scroll>true</scroll>
+					</control>
+				</focusedlayout>
+			</control>
+		</control>
+		<!-- ========== /landscape wall wrapping group ========== -->
+
 		<!-- Scrollbar, sits OUTSIDE the wrapping groups so it doesn't get
 		     translated by the clearance animations. Static bounds: coordinate
 		     tags can't read $INFO (they parse as 0), so this matches the
 		     panels' effective area at the default 140px clearance; slight
 		     visual offset at extreme clearance values is acceptable. -->
 		<control type="scrollbar" id="60">
+			<!-- VIEW-CHAIN: <summary>Shown only with a vertical view up:
+			     the Showcase and Fanart Strip rows are horizontal and have
+			     no scrollbar.</summary> -->
+			<visible>Control.IsVisible(50) | Control.IsVisible(51) | Control.IsVisible(54) | Control.IsVisible(55)</visible>
 			<right>10</right>
 			<top>140</top>
 			<width>16</width>
@@ -567,19 +1070,19 @@
 			<param name="top" value="808"/>
 			<param name="width" value="150"/>
 			<param name="font" value="font60_sym"/>
-			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + !String.IsEmpty(ListItem.SortLetter) + ![[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + ![[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + !Skin.HasSetting(infobar_top)"/>
+			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling | Container(52).Scrolling | Container(53).Scrolling | Container(54).Scrolling | Container(55).Scrolling] + !String.IsEmpty(ListItem.SortLetter) + ![[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + ![[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + !Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="808"/>
 			<param name="width" value="260"/>
 			<param name="font" value="font40_sym"/>
-			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + !Skin.HasSetting(infobar_top)"/>
+			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling | Container(52).Scrolling | Container(53).Scrolling | Container(54).Scrolling | Container(55).Scrolling] + [[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + !Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="808"/>
 			<param name="width" value="340"/>
 			<param name="font" value="font24_sym"/>
-			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + !Skin.HasSetting(infobar_top)"/>
+			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling | Container(52).Scrolling | Container(53).Scrolling | Container(54).Scrolling | Container(55).Scrolling] + [[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + !Skin.HasSetting(infobar_top)"/>
 		</include>
 
 		<!-- Top bar: badge hangs DOWN from the bar's bottom edge, upper-right -->
@@ -587,19 +1090,19 @@
 			<param name="top" value="122"/>
 			<param name="width" value="150"/>
 			<param name="font" value="font60_sym"/>
-			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + !String.IsEmpty(ListItem.SortLetter) + ![[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + ![[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + Skin.HasSetting(infobar_top)"/>
+			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling | Container(52).Scrolling | Container(53).Scrolling | Container(54).Scrolling | Container(55).Scrolling] + !String.IsEmpty(ListItem.SortLetter) + ![[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + ![[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="122"/>
 			<param name="width" value="260"/>
 			<param name="font" value="font40_sym"/>
-			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + Skin.HasSetting(infobar_top)"/>
+			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling | Container(52).Scrolling | Container(53).Scrolling | Container(54).Scrolling | Container(55).Scrolling] + [[String.IsEqual(Skin.String(sort_active),year) + !String.IsEmpty(ListItem.Year)] | [String.IsEqual(Skin.String(sort_active),rating) + !String.IsEmpty(ListItem.Rating)]] + Skin.HasSetting(infobar_top)"/>
 		</include>
 		<include content="ScrollSortBadge">
 			<param name="top" value="122"/>
 			<param name="width" value="340"/>
 			<param name="font" value="font24_sym"/>
-			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling] + [[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + Skin.HasSetting(infobar_top)"/>
+			<param name="visible" value="[Container(51).Scrolling | Container(50).Scrolling | Container(52).Scrolling | Container(53).Scrolling | Container(54).Scrolling | Container(55).Scrolling] + [[String.IsEqual(Skin.String(sort_active),dateadded) + !String.IsEmpty(ListItem.DateAdded)] | [String.IsEqual(Skin.String(sort_active),lastplayed) + !String.IsEmpty(ListItem.LastPlayed)]] + Skin.HasSetting(infobar_top)"/>
 		</include>
 
 		<!-- ========== INFO STRIP (BOTTOM, default) ========== -->
@@ -889,6 +1392,102 @@
 					<onfocus>Skin.SetBool(left_menu_open)</onfocus>
 					<onright>51</onright>
 					<onup>8021</onup>
+					<ondown>8023</ondown>
+				</control>
+
+				<!-- VIEW-CHAIN: <summary>View menu entry: switches the library to Showcase and closes the sub list.</summary> -->
+				<control type="button" id="8023">
+					<visible>Skin.HasSetting(view_menu_open) + !$EXP[kids_hide]</visible>
+					<width>380</width>
+					<height>50</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>70</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>32164</label>
+					<onclick>Container.SetViewMode(52)</onclick>
+					<onclick>Skin.Reset(view_menu_open)</onclick>
+					<onclick>SetFocus(8001)</onclick>
+					<onfocus>Skin.SetBool(left_menu_open)</onfocus>
+					<onright>51</onright>
+					<onup>8022</onup>
+					<ondown>8024</ondown>
+				</control>
+
+				<!-- VIEW-CHAIN: <summary>View menu entry: switches the library to Fanart Strip and closes the sub list.</summary> -->
+				<control type="button" id="8024">
+					<visible>Skin.HasSetting(view_menu_open) + !$EXP[kids_hide]</visible>
+					<width>380</width>
+					<height>50</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>70</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>32165</label>
+					<onclick>Container.SetViewMode(53)</onclick>
+					<onclick>Skin.Reset(view_menu_open)</onclick>
+					<onclick>SetFocus(8001)</onclick>
+					<onfocus>Skin.SetBool(left_menu_open)</onfocus>
+					<onright>51</onright>
+					<onup>8023</onup>
+					<ondown>8025</ondown>
+				</control>
+
+				<!-- VIEW-CHAIN: <summary>View menu entry: switches the library to Poster and Plot and closes the sub list.</summary> -->
+				<control type="button" id="8025">
+					<visible>Skin.HasSetting(view_menu_open) + !$EXP[kids_hide]</visible>
+					<width>380</width>
+					<height>50</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>70</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>32166</label>
+					<onclick>Container.SetViewMode(54)</onclick>
+					<onclick>Skin.Reset(view_menu_open)</onclick>
+					<onclick>SetFocus(8001)</onclick>
+					<onfocus>Skin.SetBool(left_menu_open)</onfocus>
+					<onright>51</onright>
+					<onup>8024</onup>
+					<ondown>8026</ondown>
+				</control>
+
+				<!-- VIEW-CHAIN: <summary>View menu entry: switches the library to Landscape Wall and closes the sub list.</summary> -->
+				<control type="button" id="8026">
+					<visible>Skin.HasSetting(view_menu_open) + !$EXP[kids_hide]</visible>
+					<width>380</width>
+					<height>50</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>70</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>32167</label>
+					<onclick>Container.SetViewMode(55)</onclick>
+					<onclick>Skin.Reset(view_menu_open)</onclick>
+					<onclick>SetFocus(8001)</onclick>
+					<onfocus>Skin.SetBool(left_menu_open)</onfocus>
+					<onright>51</onright>
+					<onup>8025</onup>
 					<ondown>8002</ondown>
 				</control>
 
@@ -1361,7 +1960,11 @@
 					<!-- Browsing is the point of the click, so focus goes to
 					     whichever view is up, as the genre picker does. -->
 					<onclick condition="Control.IsVisible(50)">SetFocus(50)</onclick>
-					<onclick condition="!Control.IsVisible(50)">SetFocus(51)</onclick>
+					<onclick condition="Control.IsVisible(52)">SetFocus(52)</onclick>
+					<onclick condition="Control.IsVisible(53)">SetFocus(53)</onclick>
+					<onclick condition="Control.IsVisible(54)">SetFocus(54)</onclick>
+					<onclick condition="Control.IsVisible(55)">SetFocus(55)</onclick>
+					<onclick condition="!Control.IsVisible(50) + !Control.IsVisible(52) + !Control.IsVisible(53) + !Control.IsVisible(54) + !Control.IsVisible(55)">SetFocus(51)</onclick>
 					<onfocus>Skin.SetBool(left_menu_open)</onfocus>
 					<onfocus>Skin.Reset(genre_menu_open)</onfocus>
 					<onright>51</onright>
@@ -1679,7 +2282,11 @@
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>31028</label>
 					<onclick condition="Control.IsVisible(50)">SetFocus(50)</onclick>
-					<onclick condition="!Control.IsVisible(50)">SetFocus(51)</onclick>
+					<onclick condition="Control.IsVisible(52)">SetFocus(52)</onclick>
+					<onclick condition="Control.IsVisible(53)">SetFocus(53)</onclick>
+					<onclick condition="Control.IsVisible(54)">SetFocus(54)</onclick>
+					<onclick condition="Control.IsVisible(55)">SetFocus(55)</onclick>
+					<onclick condition="!Control.IsVisible(50) + !Control.IsVisible(52) + !Control.IsVisible(53) + !Control.IsVisible(54) + !Control.IsVisible(55)">SetFocus(51)</onclick>
 					<onfocus>Skin.SetBool(left_menu_open)</onfocus>
 					<onright>51</onright>
 					<onup>8506</onup>
@@ -1825,7 +2432,11 @@
 				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 				<label>31216</label>
 				<onclick condition="Control.IsVisible(50)">SetFocus(50)</onclick>
-				<onclick condition="!Control.IsVisible(50)">SetFocus(51)</onclick>
+				<onclick condition="Control.IsVisible(52)">SetFocus(52)</onclick>
+				<onclick condition="Control.IsVisible(53)">SetFocus(53)</onclick>
+				<onclick condition="Control.IsVisible(54)">SetFocus(54)</onclick>
+				<onclick condition="Control.IsVisible(55)">SetFocus(55)</onclick>
+				<onclick condition="!Control.IsVisible(50) + !Control.IsVisible(52) + !Control.IsVisible(53) + !Control.IsVisible(54) + !Control.IsVisible(55)">SetFocus(51)</onclick>
 				<onclick>Skin.Reset(genre_menu_open)</onclick>
 				<onclick>Skin.Reset(filter_menu_open)</onclick>
 				<onclick>Skin.SetString(genre_command,__all__)</onclick>

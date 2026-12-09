@@ -4431,3 +4431,20 @@ msgstr ""
 msgctxt "#32163"
 msgid "Whether Square and Round have the accent coloured ring round them. Off leaves only your picture. Greyed out until Picture Shape is Square or Round.[CR]Where: library posters."
 msgstr ""
+
+# VIEW-CHAIN: names of the extra library views, shown in the View menu.
+msgctxt "#32164"
+msgid "Showcase"
+msgstr ""
+
+msgctxt "#32165"
+msgid "Fanart Strip"
+msgstr ""
+
+msgctxt "#32166"
+msgid "Poster and Plot"
+msgstr ""
+
+msgctxt "#32167"
+msgid "Landscape Wall"
+msgstr ""

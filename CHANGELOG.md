@@ -13,6 +13,14 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- New: four more library views, in the side menu under View. Showcase is
+  one row of posters with the focused one large in the centre, the
+  others smaller and dimmed either side, and its synopsis underneath.
+  Fanart Strip fills the screen with the focused film's fanart over a
+  row of small posters. Poster and Plot is a list of titles with the
+  poster and full plot beside it. Landscape Wall is a grid of wide
+  tiles. The info bar stays where it is set, top or bottom, in all of
+  them. In the two row views, Up opens the side menu.
 - New: Themes, a page of its own in Skin Settings. The first theme is
   Comic Book: comic lettering (Bangers and Comic Neue, both under the
   SIL Open Font Licence) and a Comic Burst behind whatever has focus.
