@@ -1911,6 +1911,11 @@
 		<value condition="String.IsEqual(Skin.String(look_galleryshape),round)">$LOCALIZE[32125]</value>
 		<value>$LOCALIZE[32134]</value>
 	</variable>
+	<!-- LOOK-GALLERY-BORDER: <summary>LookGalleryBorderLabel: row 7258's value, On (empty) or Off.</summary> -->
+	<variable name="LookGalleryBorderLabel">
+		<value condition="String.IsEqual(Skin.String(look_galleryborder),off)">$LOCALIZE[32138]</value>
+		<value>$LOCALIZE[32137]</value>
+	</variable>
 	<!-- LOOK-BADGE: <summary>LookBadgeLabel: row 7249's value.</summary> -->
 	<variable name="LookBadgeLabel">
 		<value condition="String.IsEqual(Skin.String(look_badge),round)">$LOCALIZE[32125]</value>
@@ -2695,7 +2700,8 @@
 			<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="$PARAM[sel_w]"/><param name="height" value="$PARAM[sel_h]"/><param name="big" value="true"/></include>
 			<!-- LOOK-GALLERY-SHAPE: <summary>Big Picture cut to a Square or
 			     Round (row 7257), centred on the poster and popping in like
-			     the rectangle.</summary> -->
+			     the rectangle; ringed in the accent colour unless Border
+			     (row 7258, LOOK-GALLERY-BORDER) is Off.</summary> -->
 			<control type="group">
 				<left>$PARAM[sq_left]</left>
 				<top>$PARAM[sq_top]</top>
@@ -2703,7 +2709,7 @@
 				<height>$PARAM[sq_size]</height>
 				<visible>$EXP[GalleryOwn] + String.IsEqual(Skin.String(look_gallerysel),big) + !String.IsEmpty(Skin.String(look_galleryshape))</visible>
 				<animation effect="zoom" start="67" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Focus</animation>
-				<include content="HomeShapedPicture"><param name="left" value="0"/><param name="top" value="0"/><param name="size" value="$PARAM[sq_size]"/><param name="visible" value="true"/><param name="ring" value="true"/><param name="shape" value="look_galleryshape"/></include>
+				<include content="HomeShapedPicture"><param name="left" value="0"/><param name="top" value="0"/><param name="size" value="$PARAM[sq_size]"/><param name="visible" value="true"/><param name="ring" value="!String.IsEqual(Skin.String(look_galleryborder),off)"/><param name="shape" value="look_galleryshape"/></include>
 			</control>
 			<!-- Focused tile background (sits behind poster, clipped 4px shorter at bottom) -->
 			<control type="image">

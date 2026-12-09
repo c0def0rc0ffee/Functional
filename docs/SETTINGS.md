@@ -25,7 +25,7 @@ Toggle settings show an accent **dot** when on. Most changes apply immediately; 
 
 A theme is a look for the whole skin. Each of its parts has a row of its own, which wins over the theme until it is set back to Theme's Choice. Off with every row on Theme's Choice is the skin as it has always looked.
 
-The page has two columns. The left one sets the look; the right one only matters once a selector is set to Your Own Picture, and stays greyed out until then, with a short note saying what each greyed row is waiting for.
+The page has two columns. The left one sets the look, with Badge Shape at its foot; the right one only matters once a selector is set to Your Own Picture. Rows for Your Own Picture stay greyed out until they apply, with a short note saying what each is waiting for.
 
 **Theme**
 
@@ -54,6 +54,7 @@ The page has two columns. The left one sets the look; the right one only matters
 
 - **Picture Style**: Border (your picture as a frame round the focused poster) or Big Picture (your picture half as large again as the poster, behind it and over the posters around it, popping up as the poster takes focus; a poster at the edge of the gallery cuts it off there); the Home poster rows and other small thumbnails always use Border
 - **Picture Shape**: with Big Picture, Rectangle (half as large again as the poster), Square or Round (as tall as the Rectangle, centred on the poster, cut to shape and ringed in the accent colour)
+- **Border**: with Square or Round, On or Off, the accent ring round the shape; Off leaves only your picture
 
 **Badge**
 

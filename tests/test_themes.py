@@ -940,14 +940,17 @@ class MenuSelector(unittest.TestCase):
         cols = {g.get("id"): g for g in page.iter("control") if g.get("type") == "grouplist"}
         self.assertEqual(sorted(cols), ["7028", "7029"])
         ids = lambda g: [c.get("id") for c in g.findall("control")]
-        self.assertEqual(ids(cols["7028"]), ["7075", "7244", "7245", "7246", "7076", "7253", "7254", "7247", "7255"])
-        self.assertEqual(ids(cols["7029"]), ["7077", "7080", "7248", "7078", "7081", "7250", "7082", "7251", "7252", "7084", "7085", "7256", "7086", "7257", "7079", "7083", "7249"])
+        self.assertEqual(ids(cols["7028"]), ["7075", "7244", "7245", "7246", "7076", "7253", "7254", "7247", "7255", "7079", "7083", "7249"])
+        self.assertEqual(ids(cols["7029"]), ["7077", "7080", "7248", "7078", "7081", "7250", "7082", "7251", "7252", "7084", "7085", "7256", "7086", "7257", "7087", "7258"])
         self.assertEqual([control(i).findtext("label") for i in ("7076", "7077", "7078", "7079", "7080")],
                          ["32145", "32149", "32150", "32151", "32152"])
         self.assertEqual(cols["7029"].findtext("left"), "1160")
         self.assertEqual((cols["7028"].findtext("onright"), cols["7029"].findtext("onleft")), ("7029", "7028"))
         for c in cols["7028"].findall("control[@type='button']"):
             self.assertEqual((c.findtext("onleft"), c.findtext("onright")), ("7000", "7029"), c.get("id"))
+            if c.get("id") == "7249":
+                self.assertIsNone(c.find("visible"))
+                self.assertIsNotNone(c.find("enable"))
         for c in cols["7029"].findall("control[@type='button']"):
             self.assertEqual((c.findtext("onleft"), c.findtext("onright")), ("7028", "7059"), c.get("id"))
             self.assertIsNone(c.find("visible"), c.get("id"))
@@ -972,15 +975,15 @@ class MenuSelector(unittest.TestCase):
             py = py.replace("[", "(").replace("]", ")").replace("!", " not ").replace("+", " and ").replace("|", " or ")
             return eval(py)
 
-        hints = {"7080": ["7248"], "7081": ["7250"], "7082": ["7251", "7252"], "7085": ["7256", "7257"], "7086": ["7257"], "7083": ["7249"]}
-        for main, gal, lst, menusel, gsel in itertools.product(("", "own"), ("", "own"), ("", "own"), ("", "above", "below", "big"), ("", "big")):
-            state = {"look_sel_main": main, "look_selector": gal, "look_sel_list": lst, "look_menusel": menusel, "look_gallerysel": gsel}
+        hints = {"7080": ["7248"], "7081": ["7250"], "7082": ["7251", "7252"], "7085": ["7256", "7257", "7258"], "7086": ["7257", "7258"], "7087": ["7258"], "7083": ["7249"]}
+        for main, gal, lst, menusel, gsel, gshape in itertools.product(("", "own"), ("", "own"), ("", "own"), ("", "above", "below", "big"), ("", "big"), ("", "round")):
+            state = {"look_sel_main": main, "look_selector": gal, "look_sel_list": lst, "look_menusel": menusel, "look_gallerysel": gsel, "look_galleryshape": gshape}
             shown = {h for h in hints if holds(control(h).findtext("visible"), state)}
             greyed = {r for rows in hints.values() for r in rows if not holds(control(r).findtext("enable"), state)}
             # At most one hint per section, never a hint over a usable row, and a greyed row always has a hint in its section or the column hint.
             for h in shown:
                 self.assertTrue(all(r in greyed for r in hints[h]), (h, state))
-            sections = ({"7080"}, {"7081", "7082"}, {"7085", "7086"}, {"7083"})
+            sections = ({"7080"}, {"7081", "7082"}, {"7085", "7086", "7087"}, {"7083"})
             for r in greyed:
                 section = next(s for s in sections if any(r in hints[h] for h in s))
                 self.assertTrue(section & shown or "7080" in shown, (r, state))
@@ -1040,7 +1043,12 @@ class MenuSelector(unittest.TestCase):
         s = t.index('<include name="GalleryFocusedBody">')
         blk = t[s:t.index("\t</include>", s)]
         self.assertIn("<visible>$EXP[GalleryOwn] + String.IsEqual(Skin.String(look_gallerysel),big) + !String.IsEmpty(Skin.String(look_galleryshape))</visible>", blk)
-        self.assertIn('<param name="ring" value="true"/><param name="shape" value="look_galleryshape"/>', blk)
+        self.assertIn('<param name="ring" value="!String.IsEqual(Skin.String(look_galleryborder),off)"/><param name="shape" value="look_galleryshape"/>', blk)
+        # LOOK-GALLERY-BORDER: 7258 turns the ring off, only with Square or Round.
+        b = control("7258")
+        self.assertEqual(b.findtext("enable"), c.findtext("enable") + " + !String.IsEmpty(Skin.String(look_galleryshape))")
+        self.assertEqual(cycle("7258", "look_galleryborder"), ["", "off"])
+        self.assertEqual(b.findtext("label"), "$LOCALIZE[32136] $VAR[LookGalleryBorderLabel]")
         self.assertIn('condition="!Skin.HasSetting(reduce_motion)">Focus</animation>', blk)
 
     def test_short_labels(self):
@@ -1114,13 +1122,13 @@ class Buttons(unittest.TestCase):
         return {os.path.basename(p): open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(XML, "*.xml"))}
 
     def test_no_accent_fill_left(self):
-        """<summary>No button keeps the old accent white.png focus; 490 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
+        """<summary>No button keeps the old accent white.png focus; 491 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
         texts = "".join(self.files().values())
         self.assertNotIn('<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>', texts)
-        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 484)
+        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 485)
         self.assertEqual(self.files()["Includes_Home.xml"].count(
             '<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>'), 6)
-        self.assertEqual(texts.count("selector.png</texturefocus>"), 490)
+        self.assertEqual(texts.count("selector.png</texturefocus>"), 491)
 
     def test_border_fits_every_button(self):
         """<summary>Two borders always fit inside the button's height, so a preset's corners never overlap.</summary>"""

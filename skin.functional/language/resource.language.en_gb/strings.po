@@ -4423,3 +4423,11 @@ msgstr ""
 msgctxt "#32161"
 msgid "Shape is for Big Picture."
 msgstr ""
+
+msgctxt "#32162"
+msgid "Border is for Square and Round."
+msgstr ""
+
+msgctxt "#32163"
+msgid "Whether Square and Round have the accent coloured ring round them. Off leaves only your picture. Greyed out until Picture Shape is Square or Round.[CR]Where: library posters."
+msgstr ""

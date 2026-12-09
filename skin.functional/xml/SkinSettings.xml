@@ -701,7 +701,9 @@
 		     greyed out until it applies: YOUR OWN PICTURE, Selector Picture
 		     (7248); HOME MENU PICTURE, Picture Style (7250), Picture Shape
 		     (7251) and Border (7252); GALLERY PICTURE (LOOK-GALLERY),
-		     Picture Style (7256) and Picture Shape (7257); BADGE, Badge Shape (7249). The lists read the selector
+		     Picture Style (7256), Picture Shape (7257) and Border (7258).
+		     BADGE, Badge Shape (7249), sits at the foot of the left column so the
+		     right one fits the screen with every note showing. The lists read the selector
 		     rows straight away (SelectorBack in Includes.xml); for the rest
 		     service.py:_look_update brings Kodi's texture theme, colours and
 		     font set in step on its slow round once Skin Settings is closed,
@@ -909,6 +911,46 @@
 					<onclick condition="String.IsEqual(Skin.String(look_sel_list),hearts)">Skin.SetString(look_sel_list,planes)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_sel_list),planes)">Skin.SetString(look_sel_list,own)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_sel_list),own)">Skin.Reset(look_sel_list)</onclick>
+					<onleft>7000</onleft>
+					<onright>7029</onright>
+				</control>
+				<!-- LOOK-GROUP: <summary>BADGE: the small badge's shape, at the foot of the left
+				     column so the right one fits the screen with every note showing.</summary> -->
+				<control type="label" id="7079">
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32151</label>
+				</control>
+				<!-- LOOK-GROUP: <summary>Why Badge Shape is greyed out while a selector uses Your Own Picture.</summary> -->
+				<control type="label" id="7083">
+					<width>680</width>
+					<height>40</height>
+					<visible>[String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_main),own)] + !String.IsEqual(Skin.String(look_sel_list),own) + ![String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</visible>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<label>32155</label>
+				</control>
+				<!-- LOOK-BADGE, LOOK-GROUP: <summary>Badge Shape: Square or Round, for
+				     the list row badge and the Home menu's Badge Above and Badge
+				     Below; greyed out until either is in use.</summary> -->
+				<control type="button" id="7249">
+					<enable>String.IsEqual(Skin.String(look_sel_list),own) | [String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32123] $VAR[LookBadgeLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_badge))">Skin.SetString(look_badge,round)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_badge),round)">Skin.Reset(look_badge)</onclick>
 					<onleft>7000</onleft>
 					<onright>7029</onright>
 				</control>
@@ -1133,28 +1175,21 @@
 					<onleft>7028</onleft>
 					<onright>7059</onright>
 				</control>
-				<!-- LOOK-GROUP: <summary>BADGE: the small badge's shape.</summary> -->
-				<control type="label" id="7079">
+				<!-- LOOK-GALLERY-BORDER: <summary>Why Border is greyed out with
+				     Rectangle.</summary> -->
+				<control type="label" id="7087">
 					<width>680</width>
 					<height>40</height>
+					<visible>String.IsEqual(Skin.String(look_selector),own) + String.IsEqual(Skin.String(look_gallerysel),big) + String.IsEmpty(Skin.String(look_galleryshape))</visible>
 					<font>font_small</font>
 					<textcolor>text_dim</textcolor>
-					<label>32151</label>
+					<label>32162</label>
 				</control>
-				<!-- LOOK-GROUP: <summary>Why Badge Shape is greyed out while a selector uses Your Own Picture.</summary> -->
-				<control type="label" id="7083">
-					<width>680</width>
-					<height>40</height>
-					<visible>[String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_main),own)] + !String.IsEqual(Skin.String(look_sel_list),own) + ![String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</visible>
-					<font>font_small</font>
-					<textcolor>text_dim</textcolor>
-					<label>32155</label>
-				</control>
-				<!-- LOOK-BADGE, LOOK-GROUP: <summary>Badge Shape: Square or Round, for
-				     the list row badge and the Home menu's Badge Above and Badge
-				     Below; greyed out until either is in use.</summary> -->
-				<control type="button" id="7249">
-					<enable>String.IsEqual(Skin.String(look_sel_list),own) | [String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</enable>
+				<!-- LOOK-GALLERY-BORDER: <summary>Border for the posters' Square
+				     and Round: On (empty) or Off, the accent ring; greyed out
+				     until Picture Shape is Square or Round.</summary> -->
+				<control type="button" id="7258">
+					<enable>String.IsEqual(Skin.String(look_selector),own) + String.IsEqual(Skin.String(look_gallerysel),big) + !String.IsEmpty(Skin.String(look_galleryshape))</enable>
 					<width>680</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -1166,9 +1201,9 @@
 					<textoffsetx>20</textoffsetx>
 					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
-					<label>$LOCALIZE[32123] $VAR[LookBadgeLabel]</label>
-					<onclick condition="String.IsEmpty(Skin.String(look_badge))">Skin.SetString(look_badge,round)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(look_badge),round)">Skin.Reset(look_badge)</onclick>
+					<label>$LOCALIZE[32136] $VAR[LookGalleryBorderLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_galleryborder))">Skin.SetString(look_galleryborder,off)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_galleryborder),off)">Skin.Reset(look_galleryborder)</onclick>
 					<onleft>7028</onleft>
 					<onright>7059</onright>
 				</control>

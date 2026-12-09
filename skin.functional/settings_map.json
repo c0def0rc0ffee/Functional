@@ -654,6 +654,26 @@
      "empty_label": "Theme's Choice (Plain)"
     },
     {
+     "id": "7249",
+     "label": "Badge Shape",
+     "heading": "BADGE",
+     "help": "The shape of the small badge your own picture sits in, Square or Round: at the start of a focused list row (Library List) and by the focused Home menu tile (Badge Above or Badge Below). Greyed out until either is in use.\nWhere: lists and the Home menu.",
+     "enable": "String.IsEqual(Skin.String(look_sel_list),own) | [String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]",
+     "kind": "cycle",
+     "key": "look_badge",
+     "values": [
+      {
+       "value": "round",
+       "label": "Round"
+      },
+      {
+       "value": "",
+       "label": "Square"
+      }
+     ],
+     "empty_label": "Square"
+    },
+    {
      "id": "7248",
      "label": "Choose Picture...",
      "heading": "YOUR OWN PICTURE",
@@ -779,24 +799,24 @@
      "empty_label": "Rectangle"
     },
     {
-     "id": "7249",
-     "label": "Badge Shape",
-     "heading": "BADGE",
-     "help": "The shape of the small badge your own picture sits in, Square or Round: at the start of a focused list row (Library List) and by the focused Home menu tile (Badge Above or Badge Below). Greyed out until either is in use.\nWhere: lists and the Home menu.",
-     "enable": "String.IsEqual(Skin.String(look_sel_list),own) | [String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]",
+     "id": "7258",
+     "label": "Border",
+     "heading": "GALLERY PICTURE",
+     "help": "Whether Square and Round have the accent coloured ring round them. Off leaves only your picture. Greyed out until Picture Shape is Square or Round.\nWhere: library posters.",
+     "enable": "String.IsEqual(Skin.String(look_selector),own) + String.IsEqual(Skin.String(look_gallerysel),big) + !String.IsEmpty(Skin.String(look_galleryshape))",
      "kind": "cycle",
-     "key": "look_badge",
+     "key": "look_galleryborder",
      "values": [
       {
-       "value": "round",
-       "label": "Round"
+       "value": "off",
+       "label": "Off"
       },
       {
        "value": "",
-       "label": "Square"
+       "label": "On"
       }
      ],
-     "empty_label": "Square"
+     "empty_label": "On"
     }
    ]
   },

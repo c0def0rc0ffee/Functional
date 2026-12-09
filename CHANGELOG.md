@@ -30,7 +30,8 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
   Gallery and Library List cover posters and list
   rows, each with Plain, a preset or Your Own Picture, which frames a
   poster or shows half as large again behind it, over its neighbours
-  (Picture Style) as a Rectangle, Square or Round (Picture Shape), and
+  (Picture Style) as a Rectangle, Square or Round (Picture Shape), with
+  or without a ring (Border), and
   sits in a small Square or Round badge at the start
   of a list row. Off by default, and Off is the skin as
   it was. A change applies when you leave Skin Settings and reloads the
