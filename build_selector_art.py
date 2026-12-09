@@ -26,7 +26,30 @@ build does not call this. The texture themes need Kodi's TexturePacker
 packed from a temporary folder this script makes and Python tidies away.
 selector.png is 64 square so it is larger than the 20 pixel border the
 buttons slice it with; plain white sliced is plain white, so Plain draws
-the old accent fill exactly.
+the old accent fill exactly. selector_tile.png (LOOK-TILE) is the Home menu
+tile's focus: a 64 square with border.png's 4 pixel white outline and a
+clear middle, which sliced at 20 draws the same outline as border.png at
+4; each texture theme holds the preset under this name too.
+
+LOOK-BADGE: media/selector/badge_square.png and badge_round.png are white
+masks Kodi multiplies the user's own picture by (the texture's diffuse), so
+the picture is cut to a rounded square or a circle; badge_square_ring.png
+and badge_round_ring.png are the matching outlines drawn over it in the
+text on accent colour, so the badge stands off the accent fill. All four
+are BADGE pixels square and Kodi scales them to the badge.
+
+LOOK-FLASH: media/selector/glow.png is the Menu Flash glow round a focused
+Home menu tile: a white rectangle edge at GLOW pixels in from each side,
+full strength there, fading out over GLOW pixels outwards and over 8
+inwards, with a clear middle. Kodi nine slices it at GLOW + 8 and pulses
+its fade.
+
+LOOK-FLASH, Flash: media/selector/flash.png is the Menu Flash flash, an
+oval of lightning bolt points like a printed flash sticker, drawn white with
+a darker grey edge, so the accent colour Kodi tints it with shows in two
+shades. FLASH_W by FLASH_H, stretched to half as
+large again as the tile, so its points reach over the gaps either side.
+The points come from a fixed seed, so a rebuild draws the same picture.
 
 Usage:
     python3 build_selector_art.py
@@ -47,6 +70,11 @@ PACKER = "kodi-TexturePacker"
 SIZE = 160   # output square, in pixels
 SS = 4       # supersampling factor
 CORNER = 20  # the motif fits inside this square at each corner
+BADGE = 128  # LOOK-BADGE masks and rings, square
+RING = 8     # ring width at BADGE size, about 3 pixels on a 48 pixel badge
+GLOW = 24    # LOOK-FLASH: how far the glow reaches out from the tile's edge
+FLASH_W, FLASH_H = 660, 360  # LOOK-FLASH: the flash, twice a 330 by 180 Big Picture
+FLASH_TEETH = 15             # lightning bolt points round the oval
 INK = (20, 20, 24, 255)
 
 
@@ -213,9 +241,114 @@ def planes():
     return finish(img)
 
 
+def badge_art():
+    """
+    <summary>LOOK-BADGE: the two masks and two rings, Square (rounded corners) and Round.</summary>
+    <returns>A dict of file name to picture.</returns>
+    """
+    s = BADGE * SS
+    radius = s // 5
+    out = {}
+    for shape in ("square", "round"):
+        mask = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+        ring = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+        dm, dr = ImageDraw.Draw(mask), ImageDraw.Draw(ring)
+        box = (0, 0, s - 1, s - 1)
+        if shape == "square":
+            dm.rounded_rectangle(box, radius=radius, fill=(255, 255, 255, 255))
+            dr.rounded_rectangle(box, radius=radius, outline=(255, 255, 255, 255), width=RING * SS)
+        else:
+            dm.ellipse(box, fill=(255, 255, 255, 255))
+            dr.ellipse(box, outline=(255, 255, 255, 255), width=RING * SS)
+        out["badge_%s.png" % shape] = mask.resize((BADGE, BADGE), Image.LANCZOS)
+        out["badge_%s_ring.png" % shape] = ring.resize((BADGE, BADGE), Image.LANCZOS)
+    return out
+
+
+def glow():
+    """
+    <summary>LOOK-FLASH: the Menu Flash glow, a soft white edge on a (GLOW + 8) * 3 square.</summary>
+    <returns>The picture.</returns>
+    <remarks>The edge is the square GLOW pixels in from each side; alpha is
+    full on it, falls as (1 - d / GLOW) squared outside, so the corners
+    round off of their own accord, and linearly to nothing 8 pixels
+    inside.</remarks>
+    """
+    inner = 8
+    size = (GLOW + inner) * 3
+    lo, hi = GLOW, size - GLOW
+    img = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            cx, cy = x + 0.5, y + 0.5
+            dx = max(lo - cx, 0.0, cx - hi)
+            dy = max(lo - cy, 0.0, cy - hi)
+            out = math.hypot(dx, dy)
+            if out > 0:
+                a = max(0.0, 1.0 - out / GLOW) ** 2
+            else:
+                into = min(cx - lo, hi - cx, cy - lo, hi - cy)
+                a = max(0.0, 1.0 - into / inner)
+            px[x, y] = (255, 255, 255, int(round(255 * a)))
+    return img
+
+
+def flash_points(cx, cy, rx, ry, scale, rng):
+    """
+    <summary>LOOK-FLASH: the outline of the flash, an oval of lightning bolt points.</summary>
+    <param name="cx">Centre x.</param>
+    <param name="cy">Centre y.</param>
+    <param name="rx">Horizontal radius at the points.</param>
+    <param name="ry">Vertical radius at the points.</param>
+    <param name="scale">How far out each radius is, 1 for the full flash.</param>
+    <param name="rng">The seeded random source, the same for every layer.</param>
+    <returns>The polygon's points.</returns>
+    <remarks>Each tooth is a bolt: a sharp point, a cut back inwards, a
+    small kink outwards and a second cut, so the edge zigzags like
+    lightning rather than a plain star.</remarks>
+    """
+    pts = []
+    step = 2 * math.pi / FLASH_TEETH
+    for i in range(FLASH_TEETH):
+        base = i * step - math.pi / 2 + rng[i][0] * step * 0.15
+        for frac, r in ((0.0, 0.93 + rng[i][1] * 0.07), (0.42, 0.68 + rng[i][2] * 0.04),
+                        (0.55, 0.79 + rng[i][3] * 0.04), (0.82, 0.66 + rng[i][4] * 0.04)):
+            a = base + frac * step
+            pts.append((cx + rx * r * scale * math.cos(a), cy + ry * r * scale * math.sin(a)))
+    return pts
+
+
+def flash():
+    """
+    <summary>LOOK-FLASH: the Menu Flash flash picture.</summary>
+    <returns>The picture, FLASH_W by FLASH_H.</returns>
+    """
+    import random
+    gen = random.Random(1990)
+    rng = [[gen.random() for _ in range(5)] for _ in range(FLASH_TEETH)]
+    w, h = FLASH_W * SS, FLASH_H * SS
+    img = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    d = ImageDraw.Draw(img)
+    cx, cy, rx, ry = w / 2, h / 2, w / 2 - 2 * SS, h / 2 - 2 * SS
+    d.polygon(flash_points(cx, cy, rx, ry, 1.0, rng), fill=(150, 150, 150, 255))
+    d.polygon(flash_points(cx, cy, rx, ry, 0.93, rng), fill=(255, 255, 255, 255))
+    return img.resize((FLASH_W, FLASH_H), Image.LANCZOS)
+
+
+def tile_outline():
+    """
+    <summary>LOOK-TILE: the plain Home tile focus, border.png's 4 pixel white outline on a 64 square.</summary>
+    <returns>The picture.</returns>
+    """
+    img = Image.new("RGBA", (64, 64), (255, 255, 255, 255))
+    ImageDraw.Draw(img).rectangle((4, 4, 59, 59), fill=(0, 0, 0, 0))
+    return img
+
+
 def pack_theme(name, picture):
     """
-    <summary>Pack one texture theme: the preset as selector.png in media/NAME.xbt.</summary>
+    <summary>Pack one texture theme: the preset as selector.png and selector_tile.png in media/NAME.xbt.</summary>
     <param name="name">The preset, also the theme's name in Kodi.</param>
     <param name="picture">The preset picture.</param>
     <exception cref="SystemExit">TexturePacker is missing or fails.</exception>
@@ -224,6 +357,7 @@ def pack_theme(name, picture):
         sys.exit("%s not found: install kodi-tools-texturepacker" % PACKER)
     with tempfile.TemporaryDirectory() as stage:
         save_png(picture, Path(stage) / "selector.png")
+        save_png(picture, Path(stage) / "selector_tile.png")
         out = MEDIA / ("%s.xbt" % name)
         done = subprocess.run([PACKER, "-input", stage, "-output", str(out)],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -233,9 +367,17 @@ def pack_theme(name, picture):
 
 
 def main():
-    """<summary>Draw the presets and the plain selector, and pack the three texture themes.</summary>"""
+    """<summary>Draw the presets, the plain selector, the plain tile outline, the badges, the glow and the flash, and pack the three texture themes.</summary>"""
     plain = Image.new("RGBA", (64, 64), (255, 255, 255, 255))
     save_png(plain, MEDIA / "selector.png")
+    save_png(tile_outline(), MEDIA / "selector_tile.png")
+    save_png(glow(), OUT / "glow.png")
+    print("wrote", (OUT / "glow.png").relative_to(Path(__file__).parent))
+    save_png(flash(), OUT / "flash.png")
+    print("wrote", (OUT / "flash.png").relative_to(Path(__file__).parent))
+    for name, picture in badge_art().items():
+        save_png(picture, OUT / name)
+        print("wrote", (OUT / name).relative_to(Path(__file__).parent))
     for name, draw in (("burst", burst), ("hearts", hearts), ("planes", planes)):
         picture = draw()
         path = OUT / ("%s.png" % name)

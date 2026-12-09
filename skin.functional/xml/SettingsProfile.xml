@@ -33,15 +33,16 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="80" width="1800">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1800"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1800"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1800</width>
 					<height>80</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>!$EXP[SelectorPicture]</visible>
+					<visible>!$EXP[SelectorPreset]</visible>
 				</control>
+				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="12"/><param name="size" value="56"/><param name="visible" value="true"/></include>
 				<control type="label">
 					<left>40</left>
 					<top>0</top>
@@ -52,6 +53,19 @@
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
+					<visible>!$EXP[SelectorOwn]</visible>
+				</control>
+				<control type="label">
+					<left>74</left>
+					<top>0</top>
+					<width>1666</width>
+					<height>80</height>
+					<font>font_med</font>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
+					<aligny>center</aligny>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>$EXP[SelectorOwn]</visible>
 				</control>
 			</focusedlayout>
 		</control>

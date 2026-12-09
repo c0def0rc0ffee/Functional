@@ -696,7 +696,7 @@
 		     <summary>One grouplist column: a theme (Skin.String(look)) and the
 		     rows that override its parts one by one, empty meaning Theme's
 		     Choice: Theme (7244), Font (7245), Text Size (7246), Selector
-		     (7247) and Selector Picture (7248). The lists read the selector
+		     (7247), Selector Picture (7248), Badge Shape (7249), Menu Selector (7250), Picture Shape (7251), Border (7252) and Menu Flash (7253). The lists read the selector
 		     rows straight away (SelectorBack in Includes.xml); for the rest
 		     service.py:_look_update brings Kodi's texture theme, colours and
 		     font set in step on its slow round once Skin Settings is closed,
@@ -840,6 +840,120 @@
 					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 					<label>32120</label>
 					<onclick>Skin.SetImage(look_selector_file)</onclick>
+					<onleft>7000</onleft>
+					<onright>7058</onright>
+				</control>
+				<!-- LOOK-BADGE, 09/12/2026: <summary>Badge Shape: the badge Your
+				     Own Picture sits in at the start of a focused list row,
+				     Square (empty) or Round.</summary> -->
+				<control type="button" id="7249">
+					<visible>String.IsEqual(Skin.String(look_selector),own)</visible>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>40</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32123] $VAR[LookBadgeLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_badge))">Skin.SetString(look_badge,round)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_badge),round)">Skin.Reset(look_badge)</onclick>
+					<onleft>7000</onleft>
+					<onright>7058</onright>
+				</control>
+				<!-- LOOK-MENU, 09/12/2026: <summary>Menu Selector: how Your Own
+				     Picture marks the focused Home menu tile: Picture Fill (empty),
+				     Badge Above, Badge Below or Big Picture.</summary> -->
+				<control type="button" id="7250">
+					<visible>String.IsEqual(Skin.String(look_selector),own)</visible>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>40</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32127] $VAR[LookMenuSelLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_menusel))">Skin.SetString(look_menusel,above)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menusel),above)">Skin.SetString(look_menusel,below)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menusel),below)">Skin.SetString(look_menusel,big)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menusel),big)">Skin.Reset(look_menusel)</onclick>
+					<onleft>7000</onleft>
+					<onright>7058</onright>
+				</control>
+				<!-- LOOK-MENU-SHAPE, 09/12/2026: <summary>Picture Shape: Picture
+				     Fill and Big Picture as a Rectangle (empty), Square or Round;
+				     shown only for those two Menu Selector styles.</summary> -->
+				<control type="button" id="7251">
+					<visible>String.IsEqual(Skin.String(look_selector),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]</visible>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>40</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32133] $VAR[LookMenuShapeLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_menushape))">Skin.SetString(look_menushape,square)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menushape),square)">Skin.SetString(look_menushape,round)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menushape),round)">Skin.Reset(look_menushape)</onclick>
+					<onleft>7000</onleft>
+					<onright>7058</onright>
+				</control>
+				<!-- LOOK-MENU-BORDER, 09/12/2026: <summary>Border: On (empty) or
+				     Off, the accent outline, frame or ring round Picture Fill and
+				     Big Picture; shown with Picture Shape.</summary> -->
+				<control type="button" id="7252">
+					<visible>String.IsEqual(Skin.String(look_selector),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]</visible>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>40</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32136] $VAR[LookMenuBorderLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_menuborder))">Skin.SetString(look_menuborder,off)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menuborder),off)">Skin.Reset(look_menuborder)</onclick>
+					<onleft>7000</onleft>
+					<onright>7058</onright>
+				</control>
+				<!-- LOOK-FLASH, 09/12/2026: <summary>Menu Flash: Off (empty), Flash
+				     (a lightning flash behind the focused Home menu tile) or Glow
+				     (a pulsing glow round it); works with
+				     every Selector, so it always shows.</summary> -->
+				<control type="button" id="7253">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>40</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32140] $VAR[LookMenuFlashLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_menuflash))">Skin.SetString(look_menuflash,flash)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menuflash),flash)">Skin.SetString(look_menuflash,glow)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_menuflash),glow)">Skin.Reset(look_menuflash)</onclick>
 					<onleft>7000</onleft>
 					<onright>7058</onright>
 				</control>

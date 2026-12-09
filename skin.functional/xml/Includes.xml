@@ -1869,6 +1869,35 @@
 		<value condition="String.IsEqual(Skin.String(look),comic)">$LOCALIZE[32102] ($LOCALIZE[32116])</value>
 		<value>$LOCALIZE[32102] ($LOCALIZE[32115])</value>
 	</variable>
+	<!-- LOOK-BADGE: <summary>LookBadgeLabel: row 7249's value.</summary> -->
+	<variable name="LookBadgeLabel">
+		<value condition="String.IsEqual(Skin.String(look_badge),round)">$LOCALIZE[32125]</value>
+		<value>$LOCALIZE[32124]</value>
+	</variable>
+	<!-- LOOK-MENU: <summary>LookMenuSelLabel: row 7250's value.</summary> -->
+	<variable name="LookMenuSelLabel">
+		<value condition="String.IsEqual(Skin.String(look_menusel),above)">$LOCALIZE[32129]</value>
+		<value condition="String.IsEqual(Skin.String(look_menusel),below)">$LOCALIZE[32130]</value>
+		<value condition="String.IsEqual(Skin.String(look_menusel),big)">$LOCALIZE[32131]</value>
+		<value>$LOCALIZE[32128]</value>
+	</variable>
+	<!-- LOOK-MENU-SHAPE: <summary>LookMenuShapeLabel: row 7251's value.</summary> -->
+	<variable name="LookMenuShapeLabel">
+		<value condition="String.IsEqual(Skin.String(look_menushape),square)">$LOCALIZE[32124]</value>
+		<value condition="String.IsEqual(Skin.String(look_menushape),round)">$LOCALIZE[32125]</value>
+		<value>$LOCALIZE[32134]</value>
+	</variable>
+	<!-- LOOK-MENU-BORDER: <summary>LookMenuBorderLabel: row 7252's value.</summary> -->
+	<variable name="LookMenuBorderLabel">
+		<value condition="String.IsEqual(Skin.String(look_menuborder),off)">$LOCALIZE[32138]</value>
+		<value>$LOCALIZE[32137]</value>
+	</variable>
+	<!-- LOOK-FLASH: <summary>LookMenuFlashLabel: row 7253's value.</summary> -->
+	<variable name="LookMenuFlashLabel">
+		<value condition="String.IsEqual(Skin.String(look_menuflash),flash)">$LOCALIZE[32142]</value>
+		<value condition="String.IsEqual(Skin.String(look_menuflash),glow)">$LOCALIZE[32143]</value>
+		<value>$LOCALIZE[32138]</value>
+	</variable>
 	<variable name="ThemeLabel">
 		<value condition="String.IsEqual(Skin.String(theme),halloween)">$LOCALIZE[31639]</value>
 		<value condition="String.IsEqual(Skin.String(theme),devilsnight)">$LOCALIZE[31640]</value>
@@ -1937,6 +1966,29 @@
 	<variable name="SelectorTextColor">
 		<value condition="String.IsEqual(Skin.CurrentTheme,burst) | String.IsEqual(Skin.CurrentTheme,hearts) | String.IsEqual(Skin.CurrentTheme,planes)">FF141418</value>
 		<value>$VAR[AccentTextColor]</value>
+	</variable>
+	<!-- LOOK-TILE: <summary>SelectorTileTextColor: a focused Home menu
+	     tile's label. White on the wallpaper inside the plain outline, dark
+	     on a preset picture; LOOK-FLASH: the text on accent colour over the
+	     Flash, which is accent coloured, unless Picture Fill covers it.</summary> -->
+	<!-- LOOK-MENU-SHAPE, 09/12/2026: <summary>SelectorTileDiffuse: the Home
+	     menu tile's focus outline colour. Clear while Your Own Picture shows
+	     as a Square or Round Big Picture, whose ring marks the tile instead
+	     and which is narrower than the tile, so the outline would show at
+	     its sides; LOOK-MENU-BORDER: clear too while Border (row 7252) is
+	     Off for Picture Fill or Big Picture; LOOK-FLASH: clear under Menu
+	     Flash's Flash, unless a preset texture theme fills the tile;
+	     SelectorDiffuse otherwise.</summary> -->
+	<variable name="SelectorTileDiffuse">
+		<value condition="String.IsEqual(Skin.String(look_menuflash),flash) + !String.IsEqual(Skin.CurrentTheme,burst) + !String.IsEqual(Skin.CurrentTheme,hearts) + !String.IsEqual(Skin.CurrentTheme,planes)">00FFFFFF</value>
+		<value condition="$EXP[SelectorOwn] + String.IsEqual(Skin.String(look_menusel),big) + !String.IsEmpty(Skin.String(look_menushape))">00FFFFFF</value>
+		<value condition="$EXP[SelectorOwn] + String.IsEqual(Skin.String(look_menuborder),off) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]">00FFFFFF</value>
+		<value>$VAR[SelectorDiffuse]</value>
+	</variable>
+	<variable name="SelectorTileTextColor">
+		<value condition="String.IsEqual(Skin.CurrentTheme,burst) | String.IsEqual(Skin.CurrentTheme,hearts) | String.IsEqual(Skin.CurrentTheme,planes)">FF141418</value>
+		<value condition="String.IsEqual(Skin.String(look_menuflash),flash) + ![$EXP[SelectorOwn] + String.IsEmpty(Skin.String(look_menusel))]">$VAR[AccentTextColor]</value>
+		<value>white</value>
 	</variable>
 	<variable name="SelectorListTextColor">
 		<value condition="$EXP[SelectorPreset] + !$EXP[SelectorOwn]">FF141418</value>
@@ -2217,6 +2269,7 @@
 		<param name="height"/>
 		<param name="visible" default="true"/>
 		<param name="border" default="20"/>
+		<param name="own" default="true"/>
 		<definition>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2233,7 +2286,276 @@
 				<height>$PARAM[height]</height>
 				<aspectratio>stretch</aspectratio>
 				<texture background="true">$INFO[Skin.String(look_selector_file)]</texture>
-				<visible>[$PARAM[visible]] + $EXP[SelectorOwn]</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[own]] + $EXP[SelectorOwn]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- LOOK-BADGE, 09/12/2026: <summary>Your Own Picture on a thin list
+	     row: a small badge at the row's start, the picture cropped to fill a
+	     rounded square or a circle (Skin.String(look_badge), row 7249) and
+	     ringed in the text on accent colour so it stands off the accent
+	     fill. A list row passes own false to its SelectorBack, so the
+	     picture is not stretched along the row, and keeps its fill.</summary>
+	     <param name="left">Badge left, in the layout.</param>
+	     <param name="top">Badge top.</param>
+	     <param name="size">Badge width and height.</param>
+	     <param name="visible">The row's own focus condition, if any.</param> -->
+	<include name="SelectorBadge">
+		<param name="left"/>
+		<param name="top"/>
+		<param name="size"/>
+		<param name="visible" default="true"/>
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true" diffuse="selector/badge_square.png">$INFO[Skin.String(look_selector_file)]</texture>
+				<visible>[$PARAM[visible]] + $EXP[SelectorOwn] + !String.IsEqual(Skin.String(look_badge),round)</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
+				<visible>[$PARAM[visible]] + $EXP[SelectorOwn] + String.IsEqual(Skin.String(look_badge),round)</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<texture colordiffuse="$VAR[AccentTextColor]">selector/badge_square_ring.png</texture>
+				<visible>[$PARAM[visible]] + $EXP[SelectorOwn] + !String.IsEqual(Skin.String(look_badge),round)</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<texture colordiffuse="$VAR[AccentTextColor]">selector/badge_round_ring.png</texture>
+				<visible>[$PARAM[visible]] + $EXP[SelectorOwn] + String.IsEqual(Skin.String(look_badge),round)</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- LOOK-MENU-SHAPE, 09/12/2026: <summary>Your Own Picture cut to a
+	     rounded square or a circle by Picture Shape
+	     (Skin.String(look_menushape), row 7251), for Picture Fill and Big
+	     Picture on the Home menu, optionally ringed in the accent colour.
+	     Draws nothing while the shape is Rectangle (empty).</summary>
+	     <param name="left">Left, in the slot.</param>
+	     <param name="top">Top, in the slot.</param>
+	     <param name="size">Width and height.</param>
+	     <param name="visible">The slot's focus and style condition.</param>
+	     <param name="ring">A condition for the accent ring; "false" for none.</param> -->
+	<include name="HomeShapedPicture">
+		<param name="left"/>
+		<param name="top"/>
+		<param name="size"/>
+		<param name="visible"/>
+		<param name="ring" default="false"/>
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true" diffuse="selector/badge_square.png">$INFO[Skin.String(look_selector_file)]</texture>
+				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String(look_menushape),square)</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
+				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String(look_menushape),round)</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<texture colordiffuse="$VAR[AccentColor]">selector/badge_square_ring.png</texture>
+				<visible>[$PARAM[visible]] + [$PARAM[ring]] + String.IsEqual(Skin.String(look_menushape),square)</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<texture colordiffuse="$VAR[AccentColor]">selector/badge_round_ring.png</texture>
+				<visible>[$PARAM[visible]] + [$PARAM[ring]] + String.IsEqual(Skin.String(look_menushape),round)</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- LOOK-FLASH, 09/12/2026: <summary>One slot of the Home menu's flash
+	     row. Flash: the lightning flash (media/selector/flash.png) half
+	     as large again as the tile, centred, in the accent colour, popping
+	     up from small as the tile takes focus (not with Reduce Motion).
+	     Glow: the glow (media/selector/glow.png, nine sliced at 32) 24 pixels
+	     larger than the tile on every side, in the accent colour, fading
+	     between full and a third and back once a second. With Reduce Motion it
+	     holds still at full.</summary>
+	     <param name="n">The tile slot, 1 to 8.</param>
+	     <param name="id">The tile button's id, for its focus.</param>
+	     <param name="width">The tile's width.</param>
+	     <param name="glow_width">The tile's width plus 48.</param>
+	     <param name="flash_left">The flash's left, half its overhang.</param>
+	     <param name="flash_width">The flash's width, 1.5 times the tile.</param>
+	     <param name="when">The tile's width condition.</param> -->
+	<include name="HomeTileFlash">
+		<param name="n" />
+		<param name="id" />
+		<param name="width" default="220" />
+		<param name="glow_width" />
+		<param name="flash_left" />
+		<param name="flash_width" />
+		<param name="when" default="true" />
+		<definition>
+			<control type="group">
+				<visible>!String.IsEmpty(Window(home).Property(Tile.$PARAM[n].Kind)) + [$PARAM[when]]</visible>
+				<width>$PARAM[width]</width>
+				<height>300</height>
+				<control type="image">
+					<left>$PARAM[flash_left]</left>
+					<top>50</top>
+					<width>$PARAM[flash_width]</width>
+					<height>180</height>
+					<aspectratio>stretch</aspectratio>
+					<texture colordiffuse="$VAR[AccentColor]">selector/flash.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menuflash),flash)</visible>
+					<animation effect="zoom" start="40" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				</control>
+				<control type="image">
+					<left>-24</left>
+					<top>56</top>
+					<width>$PARAM[glow_width]</width>
+					<height>168</height>
+					<texture colordiffuse="$VAR[AccentColor]" border="32">selector/glow.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menuflash),glow)</visible>
+					<animation effect="fade" start="100" end="35" time="500" tween="sine" easing="inout" pulse="true" condition="!Skin.HasSetting(reduce_motion)">Conditional</animation>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- LOOK-MENU, 09/12/2026: <summary>One slot of the Home menu's back
+	     shadow row (HomeMenu in Includes_Home.xml): as wide as its tile and
+	     shown on the tile's own condition, holding Picture Fill, Your Own
+	     Picture over the focused tile, under its outline and label:
+	     stretched to the tile as a Rectangle, or a 120 pixel Square or
+	     Round centred on it (LOOK-MENU-SHAPE).</summary>
+	     <param name="n">The tile slot, 1 to 8.</param>
+	     <param name="id">The tile button's id, for its focus.</param>
+	     <param name="width">The tile's width.</param>
+	     <param name="fill_left">The 120 pixel shape's left, centred.</param>
+	     <param name="when">The tile's width condition.</param> -->
+	<include name="HomeTileSelectorBack">
+		<param name="n" />
+		<param name="id" />
+		<param name="width" default="220" />
+		<param name="fill_left" />
+		<param name="when" default="true" />
+		<definition>
+			<control type="group">
+				<visible>!String.IsEmpty(Window(home).Property(Tile.$PARAM[n].Kind)) + [$PARAM[when]]</visible>
+				<width>$PARAM[width]</width>
+				<height>300</height>
+				<control type="image">
+					<left>0</left>
+					<top>80</top>
+					<width>$PARAM[width]</width>
+					<height>120</height>
+					<aspectratio>stretch</aspectratio>
+					<texture background="true">$INFO[Skin.String(look_selector_file)]</texture>
+					<visible>Control.HasFocus($PARAM[id]) + String.IsEmpty(Skin.String(look_menushape))</visible>
+				</control>
+				<include content="HomeShapedPicture"><param name="left" value="$PARAM[fill_left]"/><param name="top" value="80"/><param name="size" value="120"/><param name="visible" value="Control.HasFocus($PARAM[id])"/></include>
+			</control>
+		</definition>
+	</include>
+	<!-- LOOK-MENU: <summary>One slot of the front shadow row, drawn over
+	     the tiles. Badge Above and Badge Below put the badge (Badge Shape,
+	     64 pixels) centred 8 pixels off the tile; where the screen has no
+	     room for it (above a menu at the top, below one at the top or the
+	     bottom) a 48 pixel badge sits across the tile's lower edge instead,
+	     28 pixels inside, clear of the label. Big Picture draws the picture
+	     half as large again as the tile, centred on it, so it covers part of
+	     the tiles either side, framed in the accent outline, with the
+	     tile's name drawn again on top; as a Square or Round (Picture
+	     Shape) it is 180 pixels, centred, in an accent ring. LOOK-MENU-BORDER:
+	     Border Off (row 7252) drops the frame and the ring.</summary>
+	     <param name="n">The tile slot, 1 to 8.</param>
+	     <param name="id">The tile button's id, for its focus.</param>
+	     <param name="width">The tile's width.</param>
+	     <param name="font">The tile's font.</param>
+	     <param name="big_left">Big Picture's left, half its overhang.</param>
+	     <param name="big_width">Big Picture's width, 1.5 times the tile.</param>
+	     <param name="badge_left">The 64 pixel badge's left, centred.</param>
+	     <param name="edge_left">The 48 pixel edge badge's left, centred.</param>
+	     <param name="shape_left">The 180 pixel shape's left, centred.</param>
+	     <param name="when">The tile's width condition.</param>
+	     <remarks>The values are worked out per width by the edit that made
+	     these lines, since XML cannot do sums; tests/test_themes.py checks
+	     them against the width.</remarks> -->
+	<include name="HomeTileSelectorFront">
+		<param name="n" />
+		<param name="id" />
+		<param name="width" default="220" />
+		<param name="font" default="font_med" />
+		<param name="big_left" />
+		<param name="big_width" />
+		<param name="badge_left" />
+		<param name="edge_left" />
+		<param name="shape_left" />
+		<param name="when" default="true" />
+		<definition>
+			<control type="group">
+				<visible>!String.IsEmpty(Window(home).Property(Tile.$PARAM[n].Kind)) + [$PARAM[when]]</visible>
+				<width>$PARAM[width]</width>
+				<height>300</height>
+				<control type="image">
+					<left>$PARAM[big_left]</left>
+					<top>50</top>
+					<width>$PARAM[big_width]</width>
+					<height>180</height>
+					<aspectratio>scale</aspectratio>
+					<texture background="true">$INFO[Skin.String(look_selector_file)]</texture>
+					<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),big) + String.IsEmpty(Skin.String(look_menushape))</visible>
+				</control>
+				<control type="image">
+					<left>$PARAM[big_left]</left>
+					<top>50</top>
+					<width>$PARAM[big_width]</width>
+					<height>180</height>
+					<texture colordiffuse="$VAR[AccentColor]" border="20">selector_tile.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),big) + String.IsEmpty(Skin.String(look_menushape)) + !String.IsEqual(Skin.String(look_menuborder),off)</visible>
+				</control>
+				<include content="HomeShapedPicture"><param name="left" value="$PARAM[shape_left]"/><param name="top" value="50"/><param name="size" value="180"/><param name="visible" value="Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),big)"/><param name="ring" value="!String.IsEqual(Skin.String(look_menuborder),off)"/></include>
+				<control type="label">
+					<left>0</left>
+					<top>80</top>
+					<width>$PARAM[width]</width>
+					<height>120</height>
+					<font>$PARAM[font]</font>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window(home).Property(Tile.$PARAM[n].Label)]</label>
+					<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),big)</visible>
+				</control>
+				<include content="SelectorBadge"><param name="left" value="$PARAM[badge_left]"/><param name="top" value="8"/><param name="size" value="64"/><param name="visible" value="Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),above) + !$EXP[menu_top]"/></include>
+				<include content="SelectorBadge"><param name="left" value="$PARAM[badge_left]"/><param name="top" value="208"/><param name="size" value="64"/><param name="visible" value="Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menusel),below) + !$EXP[menu_top] + !$EXP[menu_bottom]"/></include>
+				<include content="SelectorBadge"><param name="left" value="$PARAM[edge_left]"/><param name="top" value="172"/><param name="size" value="48"/><param name="visible" value="Control.HasFocus($PARAM[id]) + [[String.IsEqual(Skin.String(look_menusel),above) + $EXP[menu_top]] | [String.IsEqual(Skin.String(look_menusel),below) + [$EXP[menu_top] | $EXP[menu_bottom]]]]"/></include>
 			</control>
 		</definition>
 	</include>
@@ -2823,20 +3145,31 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="60" width="$PARAM[list_width]">
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="$PARAM[list_width]"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>$PARAM[list_width]</width>
 						<height>60</height>
 						<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-						<visible>Control.HasFocus(50)</visible>
+						<visible>[Control.HasFocus(50)] + !$EXP[SelectorPreset]</visible>
 					</control>
+					<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="44"/><param name="visible" value="Control.HasFocus(50)"/></include>
 					<control type="image">
 						<left>10</left>
 						<top>5</top>
 						<width>50</width>
 						<height>50</height>
 						<texture fallback="DefaultFolder.png">$INFO[ListItem.Icon]</texture>
+						<visible>![$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+					</control>
+					<control type="image">
+						<left>62</left>
+						<top>5</top>
+						<width>50</width>
+						<height>50</height>
+						<texture fallback="DefaultFolder.png">$INFO[ListItem.Icon]</texture>
+						<visible>[$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
 					</control>
 					<control type="label">
 						<left>80</left>
@@ -2848,6 +3181,19 @@
 						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
+						<visible>![$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+					</control>
+					<control type="label">
+						<left>132</left>
+						<top>0</top>
+						<width>$PARAM[label_width]</width>
+						<height>60</height>
+						<font>font_reg</font>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>[$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
 					</control>
 					<control type="label">
 						<right>20</right>
@@ -3021,11 +3367,17 @@
 				<font>$PARAM[font]</font>
 				<textcolor>text_over</textcolor>
 				<disabledcolor>disabled_over</disabledcolor>
-				<focusedcolor>white</focusedcolor>
+				<focusedcolor>$VAR[SelectorTileTextColor]</focusedcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
-				<texturefocus colordiffuse="$VAR[AccentColor]" border="4">border.png</texturefocus>
+				<!-- LOOK-TILE: <summary>selector_tile.png is border.png's 4 pixel
+				     outline drawn larger, so sliced at 20 it looks the same;
+				     each preset texture theme carries its picture under this
+				     name, so the focused tile fills with the preset.</summary> -->
+				<!-- LOOK-MENU-SHAPE: <summary>SelectorTileDiffuse hides this
+				     outline under a shaped Big Picture.</summary> -->
+				<texturefocus colordiffuse="$VAR[SelectorTileDiffuse]" border="20">selector_tile.png</texturefocus>
 				<texturenofocus>-</texturenofocus>
 				<label>$INFO[Window(home).Property(Tile.$PARAM[n].Label)]</label>
 				<onclick condition="String.IsEqual(Window(home).Property(Tile.$PARAM[n].Kind),movies)">ActivateWindow(Videos,MovieTitles,return)</onclick>
@@ -4374,15 +4726,16 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="70" width="660">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(9505)"/><param name="border" value="20"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(9505)"/><param name="border" value="20"/><param name="own" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>660</width>
 						<height>70</height>
 						<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-						<visible>[Control.HasFocus(9505)] + !$EXP[SelectorPicture]</visible>
+						<visible>[Control.HasFocus(9505)] + !$EXP[SelectorPreset]</visible>
 					</control>
+					<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="54"/><param name="visible" value="Control.HasFocus(9505)"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
@@ -4400,6 +4753,18 @@
 						<textcolor>$VAR[SelectorListTextColor]</textcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
+						<visible>![$EXP[SelectorOwn] + Control.HasFocus(9505)]</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>512</width>
+						<height>70</height>
+						<font>font_reg</font>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>[$EXP[SelectorOwn] + Control.HasFocus(9505)]</visible>
 					</control>
 					<control type="image">
 						<left>600</left>
@@ -4473,15 +4838,16 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="70" width="660">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus($PARAM[id])"/><param name="border" value="20"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus($PARAM[id])"/><param name="border" value="20"/><param name="own" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>660</width>
 						<height>70</height>
 						<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-						<visible>[Control.HasFocus($PARAM[id])] + !$EXP[SelectorPicture]</visible>
+						<visible>[Control.HasFocus($PARAM[id])] + !$EXP[SelectorPreset]</visible>
 					</control>
+					<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="54"/><param name="visible" value="Control.HasFocus($PARAM[id])"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
@@ -4499,6 +4865,18 @@
 						<textcolor>$VAR[SelectorListTextColor]</textcolor>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
+						<visible>![$EXP[SelectorOwn] + Control.HasFocus($PARAM[id])]</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>564</width>
+						<height>70</height>
+						<font>font_reg</font>
+						<textcolor>$VAR[SelectorListTextColor]</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>[$EXP[SelectorOwn] + Control.HasFocus($PARAM[id])]</visible>
 					</control>
 				</focusedlayout>
 				<!-- The genres node comes back in database order, which looks

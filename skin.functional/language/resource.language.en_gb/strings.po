@@ -4261,9 +4261,93 @@ msgid "Selector Picture"
 msgstr ""
 
 msgctxt "#32121"
-msgid "The picture behind what has focus. Plain is the accent colour. The presets also show on settings rows and dialog buttons. Your Own Picture shows on lists only, from the Selector Picture row.[CR]Where: posters, Home rows, lists and buttons."
+msgid "The picture behind what has focus. Plain is the accent colour. The presets also show on the Home menu, settings rows and dialog buttons. Your Own Picture frames posters, sits in a badge on list rows and marks the Home menu as Menu Selector says.[CR]Where: posters, Home rows, lists and buttons."
 msgstr ""
 
 msgctxt "#32122"
-msgid "The picture Your Own Picture shows, from the TV's own files, stretched to fit.[CR]Where: posters, Home rows and lists."
+msgid "The picture Your Own Picture shows, from the TV's own files: stretched round posters, cut to a badge on list rows, and on the Home menu as Menu Selector says.[CR]Where: posters, Home rows, the Home menu and lists."
+msgstr ""
+
+msgctxt "#32123"
+msgid "Badge Shape:"
+msgstr ""
+
+msgctxt "#32124"
+msgid "Square"
+msgstr ""
+
+msgctxt "#32125"
+msgid "Round"
+msgstr ""
+
+msgctxt "#32126"
+msgid "The shape of the badge your own picture sits in at the start of a focused list row, Square or Round. The row keeps the accent colour behind it.[CR]Where: lists."
+msgstr ""
+
+msgctxt "#32127"
+msgid "Menu Selector:"
+msgstr ""
+
+msgctxt "#32128"
+msgid "Picture Fill"
+msgstr ""
+
+msgctxt "#32129"
+msgid "Badge Above"
+msgstr ""
+
+msgctxt "#32130"
+msgid "Badge Below"
+msgstr ""
+
+msgctxt "#32131"
+msgid "Big Picture"
+msgstr ""
+
+msgctxt "#32132"
+msgid "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge (Badge Shape) by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge.[CR]Where: the Home menu."
+msgstr ""
+
+msgctxt "#32133"
+msgid "Picture Shape:"
+msgstr ""
+
+msgctxt "#32134"
+msgid "Rectangle"
+msgstr ""
+
+msgctxt "#32135"
+msgid "The shape of your own picture with Picture Fill and Big Picture: Rectangle fills the tile, Square and Round are cut like the badges and centred on it.[CR]Where: the Home menu."
+msgstr ""
+
+msgctxt "#32136"
+msgid "Border:"
+msgstr ""
+
+msgctxt "#32137"
+msgid "On"
+msgstr ""
+
+msgctxt "#32138"
+msgid "Off"
+msgstr ""
+
+msgctxt "#32139"
+msgid "Whether Picture Fill and Big Picture have the accent coloured outline, frame or ring round them. Off leaves only your picture marking the tile.[CR]Where: the Home menu."
+msgstr ""
+
+msgctxt "#32140"
+msgid "Menu Flash:"
+msgstr ""
+
+msgctxt "#32141"
+msgid "Marks the focused Home menu tile with any Selector. Flash puts a lightning flash in the accent colour behind it, bigger than the tile, that pops up as the tile takes focus. Glow is a soft accent glow round it that brightens and fades once a second. With Reduce Motion neither moves.[CR]Where: the Home menu."
+msgstr ""
+
+msgctxt "#32142"
+msgid "Flash"
+msgstr ""
+
+msgctxt "#32143"
+msgid "Glow"
 msgstr ""

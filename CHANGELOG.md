@@ -18,8 +18,14 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
   SIL Open Font Licence) and a Comic Burst behind whatever has focus.
   Font, Text Size (Smaller, Normal, Larger, Largest) and Selector (Plain,
   Comic Burst, Hearts, Planes or Your Own Picture) each override the
-  theme on their own. Your Own Picture shows on lists; menus and buttons
-  keep the accent colour with it. Off by default, and Off is the skin as
+  theme on their own. Your Own Picture frames posters and sits in a small
+  Square or Round badge at the start of a list row. On the Home menu it
+  fills the focused tile, sits in a badge above or below it, or shows as
+  a Big Picture over the tiles either side (Menu Selector), as a
+  Rectangle, Square or Round (Picture Shape), with or without a border
+  (Border). Menu Flash adds a lightning flash behind the focused Home
+  menu tile or a pulsing glow round it, with any Selector. Settings rows
+  and buttons keep the accent colour with it. Off by default, and Off is the skin as
   it was. A change applies when you leave Skin Settings and reloads the
   skin up to three times, about twelve seconds apart.
 - Changed: the seasonal Theme row on the Overall page is now called

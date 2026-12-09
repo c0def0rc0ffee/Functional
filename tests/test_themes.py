@@ -559,13 +559,14 @@ class Selector(unittest.TestCase):
         self.assertEqual(exps["SelectorPicture"], "$EXP[SelectorPreset] | $EXP[SelectorOwn]")
 
     def test_every_accent_focus_has_a_selector(self):
-        """<summary>Every focused layout's accent fill or frame has a SelectorBack in front of it and hides while a picture is on.</summary>"""
+        """<summary>Every focused layout's accent fill or frame has a SelectorBack in front of it and hides while a picture is on; on a thin list row (LOOK-BADGE) only while a preset is on.</summary>"""
         import glob
         import re
         done = 0
         for path in glob.glob(os.path.join(XML, "*.xml")):
             t = open(path, encoding="utf-8").read()
-            for m in re.finditer(r"<focusedlayout[^>]*>(.*?)</focusedlayout>", t, re.S):
+            # The tag needs an attribute, so the word in a comment is not taken for a layout.
+            for m in re.finditer(r"<focusedlayout\s[^>]*>(.*?)</focusedlayout>", t, re.S):
                 body = m.group(1)
                 img = re.search(r'<control type="image">(.*?)</control>', body, re.S)
                 if not img or not re.search(r'colordiffuse="\$VAR\[AccentColor\]"( border="4")?>(white|border)\.png<', img.group(1)):
@@ -573,17 +574,19 @@ class Selector(unittest.TestCase):
                 where = (os.path.basename(path), t[:m.start()].count("\n") + 1)
                 self.assertIn('<include content="SelectorBack">', body[:img.start()], where)
                 vis = re.search(r"<visible>([^<]*)</visible>", img.group(1)).group(1)
-                self.assertTrue(vis.endswith("!$EXP[SelectorPicture]"), where)
                 inc = re.findall(r'<include content="SelectorBack">(.*?)</include>', body[:img.start()])[-1]
+                thin = 'name="own" value="false"' in inc
+                hide = "!$EXP[SelectorPreset]" if thin else "!$EXP[SelectorPicture]"
+                self.assertTrue(vis.endswith(hide), where)
                 cond = re.search(r'name="visible" value="([^"]*)"', inc).group(1)
-                self.assertIn(vis, ("!$EXP[SelectorPicture]", "[%s] + !$EXP[SelectorPicture]" % cond), where)
+                self.assertIn(vis, (hide, "[%s] + %s" % (cond, hide)), where)
                 if "border.png" in img.group(1):
                     geo = {k: int(re.search(r"<%s>(-?\d+)</%s>" % (k, k), img.group(1)).group(1)) for k in ("left", "top", "width", "height")}
                     got = {k: int(v) for k, v in re.findall(r'name="(left|top|width|height)" value="(-?\d+)"', inc)}
                     self.assertEqual(got, {"left": geo["left"] - 8, "top": geo["top"] - 8,
                                            "width": geo["width"] + 16, "height": geo["height"] + 16}, where)
                 done += 1
-        self.assertEqual(done, 50)
+        self.assertEqual(done, 51)
 
     def test_gallery(self):
         """<summary>GalleryFocusedBody draws a SelectorBack and hides both fills; every caller passes sel_w and sel_h 16 larger.</summary>"""
@@ -600,13 +603,293 @@ class Selector(unittest.TestCase):
             self.assertEqual((int(sw), int(sh)), (int(w) + 16, int(h) + 16))
 
     def test_back_include(self):
-        """<summary>SelectorBack draws a preset only when no own picture applies, and the own picture stretched.</summary>"""
+        """<summary>SelectorBack draws a preset only when no own picture applies, and the own picture stretched unless the row passes own false.</summary>"""
         t = self.text("Includes.xml")
         s = t.index('<include name="SelectorBack">')
         blk = t[s:t.index("</include>", s)]
         self.assertIn("<visible>[$PARAM[visible]] + $EXP[SelectorPreset] + !$EXP[SelectorOwn]</visible>", blk)
-        self.assertIn("<visible>[$PARAM[visible]] + $EXP[SelectorOwn]</visible>", blk)
+        self.assertIn('<param name="own" default="true"/>', blk)
+        self.assertIn("<visible>[$PARAM[visible]] + [$PARAM[own]] + $EXP[SelectorOwn]</visible>", blk)
         self.assertIn("<aspectratio>stretch</aspectratio>", blk)
+
+
+class Badge(unittest.TestCase):
+    """<summary>LOOK-BADGE: Your Own Picture as a small badge at the start of a focused list row, Square or Round.</summary>"""
+
+    def layouts(self):
+        """
+        <summary>Every focused layout with a SelectorBack, with whether it is a thin row.</summary>
+        <returns>(file, line, body, thin) tuples.</returns>
+        """
+        import glob
+        import re
+        out = []
+        for path in sorted(glob.glob(os.path.join(XML, "*.xml"))):
+            t = open(path, encoding="utf-8").read()
+            for m in re.finditer(r"<focusedlayout\s[^>]*>(.*?)</focusedlayout>", t, re.S):
+                body = m.group(1)
+                if 'content="SelectorBack"' in body:
+                    out.append((os.path.basename(path), t[:m.start()].count("\n") + 1, body,
+                                'name="own" value="false"' in body))
+        return out
+
+    def test_thin_rows_have_a_badge(self):
+        """<summary>26 thin rows carry exactly one SelectorBadge after their fill and inside it, square, at least 34 pixels; posters and tiles carry none.</summary>"""
+        import re
+        thin = 0
+        for name, line, body, is_thin in self.layouts():
+            badges = re.findall(r'<include content="SelectorBadge">(.*?)</include>', body)
+            if not is_thin:
+                self.assertEqual(badges, [], (name, line))
+                continue
+            thin += 1
+            self.assertEqual(len(badges), 1, (name, line))
+            p = dict(re.findall(r'name="(\w+)" value="([^"]*)"', badges[0]))
+            self.assertGreaterEqual(int(p["size"]), 34, (name, line))
+            self.assertLessEqual(int(p["size"]), 56, (name, line))
+            fill = body.index("!$EXP[SelectorPreset]</visible>")
+            self.assertGreater(body.index('<include content="SelectorBadge">'), fill, (name, line))
+        self.assertEqual(thin, 26)
+
+    def test_moved_items_have_twins(self):
+        """<summary>On a thin row every item that moves for the badge is a pair: as it was while the badge is off, and starting clear of the badge while it is on, both under the badge's own condition.</summary>"""
+        import re
+        for name, line, body, is_thin in self.layouts():
+            if not is_thin:
+                continue
+            p = dict(re.findall(r'name="(\w+)" value="([^"]*)"', re.search(r'<include content="SelectorBadge">(.*?)</include>', body).group(1)))
+            on = "$EXP[SelectorOwn]" if p["visible"] == "true" else "[$EXP[SelectorOwn] + %s]" % p["visible"]
+            end = int(p["left"]) + int(p["size"])
+            ctrls = re.findall(r'<control type="(?:image|label|textbox)">(.*?)</control>', body, re.S)
+            offs = [c for c in ctrls if re.search(r"<visible>(\[.*\] \+ )?!%s</visible>" % re.escape(on), c)]
+            ons = [c for c in ctrls if re.search(r"<visible>(\[.*\] \+ )?%s</visible>" % re.escape(on), c)]
+            self.assertTrue(offs, (name, line))
+            self.assertEqual(len(offs), len(ons), (name, line))
+            for a, b in zip(offs, ons):
+                la, lb = (int(re.search(r"<left>(-?\d+)</left>", x).group(1)) for x in (a, b))
+                self.assertGreater(lb, la, (name, line))
+                self.assertGreaterEqual(lb, end, (name, line))
+                strip = lambda x: re.sub(r"<(left|width|visible)>[^<]*</\1>", "", x)
+                self.assertEqual(strip(a), strip(b), (name, line))
+
+    def test_include_and_art(self):
+        """<summary>SelectorBadge cuts the picture with the square or round mask by look_badge and rings it in the text on accent colour; the four art files are 128 square.</summary>"""
+        from PIL import Image
+        with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
+            t = f.read()
+        s = t.index('<include name="SelectorBadge">')
+        blk = t[s:t.index("</include>", s)]
+        for shape in ("square", "round"):
+            self.assertIn('diffuse="selector/badge_%s.png">$INFO[Skin.String(look_selector_file)]' % shape, blk)
+            self.assertIn('<texture colordiffuse="$VAR[AccentTextColor]">selector/badge_%s_ring.png</texture>' % shape, blk)
+            for kind in ("", "_ring"):
+                im = Image.open(os.path.join(SKIN, "media", "selector", "badge_%s%s.png" % (shape, kind)))
+                self.assertEqual(im.size, (128, 128))
+        self.assertEqual(blk.count("String.IsEqual(Skin.String(look_badge),round)</visible>"), 4)
+
+    def test_row(self):
+        """<summary>7249 shows only for Your Own Picture, cycles Square and Round, has help and no preview.</summary>"""
+        c = control("7249")
+        self.assertEqual(c.findtext("visible"), "String.IsEqual(Skin.String(look_selector),own)")
+        self.assertEqual([x.text for x in c.findall("onclick")], ["Skin.SetString(look_badge,round)", "Skin.Reset(look_badge)"])
+        with open(os.path.join(XML, "Includes_SettingsHelp.xml"), encoding="utf-8") as f:
+            self.assertIn('<value condition="Control.HasFocus(7249)">$LOCALIZE[32126]</value>', f.read())
+        with open(os.path.join(XML, "Includes_SettingsPreview.xml"), encoding="utf-8") as f:
+            self.assertIn("Control.HasFocus(7249) | ", f.read())
+
+
+class MenuSelector(unittest.TestCase):
+    """<summary>LOOK-MENU: Your Own Picture on the Home menu, drawn by two shadow rows that mirror the tile row.</summary>"""
+
+    def menu(self):
+        """
+        <summary>The HomeMenu include's text.</summary>
+        <returns>From its opening tag to its closing one.</returns>
+        """
+        with open(os.path.join(XML, "Includes_Home.xml"), encoding="utf-8") as f:
+            t = f.read()
+        s = t.index('<include name="HomeMenu">')
+        return t[s:t.index("\t</include>", s)]
+
+    def rows(self):
+        """
+        <summary>The four grouplists of HomeMenu, in drawing order: flash, back, tiles, front.</summary>
+        <returns>Each grouplist's text up to its first slot.</returns>
+        """
+        import re
+        return re.findall(r'<control type="grouplist"[^>]*>(.*?)<include content="HomeTile', self.menu(), re.S)
+
+    def test_rows_mirror_the_tiles(self):
+        """<summary>Flash row, back row, tiles, front row: the same slides, width, gap, alignment and slots, each shadow slot with its tile's n, id, width and when, and the shadow band centred on the tiles'.</summary>"""
+        import re
+        m = self.menu()
+        rows = self.rows()
+        self.assertEqual(len(rows), 4)
+        self.assertNotIn("<animation", m)
+        for r in rows:
+            self.assertIn("<include>HomeMenuSlides</include>", r)
+            for tag in ("<left>0</left>", "<width>1920</width>", "<itemgap>20</itemgap>", "<orientation>horizontal</orientation>", "<align>center</align>"):
+                self.assertIn(tag, r)
+        top = lambda r: int(re.search(r"<top>(\d+)</top>", r).group(1))
+        height = lambda r: int(re.search(r"<height>(\d+)</height>", r).group(1))
+        for r in (rows[0], rows[1], rows[3]):
+            self.assertEqual(top(r) + height(r) / 2, top(rows[2]) + height(rows[2]) / 2)
+        key = lambda body: {k: v for k, v in re.findall(r'name="(\w+)" value="([^"]*)"', body) if k in ("n", "id", "width", "when")}
+        tiles = [key(b) for b in re.findall(r'<include content="HomeTile">(.*?)</include>', m)]
+        self.assertEqual(len(tiles), 24)
+        for kind in ("Back", "Front"):
+            self.assertEqual([key(b) for b in re.findall(r'<include content="HomeTileSelector%s">(.*?)</include>' % kind, m)], tiles)
+        self.assertEqual([key(b) for b in re.findall(r'<include content="HomeTileFlash">(.*?)</include>', m)], tiles)
+        self.assertLess(m.index("HomeTileFlash"), m.index("HomeTileSelectorBack"))
+        self.assertLess(m.index("HomeTileSelectorBack"), m.index('<include content="HomeTile">'))
+        self.assertGreater(m.index("HomeTileSelectorFront"), m.rindex('<include content="HomeTile">'))
+
+    def test_rows_show_only_for_own(self):
+        """<summary>The back row only for Picture Fill, the front only for the other three, both only with Your Own Picture.</summary>"""
+        rows = self.rows()
+        self.assertIn("<visible>!String.IsEmpty(Skin.String(look_menuflash))</visible>", rows[0])
+        self.assertIn("<visible>$EXP[SelectorOwn] + String.IsEmpty(Skin.String(look_menusel))</visible>", rows[1])
+        self.assertIn("<visible>$EXP[SelectorOwn] + !String.IsEmpty(Skin.String(look_menusel))</visible>", rows[3])
+
+    def test_front_values_follow_the_width(self):
+        """<summary>Big Picture is 1.5 times the tile (rounded to keep it centred) and centred; both badges are centred.</summary>"""
+        import re
+        for body in re.findall(r'<include content="HomeTileSelectorFront">(.*?)</include>', self.menu()):
+            p = dict(re.findall(r'name="(\w+)" value="([^"]*)"', body))
+            w = int(p.get("width", "220"))
+            self.assertLessEqual(abs(int(p["big_width"]) - w * 1.5), 1, p)
+            self.assertEqual(-2 * int(p["big_left"]), int(p["big_width"]) - w, p)
+            self.assertEqual(int(p["badge_left"]), (w - 64) // 2, p)
+            self.assertEqual(int(p["edge_left"]), (w - 48) // 2, p)
+
+    def test_slot_includes(self):
+        """<summary>Each slot shows on its tile's own condition; Big Picture has the picture, the accent outline and the label again; the three badges cover every menu position without overlap.</summary>"""
+        with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
+            t = f.read()
+        shown = "<visible>!String.IsEmpty(Window(home).Property(Tile.$PARAM[n].Kind)) + [$PARAM[when]]</visible>"
+        for name in ("HomeTileSelectorBack", "HomeTileSelectorFront"):
+            s = t.index('<include name="%s">' % name)
+            blk = t[s:t.index("\t</include>", s)]
+            self.assertIn(shown, blk)
+        s = t.index('<include name="HomeTileSelectorFront">')
+        blk = t[s:t.index("\t</include>", s)]
+        big = "String.IsEqual(Skin.String(look_menusel),big)"
+        self.assertEqual(blk.count(big + " + String.IsEmpty(Skin.String(look_menushape))</visible>"), 1)
+        self.assertEqual(blk.count(big + " + String.IsEmpty(Skin.String(look_menushape)) + !String.IsEqual(Skin.String(look_menuborder),off)</visible>"), 1)
+        self.assertEqual(blk.count(big + "</visible>"), 1)
+        self.assertIn("selector_tile.png", blk)
+        self.assertIn("<label>$INFO[Window(home).Property(Tile.$PARAM[n].Label)]</label>", blk)
+        self.assertEqual(blk.count('<include content="SelectorBadge">'), 3)
+        self.assertIn("look_menusel),above) + !$EXP[menu_top]", blk)
+        self.assertIn("look_menusel),below) + !$EXP[menu_top] + !$EXP[menu_bottom]", blk)
+        self.assertIn("[[String.IsEqual(Skin.String(look_menusel),above) + $EXP[menu_top]] | [String.IsEqual(Skin.String(look_menusel),below) + [$EXP[menu_top] | $EXP[menu_bottom]]]]", blk)
+
+    def test_shape_values_follow_the_width(self):
+        """<summary>LOOK-MENU-SHAPE: the 120 pixel Fill shape and the 180 pixel Big Picture shape are centred on the tile.</summary>"""
+        import re
+        m = self.menu()
+        for kind, key, size in (("Back", "fill_left", 120), ("Front", "shape_left", 180)):
+            bodies = re.findall(r'<include content="HomeTileSelector%s">(.*?)</include>' % kind, m)
+            self.assertEqual(len(bodies), 24)
+            for body in bodies:
+                p = dict(re.findall(r'name="(\w+)" value="([^"]*)"', body))
+                self.assertEqual(int(p[key]), (int(p.get("width", "220")) - size) // 2, p)
+
+    def test_shapes(self):
+        """<summary>Rectangle pictures only while the shape is empty; HomeShapedPicture cuts by look_menushape, Fill without a ring and Big Picture with one.</summary>"""
+        with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
+            t = f.read()
+        rect = "String.IsEmpty(Skin.String(look_menushape))</visible>"
+        for name, count in (("HomeTileSelectorBack", 1), ("HomeTileSelectorFront", 1)):
+            s = t.index('<include name="%s">' % name)
+            blk = t[s:t.index("\t</include>", s)]
+            self.assertEqual(blk.count(rect), count, name)
+            self.assertEqual(blk.count('<include content="HomeShapedPicture">'), 1, name)
+            self.assertEqual(blk.count('name="ring" value="!String.IsEqual(Skin.String(look_menuborder),off)"'), 1 if name.endswith("Front") else 0, name)
+        s = t.index('<include name="HomeShapedPicture">')
+        blk = t[s:t.index("\t</include>", s)]
+        for shape in ("square", "round"):
+            self.assertIn('diffuse="selector/badge_%s.png">$INFO[Skin.String(look_selector_file)]' % shape, blk)
+            self.assertIn("selector/badge_%s_ring.png" % shape, blk)
+            self.assertEqual(blk.count("String.IsEqual(Skin.String(look_menushape),%s)</visible>" % shape), 2)
+        self.assertEqual(blk.count("[$PARAM[ring]]"), 2)
+
+    def test_flash(self):
+        """<summary>LOOK-FLASH: each glow is the tile plus 24 a side, nine sliced at 32, accent coloured, pulsing unless Reduce Motion; the art is 96 square, full on the edge, clear in the middle and at the corners.</summary>"""
+        import re
+        from PIL import Image
+        for body in re.findall(r'<include content="HomeTileFlash">(.*?)</include>', self.menu()):
+            p = dict(re.findall(r'name="(\w+)" value="([^"]*)"', body))
+            w = int(p.get("width", "220"))
+            self.assertEqual(int(p["glow_width"]), w + 48, p)
+            self.assertLessEqual(abs(int(p["flash_width"]) - w * 1.5), 1, p)
+            self.assertEqual(-2 * int(p["flash_left"]), int(p["flash_width"]) - w, p)
+        with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
+            t = f.read()
+        s = t.index('<include name="HomeTileFlash">')
+        blk = t[s:t.index("\t</include>", s)]
+        for part in ("<left>-24</left>", "<top>56</top>", "<height>168</height>",
+                     '<texture colordiffuse="$VAR[AccentColor]" border="32">selector/glow.png</texture>',
+                     "<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menuflash),glow)</visible>",
+                     "<visible>Control.HasFocus($PARAM[id]) + String.IsEqual(Skin.String(look_menuflash),flash)</visible>",
+                     '<texture colordiffuse="$VAR[AccentColor]">selector/flash.png</texture>',
+                     'tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>',
+                     'pulse="true" condition="!Skin.HasSetting(reduce_motion)"',
+                     'time="500" tween="sine"',
+                     "<visible>!String.IsEmpty(Window(home).Property(Tile.$PARAM[n].Kind)) + [$PARAM[when]]</visible>"):
+            self.assertIn(part, blk)
+        im = Image.open(os.path.join(SKIN, "media", "selector", "glow.png")).convert("RGBA")
+        self.assertEqual(im.size, (96, 96))
+        self.assertGreater(im.getpixel((24, 48))[3], 230)
+        self.assertEqual(im.getpixel((48, 48))[3], 0)
+        self.assertEqual(im.getpixel((0, 0))[3], 0)
+        self.assertEqual(im.getpixel((0, 48))[3], 0)
+        import build_selector_art
+        fl = Image.open(os.path.join(SKIN, "media", "selector", "flash.png")).convert("RGBA")
+        self.assertEqual(fl.size, (build_selector_art.FLASH_W, build_selector_art.FLASH_H))
+        self.assertEqual(fl.getpixel((330, 180)), (255, 255, 255, 255))
+        self.assertEqual(fl.getpixel((0, 0))[3], 0)
+        self.assertEqual(fl.getpixel((659, 359))[3], 0)
+
+    def test_flash_row(self):
+        """<summary>7253 always shows on the Themes page, cycles Off, Flash and Glow, has help and no preview.</summary>"""
+        c = control("7253")
+        self.assertIsNone(c.find("visible"))
+        self.assertEqual([x.text for x in c.findall("onclick")], ["Skin.SetString(look_menuflash,flash)", "Skin.SetString(look_menuflash,glow)", "Skin.Reset(look_menuflash)"])
+        with open(os.path.join(XML, "Includes_SettingsHelp.xml"), encoding="utf-8") as f:
+            self.assertIn('<value condition="Control.HasFocus(7253)">$LOCALIZE[32141]</value>', f.read())
+        with open(os.path.join(XML, "Includes_SettingsPreview.xml"), encoding="utf-8") as f:
+            self.assertIn("Control.HasFocus(7253) | ", f.read())
+
+    def test_border_row(self):
+        """<summary>LOOK-MENU-BORDER: 7252 shows with Picture Shape, cycles On and Off, has help and no preview.</summary>"""
+        c = control("7252")
+        self.assertEqual(c.findtext("visible"), control("7251").findtext("visible"))
+        self.assertEqual([x.text for x in c.findall("onclick")], ["Skin.SetString(look_menuborder,off)", "Skin.Reset(look_menuborder)"])
+        with open(os.path.join(XML, "Includes_SettingsHelp.xml"), encoding="utf-8") as f:
+            self.assertIn('<value condition="Control.HasFocus(7252)">$LOCALIZE[32139]</value>', f.read())
+        with open(os.path.join(XML, "Includes_SettingsPreview.xml"), encoding="utf-8") as f:
+            self.assertIn("Control.HasFocus(7252) | ", f.read())
+
+    def test_shape_row(self):
+        """<summary>7251 shows for Your Own Picture with Picture Fill or Big Picture, cycles Rectangle, Square and Round, has help and no preview.</summary>"""
+        c = control("7251")
+        self.assertEqual(c.findtext("visible"), "String.IsEqual(Skin.String(look_selector),own) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]")
+        self.assertEqual([x.text for x in c.findall("onclick")], ["Skin.SetString(look_menushape,square)", "Skin.SetString(look_menushape,round)", "Skin.Reset(look_menushape)"])
+        with open(os.path.join(XML, "Includes_SettingsHelp.xml"), encoding="utf-8") as f:
+            self.assertIn('<value condition="Control.HasFocus(7251)">$LOCALIZE[32135]</value>', f.read())
+        with open(os.path.join(XML, "Includes_SettingsPreview.xml"), encoding="utf-8") as f:
+            self.assertIn("Control.HasFocus(7251) | ", f.read())
+
+    def test_row(self):
+        """<summary>7250 shows only for Your Own Picture, cycles the four styles, has help and no preview.</summary>"""
+        c = control("7250")
+        self.assertEqual(c.findtext("visible"), "String.IsEqual(Skin.String(look_selector),own)")
+        self.assertEqual([x.text for x in c.findall("onclick")], ["Skin.SetString(look_menusel,above)", "Skin.SetString(look_menusel,below)", "Skin.SetString(look_menusel,big)", "Skin.Reset(look_menusel)"])
+        with open(os.path.join(XML, "Includes_SettingsHelp.xml"), encoding="utf-8") as f:
+            self.assertIn('<value condition="Control.HasFocus(7250)">$LOCALIZE[32132]</value>', f.read())
+        with open(os.path.join(XML, "Includes_SettingsPreview.xml"), encoding="utf-8") as f:
+            self.assertIn("Control.HasFocus(7250) | ", f.read())
 
 
 class Buttons(unittest.TestCase):
@@ -621,13 +904,13 @@ class Buttons(unittest.TestCase):
         return {os.path.basename(p): open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(XML, "*.xml"))}
 
     def test_no_accent_fill_left(self):
-        """<summary>No button keeps the old accent white.png focus; 481 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
+        """<summary>No button keeps the old accent white.png focus; 486 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
         texts = "".join(self.files().values())
         self.assertNotIn('<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>', texts)
-        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 475)
+        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 480)
         self.assertEqual(self.files()["Includes_Home.xml"].count(
             '<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>'), 6)
-        self.assertEqual(texts.count("selector.png</texturefocus>"), 481)
+        self.assertEqual(texts.count("selector.png</texturefocus>"), 486)
 
     def test_border_fits_every_button(self):
         """<summary>Two borders always fit inside the button's height, so a preset's corners never overlap.</summary>"""
@@ -670,6 +953,39 @@ class Buttons(unittest.TestCase):
                 data = f.read()
             self.assertTrue(data.startswith(b"XBTF"), name)
             self.assertIn(b"selector.png", data, name)
+            self.assertIn(b"selector_tile.png", data, name)
+
+    def test_home_tile(self):
+        """<summary>LOOK-TILE: the Home menu tile focuses on selector_tile.png with SelectorTileDiffuse (SelectorDiffuse, clear under a shaped Big Picture) at border 20 and SelectorTileTextColor, and the plain picture is border.png's 4 pixel outline, so Plain draws as before.</summary>"""
+        from PIL import Image
+        t = self.files()["Includes.xml"]
+        s = t.index('<include name="HomeTile">')
+        blk = t[s:t.index("</include>", s)]
+        self.assertIn('<texturefocus colordiffuse="$VAR[SelectorTileDiffuse]" border="20">selector_tile.png</texturefocus>', blk)
+        with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
+            t = f.read()
+        s = t.index('<variable name="SelectorTileDiffuse">')
+        var = t[s:t.index("</variable>", s)]
+        self.assertIn('<value condition="$EXP[SelectorOwn] + String.IsEqual(Skin.String(look_menusel),big) + !String.IsEmpty(Skin.String(look_menushape))">00FFFFFF</value>', var)
+        self.assertIn("<value>$VAR[SelectorDiffuse]</value>", var)
+        self.assertIn('<value condition="String.IsEqual(Skin.String(look_menuflash),flash) + !String.IsEqual(Skin.CurrentTheme,burst) + !String.IsEqual(Skin.CurrentTheme,hearts) + !String.IsEqual(Skin.CurrentTheme,planes)">00FFFFFF</value>', var)
+        self.assertIn('<value condition="$EXP[SelectorOwn] + String.IsEqual(Skin.String(look_menuborder),off) + [String.IsEmpty(Skin.String(look_menusel)) | String.IsEqual(Skin.String(look_menusel),big)]">00FFFFFF</value>', var)
+        self.assertIn("<focusedcolor>$VAR[SelectorTileTextColor]</focusedcolor>", blk)
+        self.assertNotIn("border.png</texturefocus>", "".join(self.files().values()))
+        variables = {v.get("name"): [(x.get("condition"), x.text) for x in v.findall("value")] for v in root("Includes.xml").iter("variable")}
+        want = " | ".join("String.IsEqual(Skin.CurrentTheme,%s)" % n for n in service_module().FunctionalHelper.LOOK_SKINTHEMES)
+        self.assertEqual(variables["SelectorTileTextColor"], [
+            (want, "FF141418"),
+            ("String.IsEqual(Skin.String(look_menuflash),flash) + ![$EXP[SelectorOwn] + String.IsEmpty(Skin.String(look_menusel))]", "$VAR[AccentTextColor]"),
+            (None, "white")])
+        tile = Image.open(os.path.join(SKIN, "media", "selector_tile.png")).convert("RGBA")
+        border = Image.open(os.path.join(SKIN, "media", "border.png")).convert("RGBA")
+        self.assertEqual(tile.size, (64, 64))
+        for img in (tile, border):
+            w = img.size[0]
+            row = [img.getpixel((x, w // 2))[3] for x in range(w)]
+            self.assertEqual(row, [255] * 4 + [0] * (w - 8) + [255] * 4)
+            self.assertEqual(img.getpixel((0, 0)), (255, 255, 255, 255))
 
     def test_resolver(self):
         """<summary>The row wins unless Theme's Choice; Comic Book means burst; Plain, own and unknown give SKINDEFAULT.</summary>"""

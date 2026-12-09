@@ -1462,10 +1462,105 @@
 	</include>
 
 	<!-- <summary>STAGE, 05/11/2026 (roadmap item 47): the main menu grouplist and its tiles, moved out of Home.xml unchanged. id is the grouplist's id and p the first two digits of the tile ids (9001 to 9028 on Home); the stage passes 9900 and 99 because Skin Settings has groups 9000 to 9007 of its own.</summary> -->
+	<!-- LOOK-MENU: <summary>The Home menu row's slides, shared by the
+	     tile row and its two shadow rows so they can never drift
+	     apart.</summary> -->
+	<include name="HomeMenuSlides">
+		<animation effect="slide" end="0,-440" time="0" condition="$EXP[menu_top]">Conditional</animation>
+		<animation effect="slide" end="0,440" time="0" condition="$EXP[menu_bottom] + $EXP[corner_bar_top]">Conditional</animation>
+		<animation effect="slide" end="0,340" time="0" condition="$EXP[menu_bottom] + !$EXP[corner_bar_top]">Conditional</animation>
+		<animation effect="slide" end="-185,0" time="0" condition="!$EXP[menu_top] + !$EXP[menu_bottom] + $EXP[home_stats_shown] + [String.IsEmpty(Window(home).Property(Tile.Count)) | Integer.IsGreater(Window(home).Property(Tile.Count),4)]">Conditional</animation>
+		<animation effect="slide" end="-80,0" time="0" condition="$EXP[menu_top] + Integer.IsGreater(Window(home).Property(Tile.Count),5)">Conditional</animation>
+	</include>
 	<include name="HomeMenu">
 		<param name="id" default="9000"/>
 		<param name="p" default="90"/>
 		<definition>
+			<!-- LOOK-FLASH, 09/12/2026: <summary>Menu Flash (row 7253): a
+			     lightning flash behind the focused tile or a pulsing accent
+			     glow round it, under any Selector,
+			     drawn by a shadow row like LOOK-MENU's and behind them.</summary> -->
+			<control type="grouplist">
+				<visible>!String.IsEmpty(Skin.String(look_menuflash))</visible>
+				<include>HomeMenuSlides</include>
+				<left>0</left>
+				<top>400</top>
+				<width>1920</width>
+				<height>300</height>
+				<itemgap>20</itemgap>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<include content="HomeTileFlash"><param name="n" value="1" /><param name="id" value="$PARAM[p]01" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="1" /><param name="id" value="$PARAM[p]11" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="1" /><param name="id" value="$PARAM[p]21" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="2" /><param name="id" value="$PARAM[p]02" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="2" /><param name="id" value="$PARAM[p]12" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="2" /><param name="id" value="$PARAM[p]22" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="3" /><param name="id" value="$PARAM[p]03" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="3" /><param name="id" value="$PARAM[p]13" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="3" /><param name="id" value="$PARAM[p]23" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="4" /><param name="id" value="$PARAM[p]04" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="4" /><param name="id" value="$PARAM[p]14" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="4" /><param name="id" value="$PARAM[p]24" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="5" /><param name="id" value="$PARAM[p]05" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="5" /><param name="id" value="$PARAM[p]15" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="5" /><param name="id" value="$PARAM[p]25" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="6" /><param name="id" value="$PARAM[p]07" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="6" /><param name="id" value="$PARAM[p]16" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="6" /><param name="id" value="$PARAM[p]26" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="7" /><param name="id" value="$PARAM[p]08" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="7" /><param name="id" value="$PARAM[p]17" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="7" /><param name="id" value="$PARAM[p]27" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="8" /><param name="id" value="$PARAM[p]09" /><param name="glow_width" value="268" /><param name="flash_left" value="-55" /><param name="flash_width" value="330" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="8" /><param name="id" value="$PARAM[p]18" /><param name="width" value="188" /><param name="glow_width" value="236" /><param name="flash_left" value="-47" /><param name="flash_width" value="282" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileFlash"><param name="n" value="8" /><param name="id" value="$PARAM[p]28" /><param name="width" value="162" /><param name="glow_width" value="210" /><param name="flash_left" value="-40" /><param name="flash_width" value="242" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+			</control>
+			<!-- LOOK-MENU, 09/12/2026: <summary>Your Own Picture on the Home
+			     menu (Skin.String(look_menusel), row 7250). A button has one
+			     focus picture, so the picture is drawn by two shadow rows that
+			     mirror the tile row: the same slides, width, gap, centring and
+			     slots, each slot as wide as its tile and shown on the same
+			     condition, so every slot lands exactly over its tile. Neither
+			     row can take focus. This one is drawn under the tiles and holds
+			     Picture Fill; the one after the tiles is drawn over them and
+			     holds the badges and Big Picture.</summary>
+			     <remarks>Each row reaches 80 pixels above and below the tile
+			     band, so nothing it draws is cut off by its own edges.</remarks> -->
+			<control type="grouplist">
+				<visible>$EXP[SelectorOwn] + String.IsEmpty(Skin.String(look_menusel))</visible>
+				<include>HomeMenuSlides</include>
+				<left>0</left>
+				<top>400</top>
+				<width>1920</width>
+				<height>300</height>
+				<itemgap>20</itemgap>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<include content="HomeTileSelectorBack"><param name="n" value="1" /><param name="id" value="$PARAM[p]01" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="1" /><param name="id" value="$PARAM[p]11" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="1" /><param name="id" value="$PARAM[p]21" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="2" /><param name="id" value="$PARAM[p]02" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="2" /><param name="id" value="$PARAM[p]12" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="2" /><param name="id" value="$PARAM[p]22" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="3" /><param name="id" value="$PARAM[p]03" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="3" /><param name="id" value="$PARAM[p]13" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="3" /><param name="id" value="$PARAM[p]23" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="4" /><param name="id" value="$PARAM[p]04" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="4" /><param name="id" value="$PARAM[p]14" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="4" /><param name="id" value="$PARAM[p]24" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="5" /><param name="id" value="$PARAM[p]05" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="5" /><param name="id" value="$PARAM[p]15" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="5" /><param name="id" value="$PARAM[p]25" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="6" /><param name="id" value="$PARAM[p]07" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="6" /><param name="id" value="$PARAM[p]16" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="6" /><param name="id" value="$PARAM[p]26" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="7" /><param name="id" value="$PARAM[p]08" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="7" /><param name="id" value="$PARAM[p]17" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="7" /><param name="id" value="$PARAM[p]27" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="8" /><param name="id" value="$PARAM[p]09" /><param name="fill_left" value="50" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="8" /><param name="id" value="$PARAM[p]18" /><param name="width" value="188" /><param name="fill_left" value="34" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorBack"><param name="n" value="8" /><param name="id" value="$PARAM[p]28" /><param name="width" value="162" /><param name="fill_left" value="21" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+			</control>
 			<!-- Main menu, vertical position via Skin.String(menu_position) -->
 			<control type="grouplist" id="$PARAM[id]">
 				<!-- Top: y 40 to 180, clear of the 36px Continue tab on the top edge
@@ -1501,11 +1596,7 @@
 				     version line (text ends near x 241) under a top corner bar.
 				     Until the service has published Tile.Count the 220 buttons
 				     show, which is what the row always was. -->
-				<animation effect="slide" end="0,-440" time="0" condition="$EXP[menu_top]">Conditional</animation>
-				<animation effect="slide" end="0,440" time="0" condition="$EXP[menu_bottom] + $EXP[corner_bar_top]">Conditional</animation>
-				<animation effect="slide" end="0,340" time="0" condition="$EXP[menu_bottom] + !$EXP[corner_bar_top]">Conditional</animation>
-				<animation effect="slide" end="-185,0" time="0" condition="!$EXP[menu_top] + !$EXP[menu_bottom] + $EXP[home_stats_shown] + [String.IsEmpty(Window(home).Property(Tile.Count)) | Integer.IsGreater(Window(home).Property(Tile.Count),4)]">Conditional</animation>
-				<animation effect="slide" end="-80,0" time="0" condition="$EXP[menu_top] + Integer.IsGreater(Window(home).Property(Tile.Count),5)">Conditional</animation>
+				<include>HomeMenuSlides</include>
 				<left>0</left>
 				<top>480</top>
 				<width>1920</width>
@@ -1614,6 +1705,43 @@
 				<include content="HomeTile"><param name="n" value="8" /><param name="id" value="$PARAM[p]18" /><param name="width" value="188" /><param name="when" value="$EXP[tiles_mid]" /></include>
 				<include content="HomeTile"><param name="n" value="8" /><param name="id" value="$PARAM[p]28" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="when" value="$EXP[tiles_narrow]" /></include>
 
+			</control>
+			<!-- LOOK-MENU: <summary>The front shadow row: badges and Big
+			     Picture, over the tiles.</summary> -->
+			<control type="grouplist">
+				<visible>$EXP[SelectorOwn] + !String.IsEmpty(Skin.String(look_menusel))</visible>
+				<include>HomeMenuSlides</include>
+				<left>0</left>
+				<top>400</top>
+				<width>1920</width>
+				<height>300</height>
+				<itemgap>20</itemgap>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<include content="HomeTileSelectorFront"><param name="n" value="1" /><param name="id" value="$PARAM[p]01" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="1" /><param name="id" value="$PARAM[p]11" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="1" /><param name="id" value="$PARAM[p]21" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="2" /><param name="id" value="$PARAM[p]02" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="2" /><param name="id" value="$PARAM[p]12" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="2" /><param name="id" value="$PARAM[p]22" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="3" /><param name="id" value="$PARAM[p]03" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="3" /><param name="id" value="$PARAM[p]13" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="3" /><param name="id" value="$PARAM[p]23" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="4" /><param name="id" value="$PARAM[p]04" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="4" /><param name="id" value="$PARAM[p]14" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="4" /><param name="id" value="$PARAM[p]24" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="5" /><param name="id" value="$PARAM[p]05" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="5" /><param name="id" value="$PARAM[p]15" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="5" /><param name="id" value="$PARAM[p]25" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="6" /><param name="id" value="$PARAM[p]07" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="6" /><param name="id" value="$PARAM[p]16" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="6" /><param name="id" value="$PARAM[p]26" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="7" /><param name="id" value="$PARAM[p]08" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="7" /><param name="id" value="$PARAM[p]17" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="7" /><param name="id" value="$PARAM[p]27" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="8" /><param name="id" value="$PARAM[p]09" /><param name="big_left" value="-55" /><param name="big_width" value="330" /><param name="badge_left" value="78" /><param name="edge_left" value="86" /><param name="shape_left" value="20" /><param name="when" value="$EXP[tiles_wide]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="8" /><param name="id" value="$PARAM[p]18" /><param name="width" value="188" /><param name="big_left" value="-47" /><param name="big_width" value="282" /><param name="badge_left" value="62" /><param name="edge_left" value="70" /><param name="shape_left" value="4" /><param name="when" value="$EXP[tiles_mid]" /></include>
+				<include content="HomeTileSelectorFront"><param name="n" value="8" /><param name="id" value="$PARAM[p]28" /><param name="width" value="162" /><param name="font" value="font_reg" /><param name="big_left" value="-40" /><param name="big_width" value="242" /><param name="badge_left" value="49" /><param name="edge_left" value="57" /><param name="shape_left" value="-9" /><param name="when" value="$EXP[tiles_narrow]" /></include>
 			</control>
 		</definition>
 	</include>

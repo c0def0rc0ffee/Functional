@@ -175,15 +175,16 @@
 			</itemlayout>
 
 			<focusedlayout height="90" width="1400">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1400"/><param name="height" value="90"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1400"/><param name="height" value="90"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>1400</width>
 					<height>90</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>[Control.HasFocus(50)] + !$EXP[SelectorPicture]</visible>
+					<visible>[Control.HasFocus(50)] + !$EXP[SelectorPreset]</visible>
 				</control>
+				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="17"/><param name="size" value="56"/><param name="visible" value="Control.HasFocus(50)"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -199,6 +200,16 @@
 					<height>70</height>
 					<aspectratio>keep</aspectratio>
 					<texture fallback="DefaultAddon.png">$INFO[ListItem.Icon]</texture>
+					<visible>![$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+				</control>
+				<control type="image">
+					<left>74</left>
+					<top>10</top>
+					<width>70</width>
+					<height>70</height>
+					<aspectratio>keep</aspectratio>
+					<texture fallback="DefaultAddon.png">$INFO[ListItem.Icon]</texture>
+					<visible>[$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
 				</control>
 				<control type="label">
 					<left>100</left>
@@ -209,6 +220,18 @@
 					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<label>$INFO[ListItem.Label]</label>
+					<visible>![$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+				</control>
+				<control type="label">
+					<left>164</left>
+					<top>10</top>
+					<width>916</width>
+					<height>34</height>
+					<font>font_reg</font>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>[$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
 				</control>
 				<control type="label">
 					<left>100</left>
@@ -219,6 +242,18 @@
 					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
 					<label>$INFO[ListItem.Property(Event.Description)]</label>
+					<visible>![$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
+				</control>
+				<control type="label">
+					<left>164</left>
+					<top>46</top>
+					<width>916</width>
+					<height>30</height>
+					<font>font_small</font>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<selectedcolor>$VAR[SelectorListTextColor]</selectedcolor>
+					<label>$INFO[ListItem.Property(Event.Description)]</label>
+					<visible>[$EXP[SelectorOwn] + Control.HasFocus(50)]</visible>
 				</control>
 				<control type="label">
 					<right>20</right>

@@ -70,15 +70,16 @@
 			<!-- The chosen section: accent while the list has focus, a quieter
 			     plate while the text has it, so the focus is seen to move. -->
 			<focusedlayout height="68" width="360">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="360"/><param name="height" value="64"/><param name="visible" value="Control.HasFocus(9000)"/><param name="border" value="20"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="360"/><param name="height" value="64"/><param name="visible" value="Control.HasFocus(9000)"/><param name="border" value="20"/><param name="own" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>360</width>
 					<height>64</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-					<visible>[Control.HasFocus(9000)] + !$EXP[SelectorPicture]</visible>
+					<visible>[Control.HasFocus(9000)] + !$EXP[SelectorPreset]</visible>
 				</control>
+				<include content="SelectorBadge"><param name="left" value="8"/><param name="top" value="8"/><param name="size" value="48"/><param name="visible" value="Control.HasFocus(9000)"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -96,7 +97,18 @@
 					<textcolor>$VAR[SelectorListTextColor]</textcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>Control.HasFocus(9000)</visible>
+					<visible>[Control.HasFocus(9000)] + ![$EXP[SelectorOwn] + Control.HasFocus(9000)]</visible>
+				</control>
+				<control type="label">
+					<left>66</left>
+					<top>0</top>
+					<width>274</width>
+					<height>64</height>
+					<font>font_reg</font>
+					<textcolor>$VAR[SelectorListTextColor]</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>[Control.HasFocus(9000)] + [$EXP[SelectorOwn] + Control.HasFocus(9000)]</visible>
 				</control>
 				<control type="label">
 					<left>20</left>
@@ -107,7 +119,18 @@
 					<textcolor>text</textcolor>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>!Control.HasFocus(9000)</visible>
+					<visible>[!Control.HasFocus(9000)] + ![$EXP[SelectorOwn] + Control.HasFocus(9000)]</visible>
+				</control>
+				<control type="label">
+					<left>66</left>
+					<top>0</top>
+					<width>274</width>
+					<height>64</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>[!Control.HasFocus(9000)] + [$EXP[SelectorOwn] + Control.HasFocus(9000)]</visible>
 				</control>
 			</focusedlayout>
 			<content>

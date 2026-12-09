@@ -501,7 +501,7 @@
      "id": "7247",
      "label": "Selector",
      "heading": "THEME",
-     "help": "The picture behind what has focus. Plain is the accent colour. The presets also show on settings rows and dialog buttons. Your Own Picture shows on lists only, from the Selector Picture row.\nWhere: posters, Home rows, lists and buttons.",
+     "help": "The picture behind what has focus. Plain is the accent colour. The presets also show on the Home menu, settings rows and dialog buttons. Your Own Picture frames posters, sits in a badge on list rows and marks the Home menu as Menu Selector says.\nWhere: posters, Home rows, lists and buttons.",
      "enable": null,
      "kind": "cycle",
      "key": "look_selector",
@@ -545,10 +545,126 @@
      "id": "7248",
      "label": "Selector Picture",
      "heading": "THEME",
-     "help": "The picture Your Own Picture shows, from the TV's own files, stretched to fit.\nWhere: posters, Home rows and lists.",
+     "help": "The picture Your Own Picture shows, from the TV's own files: stretched round posters, cut to a badge on list rows, and on the Home menu as Menu Selector says.\nWhere: posters, Home rows, the Home menu and lists.",
      "enable": null,
      "kind": "tv",
      "reason": "uses the TV's image browser"
+    },
+    {
+     "id": "7249",
+     "label": "Badge Shape",
+     "heading": "THEME",
+     "help": "The shape of the badge your own picture sits in at the start of a focused list row, Square or Round. The row keeps the accent colour behind it.\nWhere: lists.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_badge",
+     "values": [
+      {
+       "value": "round",
+       "label": "Round"
+      },
+      {
+       "value": "",
+       "label": "Square"
+      }
+     ],
+     "empty_label": "Square"
+    },
+    {
+     "id": "7250",
+     "label": "Menu Selector",
+     "heading": "THEME",
+     "help": "How your own picture marks the focused Home menu tile. Picture Fill fills the tile, Badge Above and Badge Below put a small badge (Badge Shape) by it, and Big Picture draws the picture larger than the tile, over its neighbours, with the name on top. Where there is no room the badge sits on the tile's lower edge.\nWhere: the Home menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_menusel",
+     "values": [
+      {
+       "value": "above",
+       "label": "Badge Above"
+      },
+      {
+       "value": "below",
+       "label": "Badge Below"
+      },
+      {
+       "value": "big",
+       "label": "Big Picture"
+      },
+      {
+       "value": "",
+       "label": "Picture Fill"
+      }
+     ],
+     "empty_label": "Picture Fill"
+    },
+    {
+     "id": "7251",
+     "label": "Picture Shape",
+     "heading": "THEME",
+     "help": "The shape of your own picture with Picture Fill and Big Picture: Rectangle fills the tile, Square and Round are cut like the badges and centred on it.\nWhere: the Home menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_menushape",
+     "values": [
+      {
+       "value": "square",
+       "label": "Square"
+      },
+      {
+       "value": "round",
+       "label": "Round"
+      },
+      {
+       "value": "",
+       "label": "Rectangle"
+      }
+     ],
+     "empty_label": "Rectangle"
+    },
+    {
+     "id": "7252",
+     "label": "Border",
+     "heading": "THEME",
+     "help": "Whether Picture Fill and Big Picture have the accent coloured outline, frame or ring round them. Off leaves only your picture marking the tile.\nWhere: the Home menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_menuborder",
+     "values": [
+      {
+       "value": "off",
+       "label": "Off"
+      },
+      {
+       "value": "",
+       "label": "On"
+      }
+     ],
+     "empty_label": "On"
+    },
+    {
+     "id": "7253",
+     "label": "Menu Flash",
+     "heading": "THEME",
+     "help": "Marks the focused Home menu tile with any Selector. Flash puts a lightning flash in the accent colour behind it, bigger than the tile, that pops up as the tile takes focus. Glow is a soft accent glow round it that brightens and fades once a second. With Reduce Motion neither moves.\nWhere: the Home menu.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_menuflash",
+     "values": [
+      {
+       "value": "flash",
+       "label": "Flash"
+      },
+      {
+       "value": "glow",
+       "label": "Glow"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
     }
    ]
   },
