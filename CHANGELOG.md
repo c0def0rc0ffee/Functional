@@ -13,6 +13,19 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- New: a background drawn from your own lists. Slideshow: From Lists
+  joins the Background mode, after By Genre. Wallpaper Lists ticks
+  one or more of the skin's lists, the Watchlist included, and pools
+  their pictures into one collection; Order shows them In Order (the
+  lists as the Lists screen orders them) or Random, No Repeats, a
+  shuffle that shows every picture once before shuffling again. An
+  episode or season shows its show's fanart and a song its artist's.
+  A film or episode saved from an add-on stream, which has no library
+  id, is found in the library by its title and year, or by its show's
+  name; anything with no fanart, no match or more than one match is
+  skipped. Editing a ticked list carries
+  on from the picture on screen. Each time of day slot keeps its own
+  lists and order.
 - New: four more library views, in the side menu under View. Showcase is
   one row of posters with the focused one large in the centre, the
   others smaller and dimmed either side, and its synopsis underneath.

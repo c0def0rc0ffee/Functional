@@ -65,6 +65,7 @@ Theme, Font, Text Size and Sub Menu apply when you leave Skin Settings. The skin
 ## Background
 
 - The unified background mode, and the image or folder picker
+- For From Lists: Wallpaper Lists (which of your lists) and Order (In Order, or Random, No Repeats)
 - Dim
 - Following the focused tile and a slow zoom, both off by default
 - Slideshow interval and caption position

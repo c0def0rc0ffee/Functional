@@ -67,6 +67,9 @@ update_home_bg()
                               on the caption copies them into list_item_*
     Skin.String(bg_lastplayed) adds home_bg_watched to the caption, and
     Skin.String(bg_unwatched) narrows "random" to films never watched.
+    BG-LISTS: "lists" draws the pictures from the skin's own lists ticked in
+    Skin.String(bg_lists), in list order or shuffled with no repeats as
+    Skin.String(bg_lists_order) says (see _fetch_list_pool).
     Cadence is read from Skin.String(bg_slideshow_interval), defaults to
     BG_INTERVAL seconds when unset. The list itself is re-fetched every
     BG_LIST_REFRESH seconds (or on VideoLibrary.OnUpdate). Every picture
@@ -3135,6 +3138,11 @@ class FunctionalHelper(xbmc.Monitor):
         self._bg_cache = {}
         self._bg_follow_empty = {}
         self._bg_follow_last = ""   # the kind followed on the last tick
+        # BG-LISTS: (source, answered) of the last lists fetch, which sets
+        # how soon an empty pool is asked for again, and the library lookups
+        # kept between fetches until the next library event.
+        self._bg_lists_state = ("", False)
+        self._bg_lists_memo = {}
         self._stats_last_refresh = 0.0   # 0 => loop refreshes on first tick
         self._stats_thread = None
         # Library event debounce (see apply_library_events). Written on Kodi's
@@ -3591,6 +3599,8 @@ class FunctionalHelper(xbmc.Monitor):
         self._bg_last_fetch = 0.0
         # BG-FOLLOW: lists kept for the sources not on screen are stale too
         self._bg_cache.clear()
+        # BG-LISTS: art or a watched date may have changed
+        self._bg_lists_memo = {}
         self._nextup_last = 0.0
         # A scan can add or rename genres; let the next genre lookup re-pull
         # the list rather than label a node from a stale cache.
@@ -5213,6 +5223,20 @@ class FunctionalHelper(xbmc.Monitor):
                       else "random")
         elif mode == "recent":
             source = "recent"
+        elif mode == "lists":
+            # BG-LISTS: the ticked lists and the order are both part of the
+            # key, so changing either refetches through the source changed
+            # path below. Nothing ticked shows nothing, never the library.
+            seqs = self._bg_lists_seqs(xbmc.getInfoLabel("Skin.String(bg_lists)"))
+            self._bg_lists_publish_label(seqs)
+            if not seqs:
+                self._bg_reset_source()
+                self._set_bg_props("", "")
+                return
+            source = "lists:{0}:{1}".format(
+                "random" if xbmc.getInfoLabel(
+                    "Skin.String(bg_lists_order)") == "random" else "order",
+                ",".join(str(seq) for seq in seqs))
 
         if source is None:
             # image or off, never any slideshow fanart here. Always clear it
@@ -5266,6 +5290,14 @@ class FunctionalHelper(xbmc.Monitor):
         # a shorter one raised IndexError, which cost the rest of the tick.
         bg_items = self._bg_items
         refresh_after = self.BG_LIST_REFRESH if bg_items else self.BG_EMPTY_RETRY
+        if not bg_items and source.startswith("lists:"):
+            # BG-LISTS: a fetch of these lists that came back empty is not
+            # asked again every BG_EMPTY_RETRY, since it can be hundreds of
+            # lookups; an edit or the picker still refetches at once.
+            tried, answered = getattr(self, "_bg_lists_state", ("", False))
+            if tried == source:
+                refresh_after = (self.BG_LIST_REFRESH if answered
+                                 else self.BG_LISTS_ERROR_RETRY)
         if ((now - self._bg_last_fetch) > refresh_after
                 and (self._bg_thread is None or not self._bg_thread.is_alive())):
             self._bg_last_fetch = now
@@ -5325,7 +5357,9 @@ class FunctionalHelper(xbmc.Monitor):
         <param name="now">time.time() of this tick; restarts the interval.</param>
         <remarks>
         Called by the timer and by bg_next, so a manual step and a timed
-        one are the same move and the clock restarts either way.
+        one are the same move and the clock restarts either way. BG-LISTS:
+        at the end of a round of a shuffled lists source the next round is
+        a fresh shuffle, see _bg_lists_reshuffle.
         </remarks>
         """
         self._bg_last_change = now
@@ -5333,8 +5367,13 @@ class FunctionalHelper(xbmc.Monitor):
             self._bg_hist_pos -= 1
             self._bg_show(self._bg_history[-1 - self._bg_hist_pos])
             return
-        self._bg_idx = (self._bg_idx + 1) % len(bg_items)
-        item = bg_items[self._bg_idx]
+        nxt = self._bg_idx + 1
+        if nxt >= len(bg_items):
+            nxt = 0
+            if len(bg_items) > 1 and self._bg_source.startswith("lists:random:"):
+                bg_items = self._bg_lists_reshuffle(bg_items, self._bg_idx)
+        self._bg_idx = nxt
+        item = bg_items[nxt]
         self._bg_history.append(item)
         self._bg_show(item)
         _dlog("bg rotate -> {0} | {1}".format(item["label"], item["fanart"][:120]),
@@ -5488,7 +5527,8 @@ class FunctionalHelper(xbmc.Monitor):
         </summary>
         <remarks>
         Sources: "recent", "random", "random:unwatched", "genre:type:name",
-        "follow:kind" (BG-FOLLOW, movies, tvshows or music) and "folder:path" (BG-STEP, the path as _derive_folder left it,
+        "follow:kind" (BG-FOLLOW, movies, tvshows or music), "lists:order:seqs"
+        (BG-LISTS, see _bg_lists_items) and "folder:path" (BG-STEP, the path as _derive_folder left it,
         separator and all, so a path with a colon in it is safe because
         only the first seven characters are the tag).
         </remarks>
@@ -5517,6 +5557,8 @@ class FunctionalHelper(xbmc.Monitor):
                 items = self._fetch_genre_library(gname, gtype)
             elif source.startswith("folder:"):
                 items = self._fetch_folder_images(source[7:])
+            elif source.startswith("lists:"):
+                items = self._bg_lists_items(source)
             elif source.startswith("follow:"):
                 items = self._fetch_follow_library(source[7:])
                 # an empty kind (no music library, say) gives way to the
@@ -5550,7 +5592,14 @@ class FunctionalHelper(xbmc.Monitor):
         _dlog("bg slideshow ({0}): {1} items".format(source, len(items)))
         if unchanged:
             return  # same list: leave the picture and its timer alone
-        self._bg_idx = -1
+        idx = -1
+        if had_items and source.startswith("lists:"):
+            # BG-LISTS: an edited list carries on from the live picture
+            # rather than starting the lists again from the top. One write,
+            # so a tick never sees the index between two values.
+            live = self._bg_live_fanart()
+            idx = next((n for n, it in enumerate(items) if it["fanart"] == live), -1)
+        self._bg_idx = idx
         if not had_items:
             # First list for this source: show something on the next slow
             # tick. A refresh of a list that was already rotating keeps its
@@ -7855,7 +7904,8 @@ class FunctionalHelper(xbmc.Monitor):
         then republish the screen properties.</summary>
         <remarks>Writes go to a temp file first, are flushed to disk and
         are renamed over the real one, so a crash mid-write cannot leave a
-        truncated file. The file being replaced is kept beside it under
+        truncated file. A background drawn from the lists (BG-LISTS) is
+        told to fetch again. The file being replaced is kept beside it under
         LISTS_PREVIOUS_SUFFIX. Refused while _lists_frozen is set: the file
         on disk could not be read and could not be moved aside, so writing
         would destroy it; each call tries the move again first. The kept
@@ -7914,6 +7964,10 @@ class FunctionalHelper(xbmc.Monitor):
         self._lists_publish()
         if moved:
             self._lists_follow(*moved)
+        # BG-LISTS: a background drawn from the lists picks up the edit on
+        # its next tick instead of BG_LIST_REFRESH later.
+        if self._bg_source.startswith("lists:"):
+            self._bg_last_fetch = 0.0
 
     @classmethod
     def _list_item_clean(cls, raw):
@@ -8305,8 +8359,12 @@ class FunctionalHelper(xbmc.Monitor):
         <param name="lists">The lists it is joining.</param>
         <returns>One more than the highest number in use, 1 for the first.</returns>
         <remarks>The highest rather than the count, so a list removed
-        earlier never lets a new one share a number with an old one.</remarks>"""
-        return max([l.get("seq") or 0 for l in lists] or [0]) + 1
+        earlier never lets a new one share a number with an old one. BG-LISTS:
+        numbers still named by a wallpaper lists setting count as in use, so
+        deleting the newest list and making another never quietly ticks the
+        new one for the background.</remarks>"""
+        return max([l.get("seq") or 0 for l in lists]
+                   + FunctionalHelper._bg_lists_referenced() + [0]) + 1
 
     def _lists_create(self, name, items=None):
         """<summary>Append a new list and save.</summary>
@@ -12334,7 +12392,8 @@ class FunctionalHelper(xbmc.Monitor):
         <summary>
         Watch Skin.String(bg_command). Commands set by the Background
         section of skin settings that need Python: "pick_genre" (skins can't
-        enumerate library genres) and "pick_time" (numeric time dialog for a
+        enumerate library genres), "pick_lists" (BG-LISTS, the wallpaper
+        lists, see _pick_bg_lists) and "pick_time" (numeric time dialog for a
         schedule slot's start time), plus "bg_prev" and "bg_next" from the
         edge buttons on Home (BG-STEP, see _bg_step).
         </summary>
@@ -12348,6 +12407,7 @@ class FunctionalHelper(xbmc.Monitor):
             return
 
         worker = {"pick_genre": self._pick_genre,
+                  "pick_lists": self._pick_bg_lists,
                   "pick_time": self._pick_time}.get(cmd)
         if worker is None:
             return
@@ -15257,6 +15317,9 @@ class FunctionalHelper(xbmc.Monitor):
         "label_position": "bg_label_position",
         "unwatched": "bg_unwatched",
         "lastplayed": "bg_lastplayed",
+        # BG-LISTS: each slot keeps its own wallpaper lists and order
+        "lists": "bg_lists",
+        "lists_order": "bg_lists_order",
     }
     BG_SCHED_MAX_SLOTS = 4
     # Start times seeded when a slot first comes into existence.
@@ -15762,6 +15825,409 @@ class FunctionalHelper(xbmc.Monitor):
                           "dbid": row.get("artistid", 0) or 0, "file": "",
                           "thumb": row.get("thumbnail", "") or "", "duration": 0})
         return items[:self.BG_COUNT]
+
+    # ---- BG-LISTS: backgrounds from the skin's own lists (10/12/2026) -------
+    # <summary>
+    # Background mode "lists": the pictures come from the lists ticked in
+    # Skin.String(bg_lists) (their seq numbers, comma separated), pooled in
+    # the Lists screen's order, shown in that order or shuffled with no
+    # repeats as Skin.String(bg_lists_order) says ("" or "random").
+    # </summary>
+
+    # List rows resolved per fetch, at most, shared evenly between the
+    # ticked lists. An episode or song costs two lookups (itself, then its
+    # show or artist), which the cache in _bg_lists_memo saves on later
+    # fetches until the next library event.
+    BG_LISTS_MAX_ROWS = 600
+    BG_LISTS_ERROR_RETRY = 120   # seconds before an unanswered fetch is tried again
+    BG_MUSICVIDEO_PROPS = ["art", "title", "year", "lastplayed", "file", "runtime"]
+
+    @staticmethod
+    def _bg_lists_seqs(text):
+        """
+        <summary>
+        The ticked lists' seq numbers from a Skin.String(bg_lists) value.
+        </summary>
+        <param name="text">Comma separated seq numbers, as the picker writes them.</param>
+        <returns>Ints in the order given, duplicates dropped; blanks and
+        anything that is not a whole number are ignored.</returns>
+        """
+        seqs = []
+        for part in (text or "").split(","):
+            part = part.strip()
+            if not part.isdigit():
+                continue
+            seq = int(part)
+            if seq not in seqs:
+                seqs.append(seq)
+        return seqs
+
+    @staticmethod
+    def _bg_lists_label(lists, seqs):
+        """
+        <summary>
+        The names of the ticked lists that still exist, for the settings row.
+        </summary>
+        <param name="lists">The list dicts, in the Lists screen's order.</param>
+        <param name="seqs">The ticked seq numbers.</param>
+        <returns>The names in the lists' own order joined with ", ", or ""
+        when none of the ticked lists exists any more.</returns>
+        """
+        wanted = set(seqs)
+        return ", ".join(lst.get("name", "") for lst in lists
+                         if lst.get("seq") in wanted and lst.get("name"))
+
+    @classmethod
+    def _bg_lists_referenced(cls):
+        """
+        <summary>
+        Every list seq number named by the live wallpaper lists setting or a
+        schedule slot's copy of it.
+        </summary>
+        <returns>The seq numbers, duplicates and all.</returns>
+        <remarks>Slot copies are read under both slot numberings, from 0 and
+        from 1, since an empty extra read costs nothing.</remarks>
+        """
+        keys = ["bg_lists"] + ["bg_slot{0}_lists".format(n)
+                               for n in range(cls.BG_SCHED_MAX_SLOTS + 1)]
+        return [seq for key in keys for seq in cls._bg_lists_seqs(
+            xbmc.getInfoLabel("Skin.String({0})".format(key)))]
+
+    def _bg_live_fanart(self):
+        """
+        <summary>
+        The live picture: the newest one shown, even while the previous
+        button has walked back through the history.
+        </summary>
+        <returns>Its fanart URL, or Home's current picture when nothing has been shown yet.</returns>
+        """
+        history = getattr(self, "_bg_history", None)
+        if history:
+            return history[-1].get("fanart", "")
+        return _home_window().getProperty("home_bg_fanart")
+
+    def _bg_lists_publish_label(self, seqs):
+        """
+        <summary>
+        Publish the ticked lists' names as Window(Home).Property(bg_lists_label),
+        which the Wallpaper Lists row shows.
+        </summary>
+        <param name="seqs">The ticked seq numbers; none clears the label
+        without reading the lists.</param>
+        <remarks>Written only when it changes, since the slow tick calls this
+        every time round while the mode is on.</remarks>
+        """
+        label = ""
+        if seqs:
+            lists = self._lists_load()
+            with self._lists_lock:
+                label = self._bg_lists_label(lists, seqs)
+        win = _home_window()
+        if win.getProperty("bg_lists_label") != label:
+            win.setProperty("bg_lists_label", label)
+
+    def _bg_lists_items(self, source):
+        """
+        <summary>
+        The slideshow list for a "lists:order:seqs" or "lists:random:seqs"
+        source (fetch worker thread).
+        </summary>
+        <param name="source">The source key update_home_bg built.</param>
+        <returns>In Order, the pool in list order. Random, a shuffle of the
+        pool; while a round is under way, that round's order kept for the
+        pictures still in the pool (with their captions brought up to date)
+        and any new picture placed at random among the ones not yet shown,
+        so neither a watched date changing nor a list edit repeats a
+        picture within the round.</returns>
+        <exception cref="LookupError">No list item could be looked up, see _fetch_list_pool.</exception>
+        <remarks>A first shuffle puts a picture already on screen (one another
+        source left there) last, so it does not show again straight away.
+        _bg_lists_state records the fetch for update_home_bg's back off.</remarks>
+        """
+        _, order, seq_text = source.split(":", 2)
+        self._bg_lists_state = (source, False)
+        pool = self._fetch_list_pool(self._bg_lists_seqs(seq_text))
+        self._bg_lists_state = (source, True)
+        if order != "random":
+            return list(pool)
+        current = self._bg_items if self._bg_source == source else []
+        live = self._bg_live_fanart()
+        if not current:
+            items = list(pool)
+            random.shuffle(items)
+            for n, it in enumerate(items):
+                if it["fanart"] == live and len(items) > 1:
+                    items.append(items.pop(n))
+                    break
+            return items
+        fresh = {it["fanart"]: it for it in pool}
+        items = [fresh[it["fanart"]] for it in current if it["fanart"] in fresh]
+        known = {it["fanart"] for it in items}
+        pos = next((n for n, it in enumerate(items) if it["fanart"] == live), -1)
+        for it in pool:
+            if it["fanart"] not in known:
+                items.insert(random.randint(pos + 1, len(items)), it)
+        return items
+
+    def _bg_lists_reshuffle(self, bg_items, last_idx):
+        """
+        <summary>
+        Start a new round of a shuffled lists source: the same pictures in a
+        fresh order.
+        </summary>
+        <param name="bg_items">The round just finished, shuffled in place.</param>
+        <param name="last_idx">Index of the picture on screen, the last of that round.</param>
+        <returns>The same list, now the new round. Its first picture is never
+        the one on screen.</returns>
+        <remarks>In place, not a copy: every holder of the list (the caller,
+        self._bg_items, a BG-FOLLOW cache entry) then sees the same round,
+        and a refresh, see _bg_lists_items, keeps to it.</remarks>
+        """
+        last = bg_items[last_idx]["fanart"] if 0 <= last_idx < len(bg_items) else ""
+        random.shuffle(bg_items)
+        if bg_items[0]["fanart"] == last:
+            bg_items[0], bg_items[-1] = bg_items[-1], bg_items[0]
+        return bg_items
+
+    @staticmethod
+    def _bg_list_entry(row, kind, dbid):
+        """
+        <summary>
+        One slideshow item from a library details row, or None with no fanart.
+        </summary>
+        <param name="row">The *details dict of the reply, or None.</param>
+        <param name="kind">movie, tvshow or musicvideo, the item's dbtype.</param>
+        <param name="dbid">The library id, set here because a details row
+        names its id under a field that differs by kind.</param>
+        <returns>A dict shaped as _fanart_items makes them, or None.</returns>
+        """
+        if not row:
+            return None
+        items = FunctionalHelper._fanart_items(
+            [row], "tvshow" if kind == "tvshow" else "movie")
+        if not items:
+            return None
+        items[0]["dbtype"] = kind
+        items[0]["dbid"] = dbid
+        return items[0]
+
+    def _fetch_list_pool(self, seqs):
+        """
+        <summary>
+        The pictures of the ticked lists, in order, one per picture.
+        </summary>
+        <param name="seqs">The ticked lists' seq numbers; ones that name no
+        list are ignored.</param>
+        <returns>Slideshow item dicts. Lists are taken in the Lists screen's
+        order and items in each list's own order. A film, show or music video
+        gives its own fanart; an episode or season its show's, as a tvshow
+        item; a song its first artist's, as an artist item. Items with no
+        library id, of another kind, gone from the library or with no fanart
+        are left out, and a picture already in the pool is not added twice.
+        A film or episode with no library id (one saved from an add-on
+        stream) is matched by title and year, or by its show's name, and is
+        left out when nothing or more than one item matches.</returns>
+        <exception cref="LookupError">Items were asked about and not one
+        answered, which is what an unreachable library looks like; the fetch
+        worker then keeps the list on screen.</exception>
+        <remarks>Each answered lookup is kept until the next library event
+        (two episodes of one show ask for the show once, and a refetch after
+        a list edit asks only for what is new), and each ticked list gives
+        at most its share of BG_LISTS_MAX_ROWS rows, so a very long set of
+        lists cannot keep the worker busy.</remarks>
+        """
+        wanted = set(seqs)
+        lists = self._lists_load()
+        with self._lists_lock:
+            chosen = [list(lst.get("items") or []) for lst in lists
+                      if lst.get("seq") in wanted]
+        # every ticked list gets its share, so a long first list cannot
+        # leave the later ones out of the pool
+        share = max(1, self.BG_LISTS_MAX_ROWS // max(1, len(chosen)))
+        if any(len(rows) > share for rows in chosen):
+            _dlog("bg lists: using the first {0} rows of each list".format(share))
+        refs = [it for rows in chosen for it in rows[:share]]
+        memo = getattr(self, "_bg_lists_memo", None)
+        if memo is None:
+            memo = self._bg_lists_memo = {}
+        asked = [0, 0]   # lookups made, lookups answered
+
+        def detail(method, params, field):
+            """<summary>One details lookup, kept in _bg_lists_memo once answered.</summary>
+            <param name="method">The JSON-RPC method.</param>
+            <param name="params">Its params.</param>
+            <param name="field">The details dict's name in the result.</param>
+            <returns>The details dict, or None.</returns>
+            <remarks>An unanswered lookup is not kept, so it is asked again
+            on the next fetch. A kept one counts as answered, or one deleted
+            item among cached ones would read as an unreachable library.</remarks>"""
+            key = (method, json.dumps(params, sort_keys=True))
+            asked[0] += 1
+            if key in memo:
+                # answered on an earlier fetch, so the library was there
+                asked[1] += 1
+                return memo[key]
+            result = (_jsonrpc(method, params) or {}).get("result")
+            if not isinstance(result, dict):
+                return None
+            asked[1] += 1
+            memo[key] = result.get(field) or None
+            return memo[key]
+
+        def show(tvshowid):
+            """<summary>A show's picture.</summary>
+            <param name="tvshowid">The show's library id.</param>
+            <returns>A tvshow item or None.</returns>"""
+            return self._bg_list_entry(detail(
+                "VideoLibrary.GetTVShowDetails",
+                {"tvshowid": tvshowid, "properties": self.BG_SHOW_PROPS},
+                "tvshowdetails"), "tvshow", tvshowid)
+
+        def parent_id(row, field):
+            """<summary>A parent's id from a details row.</summary>
+            <param name="row">The details dict or None.</param>
+            <param name="field">tvshowid, or artistid (a list, first used).</param>
+            <returns>The id, 0 when there is none.</returns>"""
+            value = (row or {}).get(field) or 0
+            if isinstance(value, list):
+                value = value[0] if value else 0
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return 0
+
+        pool, seen = [], set()
+        def matched(rows, kind, year=""):
+            """<summary>The one library row a title lookup names, if only one.</summary>
+            <param name="rows">The movies or tvshows a title filter found, or None.</param>
+            <param name="kind">movie or tvshow, which id field to read.</param>
+            <param name="year">The list row's year; when given, rows of another year are dropped.</param>
+            <returns>The library id, or 0 when nothing or more than one matches.</returns>
+            <remarks>Two films of one title and year, or two shows of one
+            name, are left out rather than guessed between.</remarks>"""
+            rows = [r for r in (rows or [])
+                    if not year or str(r.get("year") or "") == year]
+            if len(rows) != 1:
+                return 0
+            try:
+                return int(rows[0].get(kind + "id") or 0)
+            except (TypeError, ValueError):
+                return 0
+
+        def by_title(it, dbtype):
+            """<summary>A list row with no library id, matched by title.</summary>
+            <param name="it">The stored list row.</param>
+            <param name="dbtype">Its dbtype.</param>
+            <returns>(dbtype, dbid) of the library item it stands for, or ("", 0).</returns>
+            <remarks>A row saved from an add-on stream (plugin://) has no
+            library id. A film is matched by its label and year, an episode
+            by its show's name, and becomes that show.</remarks>"""
+            if dbtype == "movie":
+                title = str(it.get("label") or "").strip()
+                if title:
+                    rows = detail("VideoLibrary.GetMovies", {
+                        "filter": {"field": "title", "operator": "is", "value": title},
+                        "properties": ["year"]}, "movies")
+                    found = matched(rows, "movie", str(it.get("year") or "").strip())
+                    if found:
+                        return "movie", found
+            elif dbtype == "episode":
+                show = str(it.get("show") or "").strip()
+                if show:
+                    rows = detail("VideoLibrary.GetTVShows", {
+                        "filter": {"field": "title", "operator": "is", "value": show},
+                        "properties": ["year"]}, "tvshows")
+                    found = matched(rows, "tvshow")
+                    if found:
+                        return "tvshow", found
+            return "", 0
+
+        for it in refs:
+            dbtype = str(it.get("dbtype") or "")
+            try:
+                dbid = int(it.get("dbid") or 0)
+            except (TypeError, ValueError):
+                dbid = 0
+            if dbid <= 0:
+                dbtype, dbid = by_title(it, dbtype)
+                if dbid <= 0:
+                    continue
+            item = None
+            if dbtype == "movie":
+                item = self._bg_list_entry(detail(
+                    "VideoLibrary.GetMovieDetails",
+                    {"movieid": dbid, "properties": self.BG_MOVIE_PROPS},
+                    "moviedetails"), "movie", dbid)
+            elif dbtype == "tvshow":
+                item = show(dbid)
+            elif dbtype in ("episode", "season"):
+                method, id_key, field = (
+                    ("VideoLibrary.GetEpisodeDetails", "episodeid", "episodedetails")
+                    if dbtype == "episode" else
+                    ("VideoLibrary.GetSeasonDetails", "seasonid", "seasondetails"))
+                sid = parent_id(detail(method, {id_key: dbid, "properties": ["tvshowid"]},
+                                       field), "tvshowid")
+                item = show(sid) if sid > 0 else None
+            elif dbtype == "musicvideo":
+                item = self._bg_list_entry(detail(
+                    "VideoLibrary.GetMusicVideoDetails",
+                    {"musicvideoid": dbid, "properties": self.BG_MUSICVIDEO_PROPS},
+                    "musicvideodetails"), "musicvideo", dbid)
+            elif dbtype == "song":
+                aid = parent_id(detail(
+                    "AudioLibrary.GetSongDetails",
+                    {"songid": dbid, "properties": ["artistid"]},
+                    "songdetails"), "artistid")
+                row = detail("AudioLibrary.GetArtistDetails",
+                             {"artistid": aid, "properties": ["fanart", "thumbnail"]},
+                             "artistdetails") if aid > 0 else None
+                if row and row.get("fanart"):
+                    name = row.get("artist", "") or ""
+                    item = {"fanart": row["fanart"], "label": name, "watched": "",
+                            "title": name, "year": "", "dbtype": "artist",
+                            "dbid": aid, "file": "",
+                            "thumb": row.get("thumbnail", "") or "", "duration": 0}
+            if item and item["fanart"] not in seen:
+                seen.add(item["fanart"])
+                pool.append(item)
+        if asked[0] and not asked[1]:
+            raise LookupError("no list item answered")
+        return pool
+
+    def _pick_bg_lists(self):
+        """
+        <summary>
+        Let the user tick the lists the background draws from (bg_command
+        "pick_lists", dialog thread).
+        </summary>
+        <remarks>
+        A multi select of every list in the Lists screen's order, with the
+        ticked ones preselected. Cancel keeps what was ticked; OK with
+        nothing ticked clears Skin.String(bg_lists). Kodi's multi select
+        reports what is ticked, not the order it was ticked in, so the seqs
+        are kept in the Lists screen's order, which is also the order In
+        Order shows them.
+        </remarks>
+        """
+        lists = self._lists_load()
+        with self._lists_lock:
+            rows = [(lst.get("name", "") or "", lst.get("seq")) for lst in lists]
+        if not rows:
+            xbmcgui.Dialog().notification(
+                _L(31000), _L(32175), xbmcgui.NOTIFICATION_INFO, 4000)
+            return
+        ticked = self._bg_lists_seqs(xbmc.getInfoLabel("Skin.String(bg_lists)"))
+        preselect = [n for n, row in enumerate(rows) if row[1] in ticked]
+        picked = xbmcgui.Dialog().multiselect(
+            _L(32174), [row[0] for row in rows], preselect=preselect)
+        if picked is None:
+            return  # cancelled, keep whatever was ticked
+        seqs = [rows[n][1] for n in sorted(picked) if 0 <= n < len(rows)]
+        self._set_or_reset("bg_lists", ",".join(str(seq) for seq in seqs))
+        self._bg_lists_publish_label(seqs)
+        # the new pool shows on the next tick, not BG_LIST_REFRESH later
+        self._bg_last_fetch = 0.0
+        _dlog("lists picker: bg_lists -> {0!r}".format(seqs))
 
     def _fetch_random_library(self, unwatched=False):
         """

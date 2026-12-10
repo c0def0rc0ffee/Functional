@@ -35,6 +35,7 @@ One unified **Background** selector so the modes can never conflict:
 - **Slideshow: Random Library**: random fanart from across your movies and TV shows
 - **Slideshow: Genre**: random fanart from one library genre of your choice (movies, TV shows, or both)
 - **Slideshow: Folder**: cycles every picture in a folder you choose (browse with thumbnails and tap any image in the target folder)
+- **Slideshow: From Lists**: fanart from one or more of the skin's own lists, the Watchlist included, pooled into one collection and shown in list order or shuffled with no repeats; an episode shows its show and a song its artist, and a film or episode saved from an add-on stream is found in the library by its title
 
 Around the selector:
 

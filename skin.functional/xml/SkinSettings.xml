@@ -5301,8 +5301,8 @@
 					<onclick>Skin.SetString(bg_command,pick_time)</onclick>
 				</control>
 
-				<!-- Background mode: Off → Static Image → Recently Watched
-				     → Random Library → Folder → By Genre → Off. One selector,
+				<!-- Background mode: Off, Static Image, Recently Watched,
+				     Random Library, Folder, By Genre, From Lists, Off. One selector,
 				     so static and slideshow can never fight. -->
 				<control type="button" id="7116">
 					<width>900</width>
@@ -5323,7 +5323,8 @@
 					<onclick condition="String.IsEqual(Skin.String(bg_mode),recent)">Skin.SetString(bg_mode,random)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(bg_mode),random)">Skin.SetString(bg_mode,folder)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(bg_mode),folder)">Skin.SetString(bg_mode,genre)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(bg_mode),genre)">Skin.Reset(bg_mode)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(bg_mode),genre)">Skin.SetString(bg_mode,lists)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(bg_mode),lists)">Skin.Reset(bg_mode)</onclick>
 				</control>
 
 				<!-- Static-image controls (mode = image) -->
@@ -5426,6 +5427,47 @@
 					<label>$LOCALIZE[31204] $VAR[BgGenreLabel]</label>
 					<onleft>7000</onleft>
 					<onclick>Skin.SetString(bg_command,pick_genre)</onclick>
+				</control>
+
+				<!-- BG-LISTS: the background drawn from the skin's own lists
+				     (mode = lists). The picker is a service side multi select,
+				     since the skin cannot list them, triggered via bg_command;
+				     the order is a skin string so each schedule slot keeps its
+				     own (BG_SCHED_LIVE). -->
+				<control type="button" id="7159">
+					<visible>String.IsEqual(Skin.String(bg_mode),lists)</visible>
+					<width>900</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>40</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32169] $VAR[BgListsLabel]</label>
+					<onleft>7000</onleft>
+					<onclick>Skin.SetString(bg_command,pick_lists)</onclick>
+				</control>
+				<control type="button" id="7160">
+					<visible>String.IsEqual(Skin.String(bg_mode),lists)</visible>
+					<width>900</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>40</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32171] $VAR[BgListsOrderLabel]</label>
+					<onleft>7000</onleft>
+					<onclick condition="String.IsEmpty(Skin.String(bg_lists_order))">Skin.SetString(bg_lists_order,random)</onclick>
+					<onclick condition="!String.IsEmpty(Skin.String(bg_lists_order))">Skin.Reset(bg_lists_order)</onclick>
 				</control>
 
 				<!-- BG-UNWATCHED: random mode draws only films never watched,
@@ -5618,7 +5660,7 @@
 
 				<!-- Slideshow-only: interval + caption (modes recent/random/folder) -->
 				<control type="button" id="7117">
-					<visible>String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),folder) | String.IsEqual(Skin.String(bg_mode),genre)</visible>
+					<visible>String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),folder) | String.IsEqual(Skin.String(bg_mode),genre) | String.IsEqual(Skin.String(bg_mode),lists)</visible>
 					<width>900</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -5643,7 +5685,7 @@
 					<!-- Caption applies to image / recent / random / genre. Folder
 					     mode (native multiimage cycler) can't expose a filename, so
 					     it has no caption and the option is hidden there. -->
-					<visible>String.IsEqual(Skin.String(bg_mode),image) | String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre)</visible>
+					<visible>String.IsEqual(Skin.String(bg_mode),image) | String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre) | String.IsEqual(Skin.String(bg_mode),lists)</visible>
 					<width>900</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -5667,7 +5709,7 @@
 				<!-- BG-LASTPLAYED: "Last watched" date after the caption, for
 				     the library modes, only while a caption is showing. -->
 				<control type="radiobutton" id="7146">
-					<visible>[String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre)] + !String.IsEmpty(Skin.String(bg_label_position)) + !String.IsEqual(Skin.String(bg_label_position),off)</visible>
+					<visible>[String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre) | String.IsEqual(Skin.String(bg_mode),lists)] + !String.IsEmpty(Skin.String(bg_label_position)) + !String.IsEqual(Skin.String(bg_label_position),off)</visible>
 					<width>900</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -5694,7 +5736,7 @@
 				     last watched toggle above. Structural, not a schedule slot
 				     key. -->
 				<control type="radiobutton" id="7147">
-					<visible>[String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre)] + !String.IsEmpty(Skin.String(bg_label_position)) + !String.IsEqual(Skin.String(bg_label_position),off)</visible>
+					<visible>[String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre) | String.IsEqual(Skin.String(bg_mode),lists)] + !String.IsEmpty(Skin.String(bg_label_position)) + !String.IsEqual(Skin.String(bg_label_position),off)</visible>
 					<width>900</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -5719,7 +5761,7 @@
 				     included: with this on the service lists the folder instead
 				     of the multiimage drawing it. Not a schedule slot key. -->
 				<control type="radiobutton" id="7148">
-					<visible>[String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre) | String.IsEqual(Skin.String(bg_mode),folder)]</visible>
+					<visible>[String.IsEqual(Skin.String(bg_mode),recent) | String.IsEqual(Skin.String(bg_mode),random) | String.IsEqual(Skin.String(bg_mode),genre) | String.IsEqual(Skin.String(bg_mode),lists) | String.IsEqual(Skin.String(bg_mode),folder)]</visible>
 					<width>900</width>
 					<height>60</height>
 					<font>font_reg</font>

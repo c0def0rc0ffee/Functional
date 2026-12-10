@@ -874,6 +874,7 @@
 		<value condition="String.IsEqual(Skin.String(bg_mode),random)">$LOCALIZE[31113]</value>
 		<value condition="String.IsEqual(Skin.String(bg_mode),folder)">$LOCALIZE[31114]</value>
 		<value condition="String.IsEqual(Skin.String(bg_mode),genre)">$LOCALIZE[31115]</value>
+		<value condition="String.IsEqual(Skin.String(bg_mode),lists)">$LOCALIZE[32168]</value>
 		<value>$LOCALIZE[31103]</value>
 	</variable>
 
@@ -911,6 +912,18 @@
 	<variable name="BgGenreLabel">
 		<value condition="!String.IsEmpty(Skin.String(bg_genre))">$INFO[Skin.String(bg_genre)]</value>
 		<value>[COLOR grey]$LOCALIZE[31123][/COLOR]</value>
+	</variable>
+
+	<!-- BG-LISTS: the ticked lists' names, published by the service as
+	     Home's bg_lists_label, and the order they are shown in. -->
+	<variable name="BgListsLabel">
+		<value condition="!String.IsEmpty(Window(Home).Property(bg_lists_label))">$INFO[Window(Home).Property(bg_lists_label)]</value>
+		<value>[COLOR grey]$LOCALIZE[32170][/COLOR]</value>
+	</variable>
+
+	<variable name="BgListsOrderLabel">
+		<value condition="String.IsEqual(Skin.String(bg_lists_order),random)">$LOCALIZE[32173]</value>
+		<value>$LOCALIZE[32172]</value>
 	</variable>
 
 	<variable name="BgGenreTypeLabel">

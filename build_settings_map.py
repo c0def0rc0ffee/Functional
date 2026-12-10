@@ -103,6 +103,7 @@ TV_ONLY = {
     "7131": "picks which slot the TV is editing, not a setting",
     "7132": "uses the TV's time picker",
     "7126": "uses the TV's genre picker",
+    "7159": "uses the TV's list picker",
     "7185": "uses the TV's list picker",
     "7186": "uses the TV's row picker",
     "7187": "uses the TV's row picker",

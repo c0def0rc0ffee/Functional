@@ -2903,7 +2903,7 @@ msgid "Sets when the slot being edited starts. It runs until the next slot start
 msgstr ""
 
 msgctxt "#31784"
-msgid "Chooses the background: off, a picture, recently watched, random from the library, a folder, or a genre. A new install starts on recently watched, which shows the library at random until something has been watched.[CR]Where: the background behind Home."
+msgid "Chooses the background: off, a picture, recently watched, random from the library, a folder, a genre, or your own lists. A new install starts on recently watched, which shows the library at random until something has been watched.[CR]Where: the background behind Home."
 msgstr ""
 
 msgctxt "#31785"
@@ -4447,4 +4447,45 @@ msgstr ""
 
 msgctxt "#32167"
 msgid "Landscape Wall"
+msgstr ""
+
+# Background from lists, BG-LISTS (ids 32168 to 32177).
+msgctxt "#32168"
+msgid "Slideshow: From Lists"
+msgstr ""
+
+msgctxt "#32169"
+msgid "Wallpaper Lists:"
+msgstr ""
+
+msgctxt "#32170"
+msgid "None ticked"
+msgstr ""
+
+msgctxt "#32171"
+msgid "Order:"
+msgstr ""
+
+msgctxt "#32172"
+msgid "In Order"
+msgstr ""
+
+msgctxt "#32173"
+msgid "Random, No Repeats"
+msgstr ""
+
+msgctxt "#32174"
+msgid "Wallpaper lists"
+msgstr ""
+
+msgctxt "#32175"
+msgid "No lists yet. Make one on the Lists screen first."
+msgstr ""
+
+msgctxt "#32176"
+msgid "Ticks the lists the background draws from, the Watchlist included. Their pictures are pooled into one collection; an episode shows its show and a song its artist.[CR]Where: the background behind Home."
+msgstr ""
+
+msgctxt "#32177"
+msgid "In Order runs through the ticked lists as the Lists screen orders them. Random shuffles the collection and shows every picture once before shuffling again.[CR]Where: the background behind Home."
 msgstr ""

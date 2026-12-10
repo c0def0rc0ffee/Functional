@@ -2146,7 +2146,7 @@
      "id": "7116",
      "label": "Background",
      "heading": null,
-     "help": "Chooses the background: off, a picture, recently watched, random from the library, a folder, or a genre. A new install starts on recently watched, which shows the library at random until something has been watched.\nWhere: the background behind Home.",
+     "help": "Chooses the background: off, a picture, recently watched, random from the library, a folder, a genre, or your own lists. A new install starts on recently watched, which shows the library at random until something has been watched.\nWhere: the background behind Home.",
      "enable": null,
      "kind": "cycle",
      "key": "bg_mode",
@@ -2170,6 +2170,10 @@
       {
        "value": "genre",
        "label": "Slideshow: By Genre"
+      },
+      {
+       "value": "lists",
+       "label": "Slideshow: From Lists"
       },
       {
        "value": "",
@@ -2240,6 +2244,35 @@
      "enable": null,
      "kind": "tv",
      "reason": "uses the TV's genre picker"
+    },
+    {
+     "id": "7159",
+     "label": "Wallpaper Lists",
+     "heading": null,
+     "help": "Ticks the lists the background draws from, the Watchlist included. Their pictures are pooled into one collection; an episode shows its show and a song its artist.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "tv",
+     "reason": "uses the TV's list picker"
+    },
+    {
+     "id": "7160",
+     "label": "Order",
+     "heading": null,
+     "help": "In Order runs through the ticked lists as the Lists screen orders them. Random shuffles the collection and shows every picture once before shuffling again.\nWhere: the background behind Home.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_lists_order",
+     "values": [
+      {
+       "value": "random",
+       "label": "Random, No Repeats"
+      },
+      {
+       "value": "",
+       "label": "In Order"
+      }
+     ],
+     "empty_label": "In Order"
     },
     {
      "id": "7145",
