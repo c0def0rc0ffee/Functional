@@ -387,15 +387,6 @@
      "enable": null,
      "kind": "tv",
      "reason": "opens a window on the TV"
-    },
-    {
-     "id": "7900",
-     "label": "",
-     "heading": "GUIDE",
-     "help": "",
-     "enable": null,
-     "kind": "hidden",
-     "reason": "the About strip, not a setting"
     }
    ]
   },

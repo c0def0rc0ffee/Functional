@@ -130,7 +130,10 @@ def test_window_wiring():
 
 
 def test_overall_button():
-    """<summary>Open the Guide sits on the Overall page, opens window 1157, is reachable and has help, and no preview by choice.</summary>"""
+    """
+    <summary>Open the Guide sits on the Overall page, opens window 1157, is reachable and has help, and no preview by choice.</summary>
+    <remarks>ABOUT-CODE-52: the tap target that sat below the button is gone, so its Down stays on it.</remarks>
+    """
     print("running test_overall_button")
     settings = parse("SkinSettings.xml")
     button = next((c for c in settings.iter("control") if c.get("id") == BUTTON), None)
@@ -142,10 +145,9 @@ def test_overall_button():
     if button.find("disabledcolor") is None:
         fail("the button has no disabledcolor")
     links = {c.get("id"): c for c in settings.iter("control") if c.get("id")}
-    if links["7315"].findtext("ondown") != BUTTON or links["7900"].findtext("onup") != BUTTON \
-            or links["7322"].findtext("onright") != BUTTON:
-        fail("the button is not reached from Restore from Backup, from the bottom left row, or back from the tap target")
-    if button.findtext("onup") != "7315" or button.findtext("ondown") != "7900" or button.findtext("onleft") != "7322":
+    if links["7315"].findtext("ondown") != BUTTON or links["7322"].findtext("onright") != BUTTON:
+        fail("the button is not reached from Restore from Backup or from the bottom left row")
+    if button.findtext("onup") != "7315" or button.findtext("ondown") != BUTTON or button.findtext("onleft") != "7322":
         fail("the button's own Up, Down and Left are wrong")
     helpers = parse("Includes_SettingsHelp.xml")
     shown = next(e.text for e in helpers.iter("expression") if e.get("name") == "settings_help_shown")

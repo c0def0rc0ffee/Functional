@@ -94,7 +94,7 @@ class SiteTests(unittest.TestCase):
         site = web_settings.SettingsSite(MAP, fake_rpc())
         served = json.loads(site.map_bytes().decode("utf-8"))
         ids = {r["id"] for p in served["pages"] for r in p["rows"]}
-        for rid in ("7343", "7344", "7345", "7321", "7900"):
+        for rid in ("7343", "7344", "7345", "7321"):
             self.assertNotIn(rid, ids)
         self.assertFalse(any(r["kind"] == "hidden" for p in served["pages"] for r in p["rows"]))
         self.assertNotIn("profile_mode", site.map_bytes().decode("utf-8"))

@@ -29,8 +29,10 @@
 	     is suspended while Skin.HasSetting(settings_reload) (see 7302). -->
 	<defaultcontrol>7000</defaultcontrol>
 	<onload condition="String.IsEmpty(Skin.String(settings_category))">Skin.SetString(settings_category,overall)</onload>
-	<!-- See ABOUT-EGG below. -->
-	<onload>Skin.Reset(about_taps)</onload>
+	<!-- <summary>ABOUT-CODE-52: an attempt at the hidden page's code never
+	     outlives Skin Settings. See the head of the Overall page.</summary> -->
+	<onload>ClearProperty(about_code,home)</onload>
+	<onload>ClearProperty(about_prev,home)</onload>
 	<controls>
 
 		<include content="WindowBackground"/>
@@ -85,6 +87,10 @@
 				<onclick>Skin.Reset(settings_reload)</onclick>
 				<onclick>Skin.SetString(settings_category,overall)</onclick>
 				<onright>7300</onright>
+				<!-- <summary>ABOUT-CODE-52: leaving the Theme block ends an
+				     attempt at the code.</summary> -->
+				<onfocus>ClearProperty(about_code,home)</onfocus>
+				<onfocus>ClearProperty(about_prev,home)</onfocus>
 			</control>
 
 			<!-- LOOK-PAGE: the Themes page. -->
@@ -305,7 +311,7 @@
 		     label variable or a skin string the helper already keeps,
 		     except the Helper row, which reads the answer to the request
 		     button 7011 sends. The hidden page (custom window 1152, behind
-		     the five taps on 7900) is a different thing and is untouched.
+		     its code, ABOUT-CODE-52) is a different thing and is untouched.
 		     Rows are 38 apart; the columns are the same 680 wide columns
 		     the two column pages use.</remarks> -->
 		<control type="group">
@@ -3289,6 +3295,36 @@
 		</control>
 
 		<!-- ========== OVERALL CATEGORY ========== -->
+		<!-- ===== ABOUT-CODE-52 (item 52, 13/12/2026) =====
+		     <summary>The only way in to the hidden About page (custom window
+		     1152): a code moved round the four Theme buttons, which are a
+		     real two by two block, 7300 and 7336 above 7320 and 7333.
+		     From 7333: Left Right Left Right, Up Down Up Down, Left Right
+		     Left Right. The twelfth focus opens the page.</summary>
+		     <remarks>Focus only: no key does anything different and
+		     nothing shows. Two Home properties: about_code, the correct
+		     moves so far, and about_prev, the last of the four focused.
+		     The lines are written to give the same result under either
+		     reading of how Kodi treats conditional actions, each
+		     condition read as its action runs or all of them worked out
+		     before the first runs (review of 13/12/2026): on each button,
+		     first a button focused twice running clears the count; then
+		     the steps, highest first, each keyed to the one count it
+		     moves on from; then a line clearing any count this button
+		     neither takes nor sets; and last the button records itself.
+		     A count this button sets is only ever held while about_prev
+		     is this button, so the first line already covers arriving
+		     with one. On 7320 the first move comes after the clearing
+		     line and counts only when the last button was 7333, so the
+		     same keys from another corner do nothing. 7333 needs no
+		     clearing line: every odd count leads to it. Its open is
+		     keyed to 11 and is followed by a clear keyed to 11, and
+		     window 1152 clears the count again as it loads, so the code
+		     must be entered whole each time. Leaving the block (7301,
+		     7310, 7322 or the page list) ends an attempt, as does
+		     opening Skin Settings. It replaces the unlabelled strip at
+		     the foot of this page and its five clicks, which are
+		     gone.</remarks> -->
 		<control type="group" id="9002">
 			<visible>String.IsEqual(Skin.String(settings_category),overall)</visible>
 
@@ -3351,6 +3387,11 @@
 				<onclick condition="String.IsEqual(Skin.String(accent_color),wallpaper) + !String.IsEmpty(Skin.String(accent_custom))">Skin.SetString(accent_color,custom)</onclick>
 				<onclick condition="String.IsEqual(Skin.String(accent_color),wallpaper) + String.IsEmpty(Skin.String(accent_custom))">Skin.SetString(accent_color,blue)</onclick>
 				<onclick condition="String.IsEqual(Skin.String(accent_color),custom)">Skin.SetString(accent_color,blue)</onclick>
+				<!-- <summary>ABOUT-CODE-52: this button's part in the code that
+				     opens the hidden About page. See ABOUT-CODE-52 at the
+				     head of the Overall page.</summary> -->
+				<onfocus>ClearProperty(about_code,home)</onfocus>
+				<onfocus>SetProperty(about_prev,7300,home)</onfocus>
 			</control>
 
 			<!-- COLOUR-THEMES (roadmap item 23). Colours: Default, Light or Dim,
@@ -3382,6 +3423,14 @@
 				<onclick condition="String.IsEmpty(Skin.String(colour_theme))">Skin.SetString(colour_theme,light)</onclick>
 				<onclick condition="String.IsEqual(Skin.String(colour_theme),light)">Skin.SetString(colour_theme,dim)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(colour_theme)) + !String.IsEqual(Skin.String(colour_theme),light)">Skin.Reset(colour_theme)</onclick>
+				<!-- <summary>ABOUT-CODE-52: this button's part in the code that
+				     opens the hidden About page. See ABOUT-CODE-52 at the
+				     head of the Overall page.</summary> -->
+				<onfocus condition="String.IsEqual(Window(home).Property(about_prev),7336)">ClearProperty(about_code,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),6)">SetProperty(about_code,7,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),4)">SetProperty(about_code,5,home)</onfocus>
+				<onfocus condition="![String.IsEqual(Window(home).Property(about_code),4) | String.IsEqual(Window(home).Property(about_code),5) | String.IsEqual(Window(home).Property(about_code),6) | String.IsEqual(Window(home).Property(about_code),7)]">ClearProperty(about_code,home)</onfocus>
+				<onfocus>SetProperty(about_prev,7336,home)</onfocus>
 			</control>
 			<!-- Any colour at all: Kodi's colour picker (Skin.SetColor takes the
 			     setting, a heading string id and the current value to land on)
@@ -3418,6 +3467,16 @@
 				<onright>7333</onright>
 				<onup>7300</onup>
 				<ondown>7301</ondown>
+				<!-- <summary>ABOUT-CODE-52: this button's part in the code that
+				     opens the hidden About page. See ABOUT-CODE-52 at the
+				     head of the Overall page.</summary> -->
+				<onfocus condition="String.IsEqual(Window(home).Property(about_prev),7320)">ClearProperty(about_code,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),10)">SetProperty(about_code,11,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),8)">SetProperty(about_code,9,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),2)">SetProperty(about_code,3,home)</onfocus>
+				<onfocus condition="![String.IsEqual(Window(home).Property(about_code),1) | String.IsEqual(Window(home).Property(about_code),2) | String.IsEqual(Window(home).Property(about_code),3) | String.IsEqual(Window(home).Property(about_code),8) | String.IsEqual(Window(home).Property(about_code),9) | String.IsEqual(Window(home).Property(about_code),10) | String.IsEqual(Window(home).Property(about_code),11)]">ClearProperty(about_code,home)</onfocus>
+				<onfocus condition="String.IsEmpty(Window(home).Property(about_code)) + String.IsEqual(Window(home).Property(about_prev),7333)">SetProperty(about_code,1,home)</onfocus>
+				<onfocus>SetProperty(about_prev,7320,home)</onfocus>
 			</control>
 			<!-- ACCENT-PICK relay. Every onclick condition on a button is
 			     worked out at the moment of the click, before the first line
@@ -3476,6 +3535,18 @@
 				<onright>7310</onright>
 				<onup>7336</onup>
 				<ondown>7301</ondown>
+				<!-- <summary>ABOUT-CODE-52: this button's part in the code that
+				     opens the hidden About page. See ABOUT-CODE-52 at the
+				     head of the Overall page.</summary> -->
+				<onfocus condition="String.IsEqual(Window(home).Property(about_prev),7333)">ClearProperty(about_code,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),9)">SetProperty(about_code,10,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),7)">SetProperty(about_code,8,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),5)">SetProperty(about_code,6,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),3)">SetProperty(about_code,4,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),1)">SetProperty(about_code,2,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),11)">ActivateWindow(1152)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(about_code),11)">ClearProperty(about_code,home)</onfocus>
+				<onfocus>SetProperty(about_prev,7333,home)</onfocus>
 			</control>
 			<control type="image">
 				<left>440</left>
@@ -3522,6 +3593,10 @@
 				<onclick condition="String.IsEqual(Skin.String(notification_position),tc)">Skin.SetString(notification_position,tr)</onclick>
 				<onclick condition="String.IsEqual(Skin.String(notification_position),tr)">Skin.SetString(notification_position,br)</onclick>
 				<onright>7310</onright>
+				<!-- <summary>ABOUT-CODE-52: leaving the Theme block ends an
+				     attempt at the code.</summary> -->
+				<onfocus>ClearProperty(about_code,home)</onfocus>
+				<onfocus>ClearProperty(about_prev,home)</onfocus>
 			</control>
 
 			<!-- THEME-SEASON. Sub-header: seasonal themes. The pick is
@@ -3762,6 +3837,10 @@
 				<onright>7337</onright>
 				<onup>7342</onup>
 				<ondown>7336</ondown>
+				<!-- <summary>ABOUT-CODE-52: leaving the Theme block ends an
+				     attempt at the code.</summary> -->
+				<onfocus>ClearProperty(about_code,home)</onfocus>
+				<onfocus>ClearProperty(about_prev,home)</onfocus>
 			</control>
 			<!-- Said while a season is overriding the pick, so a pick that
 			     seems to do nothing in late October or December explains
@@ -3826,6 +3905,10 @@
 				<onleft>7336</onleft>
 				<onup>7310</onup>
 				<ondown>7311</ondown>
+				<!-- <summary>ABOUT-CODE-52: leaving the Theme block ends an
+				     attempt at the code.</summary> -->
+				<onfocus>ClearProperty(about_code,home)</onfocus>
+				<onfocus>ClearProperty(about_prev,home)</onfocus>
 			</control>
 
 			<control type="button" id="7311">
@@ -4051,140 +4134,9 @@
 				<onclick>ActivateWindow(1157)</onclick>
 				<onleft>7322</onleft>
 				<onup>7315</onup>
-				<ondown>7900</ondown>
-			</control>
-
-			<!-- ===== ABOUT-EGG =====
-			     The way in to the About page (custom window 1152): an
-			     unlabelled strip below the backup buttons, reached by
-			     pressing Down at the bottom of this column and opened by
-			     clicking it five times.
-
-			     It lives here, among plain buttons, rather than on the
-			     header logo where it started. Routing focus out of the
-			     category grouplist repaints the target as focused but
-			     leaves the window still sending Select to the grouplist,
-			     so the clicks went to the category buttons instead.
-
-			     Kodi evaluates every onclick condition against the state
-			     at the moment of the click, not as it works down the
-			     list, so exactly one counter line fires per click. That
-			     is also why the open is keyed to 4 and not 5: a line
-			     testing for the value an earlier line sets never runs. -->
-			<control type="button" id="7900">
-				<left>1380</left>
-				<top>1006</top>
-				<width>460</width>
-				<height>40</height>
-				<label></label>
-				<disabledcolor>disabled</disabledcolor>
-				<onleft>7322</onleft>
-				<onup>7337</onup>
-				<ondown>7900</ondown>
-				<onright>7900</onright>
-				<onclick condition="String.IsEqual(Skin.String(about_taps),4)">Skin.SetString(about_taps,5)</onclick>
-				<onclick condition="String.IsEqual(Skin.String(about_taps),4)">ActivateWindow(1152)</onclick>
-				<onclick condition="String.IsEqual(Skin.String(about_taps),3)">Skin.SetString(about_taps,4)</onclick>
-				<onclick condition="String.IsEqual(Skin.String(about_taps),2)">Skin.SetString(about_taps,3)</onclick>
-				<onclick condition="String.IsEqual(Skin.String(about_taps),1)">Skin.SetString(about_taps,2)</onclick>
-				<onclick condition="String.IsEmpty(Skin.String(about_taps))">Skin.SetString(about_taps,1)</onclick>
-			</control>
-
-			<!-- Focus marker. The strip has no textures of its own, so
-			     without this the cursor looks lost when it lands here. -->
-			<control type="image">
-				<left>1380</left>
-				<top>1006</top>
-				<width>460</width>
-				<height>2</height>
-				<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
-				<visible>Control.HasFocus(7900)</visible>
-				<animation effect="fade" start="0" end="100" time="150" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="150" condition="!Skin.HasSetting(reduce_motion)">Hidden</animation>
-			</control>
-
-			<!-- Progress dots: one lights per click, five opens About. -->
-			<control type="group">
-				<left>1380</left>
-				<top>1018</top>
-				<visible>!String.IsEmpty(Skin.String(about_taps))</visible>
-				<animation effect="fade" start="0" end="100" time="200" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200" condition="!Skin.HasSetting(reduce_motion)">Hidden</animation>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="mark">dot.png</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="$VAR[AccentColor]">dot.png</texture>
-					<visible>String.IsEqual(Skin.String(about_taps),1) | String.IsEqual(Skin.String(about_taps),2) | String.IsEqual(Skin.String(about_taps),3) | String.IsEqual(Skin.String(about_taps),4) | String.IsEqual(Skin.String(about_taps),5)</visible>
-				</control>
-				<control type="image">
-					<left>16</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="mark">dot.png</texture>
-				</control>
-				<control type="image">
-					<left>16</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="$VAR[AccentColor]">dot.png</texture>
-					<visible>String.IsEqual(Skin.String(about_taps),2) | String.IsEqual(Skin.String(about_taps),3) | String.IsEqual(Skin.String(about_taps),4) | String.IsEqual(Skin.String(about_taps),5)</visible>
-				</control>
-				<control type="image">
-					<left>32</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="mark">dot.png</texture>
-				</control>
-				<control type="image">
-					<left>32</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="$VAR[AccentColor]">dot.png</texture>
-					<visible>String.IsEqual(Skin.String(about_taps),3) | String.IsEqual(Skin.String(about_taps),4) | String.IsEqual(Skin.String(about_taps),5)</visible>
-				</control>
-				<control type="image">
-					<left>48</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="mark">dot.png</texture>
-				</control>
-				<control type="image">
-					<left>48</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="$VAR[AccentColor]">dot.png</texture>
-					<visible>String.IsEqual(Skin.String(about_taps),4) | String.IsEqual(Skin.String(about_taps),5)</visible>
-				</control>
-				<control type="image">
-					<left>64</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="mark">dot.png</texture>
-				</control>
-				<control type="image">
-					<left>64</left>
-					<top>0</top>
-					<width>12</width>
-					<height>12</height>
-					<texture colordiffuse="$VAR[AccentColor]">dot.png</texture>
-					<visible>String.IsEqual(Skin.String(about_taps),5)</visible>
-				</control>
+				<!-- <summary>ABOUT-CODE-52: Down stays here now the strip
+				     that sat below is gone.</summary> -->
+				<ondown>7337</ondown>
 			</control>
 
 			<control type="label">

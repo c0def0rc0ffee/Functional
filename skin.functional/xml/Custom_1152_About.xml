@@ -5,12 +5,13 @@
   running and what it is running on.
   </summary>
   <remarks>
-  Deliberately not on the Skin Settings category list. It is reached by
-  pressing Up from the top of that list, which lands on the otherwise
-  invisible logo hotspot (control 7900 in SkinSettings.xml), then clicking
-  it five times. Five taps sets Skin.String(about_taps) up to 4 and the
-  fifth activates this window; the counter is cleared here on load and
-  again whenever Skin Settings opens, so the sequence always starts fresh.
+  Deliberately not on the Skin Settings category list, and not the About
+  page that is. It opens only from a code moved round the four Theme
+  buttons on the Overall page (ABOUT-CODE-52 in SkinSettings.xml, item 52,
+  13/12/2026), which clears its own count as it opens this window.
+
+  It says who the skin is made for (string 32257), above what it is, and
+  shows the dedication photo beside the logo (ABOUT-PHOTO-52).
 
   Everything here is drawn from white.png tinted with the user's accent
   colour, so the page inherits the theme without shipping any artwork of
@@ -20,14 +21,16 @@
   has to begin and end outside the visible area.
 
   All values are live infolabels rather than skin properties, so the page
-  needs nothing from service.py and works with the service stopped.
+  works with the service stopped; only the photo needs the helper to have
+  written it out.
   </remarks>
 -->
 <window id="1152" type="window">
 	<defaultcontrol always="true">9000</defaultcontrol>
-	<!-- Clear the tap counter so leaving and coming back needs the full
-	     five clicks again. -->
-	<onload>Skin.Reset(about_taps)</onload>
+	<!-- <summary>ABOUT-CODE-52: the count that opened this page is cleared
+	     here as well as on the button that opened it, so the code must be
+	     entered whole each time.</summary> -->
+	<onload>ClearProperty(about_code,home)</onload>
 	<animation effect="fade" time="200" condition="!Skin.HasSetting(reduce_motion)">WindowOpen</animation>
 	<animation effect="fade" time="200" condition="!Skin.HasSetting(reduce_motion)">WindowClose</animation>
 	<controls>
@@ -85,6 +88,38 @@
 				<aspectratio>keep</aspectratio>
 				<texture>logo.png</texture>
 				<animation effect="zoom" start="80" end="100" center="75,215" time="500" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">WindowOpen</animation>
+			</control>
+
+			<!-- <summary>ABOUT-PHOTO-52 (13/12/2026): the dedication photo, as a
+			     polaroid tipped a few degrees beside the logo: a white card
+			     with a deeper margin at the foot.</summary>
+			     <remarks>The picture the Colophon page showed before it was removed. It ships
+			     inside the skin's code and the helper writes it out at start
+			     up, publishing its path in Window(home).Property(colophon_photo);
+			     until that is set the page has the words alone. The rotation
+			     centre is the card's own middle, measured from this group's
+			     origin.</remarks> -->
+			<control type="group">
+				<left>370</left>
+				<top>84</top>
+				<visible>!String.IsEmpty(Window(home).Property(colophon_photo))</visible>
+				<animation effect="rotate" end="-4" center="115,160" time="0" condition="true">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="500" delay="300" condition="!Skin.HasSetting(reduce_motion)">WindowOpen</animation>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>230</width>
+					<height>320</height>
+					<texture colordiffuse="FFF4F1EA">white.png</texture>
+				</control>
+				<control type="image">
+					<left>11</left>
+					<top>11</top>
+					<width>208</width>
+					<height>266</height>
+					<aspectratio>scale</aspectratio>
+					<texture background="true">$INFO[Window(home).Property(colophon_photo)]</texture>
+				</control>
 			</control>
 
 			<control type="label">
@@ -157,10 +192,10 @@
 				<left>0</left>
 				<top>580</top>
 				<width>600</width>
-				<height>260</height>
+				<height>420</height>
 				<font>font_small</font>
 				<textcolor>text_dim</textcolor>
-				<label>$LOCALIZE[31025][CR][CR]$LOCALIZE[31026]</label>
+				<label>$LOCALIZE[32257][CR][CR]$LOCALIZE[31025][CR][CR]$LOCALIZE[31026]</label>
 			</control>
 		</control>
 

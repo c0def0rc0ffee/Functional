@@ -469,7 +469,7 @@ FENCED_WINDOW_FILES = ("Settings", "SettingsCategory", "SettingsProfile", "Setti
                        "AddonBrowser", "MyPrograms", "MyPics", "MyMusicNav", "MyWeather",
                        "MyFavourites", "MyPlaylist", "Custom_1150_Favourites",
                        "Custom_1151_Lists", "Custom_1152_About", "Custom_1153_Stats",
-                       "Custom_1154_Colophon", "Custom_1157_Guide", "SlideShow")
+                       "Custom_1157_Guide", "SlideShow")
 # <summary>The fenced dialogs' files; each closes itself in kids mode.</summary>
 FENCED_DIALOG_FILES = ("DialogAddonInfo", "DialogAddonSettings", "DialogMediaSource",
                        "SmartPlaylistEditor", "SmartPlaylistRule", "DialogVideoManager",

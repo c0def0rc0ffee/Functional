@@ -13,6 +13,8 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- Changed: there is one hidden page now. It has a new way in, says who
+  the skin is made for and shows the photo; the older one is retired.
 - New: About, the last entry in the Skin Settings page list. A page to
   read, not to change: the skin and Kodi versions, the system, screen,
   memory, profile and language; each add-on Functional works with and

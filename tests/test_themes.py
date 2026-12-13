@@ -1138,10 +1138,10 @@ class Buttons(unittest.TestCase):
         """<summary>No button keeps the old accent white.png focus; 503 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
         texts = "".join(self.files().values())
         self.assertNotIn('<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>', texts)
-        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 498)  # ABOUT-PAGE-51: 498 with page button 7011
+        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 497)  # ABOUT-PAGE-51 added page button 7011; ABOUT-CODE-52 removed the Colophon's Close button
         self.assertEqual(self.files()["Includes_Home.xml"].count(
             '<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>'), 6)
-        self.assertEqual(texts.count("selector.png</texturefocus>"), 504)  # ABOUT-PAGE-51: 504 with page button 7011
+        self.assertEqual(texts.count("selector.png</texturefocus>"), 503)  # ABOUT-PAGE-51 added page button 7011; ABOUT-CODE-52 removed the Colophon's Close button
 
     def test_border_fits_every_button(self):
         """<summary>Two borders always fit inside the button's height, so a preset's corners never overlap.</summary>"""

@@ -11,10 +11,9 @@
   <remarks>
   The strings are 31700 upwards in strings.po, one per control, except the
   eight main menu tiles, whose cycle, label and favourite rows share one
-  string per kind of row. Two focusable controls are left out on purpose:
+  string per kind of row. One focusable control is left out on purpose:
   7321, the one pixel relay focus passes through after the custom accent
-  picker, and 7900, the unlabelled About strip, which help text would
-  give away. A control added to SkinSettings.xml needs a value here and
+  picker. A control added to SkinSettings.xml needs a value here and
   its id in settings_help_shown, or the panel stays hidden on it.
   </remarks>
 -->

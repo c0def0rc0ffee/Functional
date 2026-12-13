@@ -458,18 +458,13 @@ class AboutSpec(unittest.TestCase):
         """<summary>Custom_1152_About.xml still exists.</summary>"""
         self.assertTrue(os.path.isfile(os.path.join(XML, "Custom_1152_About.xml")))
 
-    def test_8_control_7900_opens_it_on_the_fifth_click(self):
-        """<summary>Control 7900 still runs ActivateWindow(1152) when about_taps is 4.</summary>"""
-        b = button("7900")
-        self.assertIsNotNone(b)
-        hits = [e for e in b.findall("onclick") if (e.text or "").strip() == "ActivateWindow(1152)"]
-        self.assertEqual(len(hits), 1)
-        self.assertEqual(hits[0].get("condition"), "String.IsEqual(Skin.String(about_taps),4)")
-
-    def test_8_about_taps_still_reset_on_load(self):
-        """<summary>Skin.Reset(about_taps) is still an onload of SkinSettings.xml.</summary>"""
-        loads = [(e.text or "").strip() for e in parse("SkinSettings.xml").findall("onload")]
-        self.assertIn("Skin.Reset(about_taps)", loads)
+    def test_8_something_in_skin_settings_still_opens_it(self):
+        """
+        <summary>SkinSettings.xml still runs ActivateWindow(1152) from exactly one place.</summary>
+        <remarks>Item 52 replaced the five taps with a code; tests/test_hidden_about_spec.py covers it.</remarks>
+        """
+        text = read(os.path.join(XML, "SkinSettings.xml"))
+        self.assertEqual(text.count(">ActivateWindow(1152)<"), 1)
 
     # ---- 9. strings ----
 

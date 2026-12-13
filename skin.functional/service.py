@@ -6968,7 +6968,7 @@ class FunctionalHelper(xbmc.Monitor):
         except Exception:  # noqa: BLE001
             _dlog("widgets: %s failed:\n%s" % (cmd, traceback.format_exc()), xbmc.LOGERROR)
 
-    # ---- Colophon (the hidden screen, custom window 1154) --------------------
+    # ---- Dedication photo, shown on the hidden About page (window 1152) ------
 
     DEDICATION_FILE = "special://profile/addon_data/skin.functional/colophon/dedication.jpg"
 

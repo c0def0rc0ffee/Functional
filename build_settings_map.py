@@ -80,7 +80,6 @@ HIDDEN = {
     "7344": "Adult mode: never from a browser",
     "7345": "Kids and Adult setup: never from a browser",
     "7321": "focus relay after the colour picker, not a setting",
-    "7900": "the About strip, not a setting",
 }
 
 # <summary>Shown greyed on the page with the reason, never written from it.

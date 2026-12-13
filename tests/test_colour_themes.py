@@ -271,7 +271,7 @@ def test_white_text_never_sits_on_a_themed_panel():
     use heading, which light.xml turns dark.</summary>
     """
     print("running test_white_text_never_sits_on_a_themed_panel")
-    for name in ("Custom_1152_About.xml", "Custom_1153_Stats.xml", "Custom_1154_Colophon.xml",
+    for name in ("Custom_1152_About.xml", "Custom_1153_Stats.xml",
                  "Custom_1156_Actor.xml", "DialogVolumeBar.xml", "script-functional-nextcard.xml"):
         with open(os.path.join(XML, name), encoding="utf-8") as fh:
             if "<textcolor>white</textcolor>" in fh.read():

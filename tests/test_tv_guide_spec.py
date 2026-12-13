@@ -307,7 +307,7 @@ def main():
             check("7337 label is 32006", text_of(btn, "label") == "32006")
             check("7337 onclick is ActivateWindow(1157)", text_of(btn, "onclick") == "ActivateWindow(1157)")
             check("7337 has a disabledcolor", btn.find("disabledcolor") is not None)
-            check("7337 onup is 7315 and ondown is 7900", text_of(btn, "onup") == "7315" and text_of(btn, "ondown") == "7900")
+            check("7337 onup is 7315 and ondown is itself", text_of(btn, "onup") == "7315" and text_of(btn, "ondown") == "7337")  # ABOUT-CODE-52
             check("7337 onleft is 7322", text_of(btn, "onleft") == "7322")
             box = None
             try:
@@ -327,7 +327,7 @@ def main():
                     if box[0] < o[0] + o[2] and o[0] < box[0] + box[2] and box[1] < o[1] + o[3] and o[1] < box[1] + box[3]:
                         clash.append(ctl.get("id") or ctl.get("type"))
                 check("7337 overlaps no other labelled control", not clash, str(clash))
-        for cid, tag, want in (("7315", "ondown", "7337"), ("7900", "onup", "7337"), ("7322", "onright", "7337")):
+        for cid, tag, want in (("7315", "ondown", "7337"), ("7322", "onright", "7337")):
             ctl = by_id(grp, cid) if grp is not None else None
             check("%s %s is %s" % (cid, tag, want), ctl is not None and text_of(ctl, tag) == want)
     helptext = read("Includes_SettingsHelp.xml")

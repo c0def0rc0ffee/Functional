@@ -41,7 +41,7 @@ UNSAFE_CHARS = set(",()[]{}'\"$\\;")
 MARKUP = ("$LOCALIZE", "$VAR", "$INFO", "[CR]", "[B]", "[COLOR")
 
 # <summary>Controls that are not settings and that the map may only list as hidden.</summary>
-NON_SETTINGS = {"7321", "7900"}
+NON_SETTINGS = {"7321"}
 
 # <summary>Cycle shaped rows that hold where the TV's own editing has got to
 # rather than a choice, and so are left to the TV on purpose: 7131 picks which
