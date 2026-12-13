@@ -122,7 +122,7 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="274" width="150">
-				<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9361)"/><param name="border" value="20"/></include>
+				<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9361)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -228,7 +228,7 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="274" width="150">
-				<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9362)"/><param name="border" value="20"/></include>
+				<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9362)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>

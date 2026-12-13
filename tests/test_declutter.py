@@ -112,7 +112,11 @@ class OffByDefault(unittest.TestCase):
         files = glob.glob(os.path.join(XML, "*.xml")) + [os.path.join(XML, "..", "service.py")]
         for path in files:
             text = read(path)
-            self.assertNotRegex(text, r"Skin\.SetBool\(declutter\)", path)
+            self.assertNotRegex(text, r"Skin\.SetBool\(declutter\s*[,)]", path)
+            # REVIEW-49: only the switch's own row may toggle it
+            if os.path.basename(path) != "SkinSettings.xml":
+                self.assertNotIn("Skin.ToggleSetting(declutter)", text, path)
+        self.assertEqual(read(os.path.join(XML, "SkinSettings.xml")).count("Skin.ToggleSetting(declutter)"), 1)
 
     def test_every_fade_waits_for_declutter_on(self):
         """<summary>Both fades of the include name $EXP[declutter_on], fade from 100 to 0 and snap back.</summary>"""
@@ -120,6 +124,8 @@ class OffByDefault(unittest.TestCase):
         self.assertEqual(len(anims), 2)
         for a in anims:
             self.assertIn("$EXP[declutter_on]", a.get("condition"))
+            # REVIEW-49: a kept piece stays, so the fade must read the parameter
+            self.assertIn("+ ![$PARAM[keep]] +", a.get("condition"))
             self.assertEqual((a.get("effect"), a.get("start"), a.get("end")), ("fade", "100", "0"))
             self.assertEqual(a.get("reversible"), "false")
             self.assertEqual(a.text, "Conditional")
@@ -147,6 +153,11 @@ class DelayChoices(unittest.TestCase):
         for d in DELAYS:
             self.assertIn("String.IsEqual(Skin.String(declutter_delay),%s) + System.IdleTime(%s)]" % (d, d), text)
         self.assertTrue(text.rstrip().endswith("System.IdleTime(60)]"))
+        # REVIEW-49: the one minute branch stands only when no named choice is set
+        fallback = text.rstrip().rsplit("| [", 1)[1]
+        for d in DELAYS:
+            self.assertIn("!String.IsEqual(Skin.String(declutter_delay),%s) +" % d, fallback)
+        self.assertEqual(fallback.count("System.IdleTime("), 1)
 
     def test_label_names_each_choice(self):
         """<summary>DeclutterDelayLabel has a value for each choice plus the default.</summary>"""
@@ -167,7 +178,9 @@ class HomePieces(unittest.TestCase):
         "HomeLogo": "Skin.HasSetting(declutter_keep_logo)",
         "HomeFooter": "Skin.HasSetting(declutter_keep_logo)",
         "HomeWeather": "!Skin.HasSetting(declutter_drop_clock)",
-        "HomeClock": "!Skin.HasSetting(declutter_drop_clock)",
+        # DECLUTTER-CENTRE: the clock sits in its own group inside the clock
+        # group, giving way while the centre shows it
+        "HomeClock": "!$EXP[declutter_centre_clock]",
         "HomeMenu": "false",
         "HomeWidgetRows": "false",
         "HomeCornerBar": "Skin.HasSetting(declutter_keep_cornerbar)",
@@ -211,7 +224,7 @@ class SplitCaptions(unittest.TestCase):
         self.assertEqual(len(incs), 1)
         params = {p.get("name"): p.get("value") for p in incs[0].findall("param")}
         self.assertEqual(params, {
-            "caption_fade": "$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_captions)",
+            "caption_fade": "[$EXP[declutter_on] + [!Skin.HasSetting(declutter_keep_captions) | $EXP[declutter_centre_caption]]]",
             "add_fade": "$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_addlist)"})
 
     def test_text_and_button_fade_apart(self):
@@ -292,6 +305,11 @@ class SplitCarryOver(unittest.TestCase):
     def test_runs_once(self):
         """<summary>With the marker present nothing is touched, even with the captions kept.</summary>"""
         self.assertEqual(self.run_migration(True, marker="done"), ([], []))
+
+    def test_both_start_paths_call_it(self):
+        """<summary>REVIEW-49: the helper's start and its return from another skin each run the carry over.</summary>"""
+        text = read(os.path.join(XML, "..", "service.py"))
+        self.assertEqual(len(re.findall(r"^\s+self\._migrate_declutter_split\(\)$", text, re.M)), 2)
 
 
 class StageUntouched(unittest.TestCase):

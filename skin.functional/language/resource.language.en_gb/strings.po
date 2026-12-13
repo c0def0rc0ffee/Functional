@@ -4261,7 +4261,7 @@ msgid "Choose Picture..."
 msgstr ""
 
 msgctxt "#32121"
-msgid "The picture behind a focused poster. Plain is the accent colour; Your Own Picture frames the poster, or shows larger behind it (Picture Style, under Gallery Picture). Theme's Choice is Comic Burst under Comic Book and Plain otherwise.[CR]Where: library posters and the Home poster rows."
+msgid "The picture behind a focused poster. Plain is the accent colour; Comic Burst, Hearts and Planes put one large see through burst, heart or aeroplane behind the poster, reaching over the posters either side, which show dimly through it; Your Own Picture frames the poster, or shows larger behind it (Picture Style, under Gallery Picture). Theme's Choice is Comic Burst under Comic Book and Plain otherwise.[CR]Where: library posters and the Home poster rows."
 msgstr ""
 
 msgctxt "#32122"
@@ -4341,7 +4341,7 @@ msgid "Main Menu:"
 msgstr ""
 
 msgctxt "#32141"
-msgid "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes fill the tile, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out under Home Menu Picture on the right. Theme's Choice is Flash under Comic Book and Plain otherwise.[CR]Where: the Home menu."
+msgid "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes put one large see through burst, heart or aeroplane behind the tile, reaching over the tiles either side, which show dimly through it, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out under Home Menu Picture on the right. Theme's Choice is Flash under Comic Book and Plain otherwise.[CR]Where: the Home menu."
 msgstr ""
 
 msgctxt "#32142"
@@ -4488,4 +4488,121 @@ msgstr ""
 
 msgctxt "#32177"
 msgid "In Order runs through the ticked lists as the Lists screen orders them. Random shuffles the collection and shows every picture once before shuffling again.[CR]Where: the background behind Home."
+msgstr ""
+
+# LISTS-TIMES (11/12/2026): List Options, Show Finish Times (ids 32178 to 32180).
+msgctxt "#32178"
+msgid "Show Finish Times"
+msgstr ""
+
+# The start and finish of one list item, e.g. "15:00 to 17:33".
+msgctxt "#32179"
+msgid "%s to %s"
+msgstr ""
+
+msgctxt "#32180"
+msgid "Length unknown"
+msgstr ""
+
+# LOOK-NOTICE, 12/12/2026: the Skin Settings footer on the Themes page.
+msgctxt "#32181"
+msgid "A new theme, font, text size or Sub Menu selector applies when you leave, after the screen reloads a few times over about half a minute"
+msgstr ""
+
+# LOOK-NOTICE: the notification on leaving Skin Settings with a new look on its way.
+msgctxt "#32182"
+msgid "Applying your new look: the screen reloads a few times over about half a minute"
+msgstr ""
+
+# LOOK-NOTICE: the same, while something is playing (the reloads wait for it to stop).
+msgctxt "#32183"
+msgid "Your new look applies when playback stops"
+msgstr ""
+
+# LOOK-NOTICE: the notification once every reload has landed.
+msgctxt "#32184"
+msgid "Your new look is in place"
+msgstr ""
+
+# BG-LOGO, 12/12/2026: the Background page row and its help.
+msgctxt "#32185"
+msgid "Caption Shows Logo"
+msgstr ""
+
+msgctxt "#32186"
+msgid "Shows the film's or show's logo, its title drawn in its own style, in place of the caption text. Where the library has no logo for it, the caption keeps its text.[CR]Where: Home screen, the background caption."
+msgstr ""
+
+# DECLUTTER-CENTRE, 12/12/2026: the Declutter rows, their values and help.
+msgctxt "#32187"
+msgid "Centre While Decluttered:"
+msgstr ""
+
+msgctxt "#32188"
+msgid "Moves the caption, the clock, or both into the middle of the screen while Home is decluttered, the clock above the caption, and back to their corners the moment you press a key. A piece moved here shows even when its Keep row is off.[CR]Where: Home, while decluttered."
+msgstr ""
+
+msgctxt "#32189"
+msgid "Caption"
+msgstr ""
+
+msgctxt "#32190"
+msgid "Clock"
+msgstr ""
+
+msgctxt "#32191"
+msgid "Clock And Caption"
+msgstr ""
+
+msgctxt "#32192"
+msgid "Centre Text Size:"
+msgstr ""
+
+msgctxt "#32193"
+msgid "Large"
+msgstr ""
+
+msgctxt "#32194"
+msgid "Larger"
+msgstr ""
+
+msgctxt "#32195"
+msgid "Largest"
+msgstr ""
+
+msgctxt "#32196"
+msgid "How big the clock and the caption are in the middle of the screen while Home is decluttered. A caption shown as a logo grows with it.[CR]Where: Home, while decluttered."
+msgstr ""
+
+# BG-BLUR, 12/12/2026: the Background page rows, their values and help.
+msgctxt "#32197"
+msgid "Blur:"
+msgstr ""
+
+msgctxt "#32198"
+msgid "Blurs the background picture so only its colours and shapes show. Each new picture shows sharp for a moment while its blurred copy is made. Needs the Pillow image module (script.module.pil) from the Kodi repository; without it the background stays sharp. The plain folder slideshow cannot be blurred.[CR]Where: the background picture."
+msgstr ""
+
+msgctxt "#32199"
+msgid "Light"
+msgstr ""
+
+msgctxt "#32200"
+msgid "Medium"
+msgstr ""
+
+msgctxt "#32201"
+msgid "Heavy"
+msgstr ""
+
+msgctxt "#32202"
+msgid "Very Heavy"
+msgstr ""
+
+msgctxt "#32203"
+msgid "Blur Only While Decluttered"
+msgstr ""
+
+msgctxt "#32204"
+msgid "Keeps the background sharp until Home declutters, then blurs it, and sharpens it again the moment you press a key. Needs Declutter When Idle on the Home Screen page.[CR]Where: Home, while decluttered."
 msgstr ""

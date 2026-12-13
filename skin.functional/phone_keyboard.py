@@ -48,7 +48,8 @@ the token in the body, and wait for the service's main loop to apply them
 (sub item 3). Actions are posted to SETTINGS_ACTION, and the lists file
 is fetched from /settings/lists (sub item 4). The settings are exported
 from /settings/export and an export file is checked or applied at
-SETTINGS_IMPORT (sub item 5).
+SETTINGS_IMPORT (sub item 5). Manage Lists (WEB-LISTS) reads the lists
+from /settings/listview and posts each change to SETTINGS_LISTOP.
 </remarks>
 """
 import hashlib
@@ -71,7 +72,8 @@ PHONE_THREADS = 8                  # requests served at once; the rest get 503
 POST_GAP = 0.25                    # seconds between accepted texts
 # <summary>WEB-SETTINGS: the paths of the settings page, served only while
 # its switch is on (web_settings.py).</summary>
-SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state", "/settings/lists", "/settings/export")
+SETTINGS_PATHS = ("/settings", "/settings/map", "/settings/state", "/settings/lists", "/settings/export",
+                  "/settings/listview")
 
 # <summary>WEB-SETTINGS: the path a change from the settings page is posted to.</summary>
 SETTINGS_SET = "/settings/set"
@@ -82,6 +84,10 @@ SETTINGS_ACTION = "/settings/action"
 # <summary>WEB-SETTINGS: the path an import file is posted to, and the
 # largest body it may be (sub item 5); an export of every row is about 6 KB.</summary>
 SETTINGS_IMPORT = "/settings/import"
+
+# <summary>WEB-LISTS: the path a change from Manage Lists is posted to; its
+# view is a GET of /settings/listview.</summary>
+SETTINGS_LISTOP = "/settings/listop"
 IMPORT_BODY_MAX = 128 * 1024
 IMPORT_SKIPPED_SHOWN = 50
 
@@ -728,6 +734,15 @@ class _Handler(BaseHTTPRequestHandler):
                 self._reply(200, body, "application/json; charset=utf-8",
                             (("Content-Disposition", 'attachment; filename="lists.json"'),))
             return
+        if parts.path == "/settings/listview":
+            # WEB-LISTS: the lists for Manage Lists. Not a poll: the page reads
+            # it when it opens, after each change and on Read Again.
+            reason, view = site.lists()
+            if reason:
+                self._json({"unknown": 404, "blocked": 409, "busy": 429}[reason], {"error": reason})
+            else:
+                self._json(200, view)
+            return
         if parts.path == "/settings/state":
             state = site.state()
             if state is None:
@@ -753,6 +768,9 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if path == SETTINGS_IMPORT:
             self._settings_import()
+            return
+        if path == SETTINGS_LISTOP:
+            self._settings_listop()
             return
         if path != "/type":
             self._json(404, {"error": "not found"})
@@ -876,6 +894,34 @@ class _Handler(BaseHTTPRequestHandler):
                        {"error": "blocked" if job.result == "blocked" else "busy"})
             return
         self._json(200, {"done": True, "ok": True})
+
+    def _settings_listop(self):
+        """
+        <summary>WEB-LISTS: one change from Manage Lists.</summary>
+        <remarks>JSON {"t": token, "op": ..., "version": ..., and the op's own
+        fields}, up to BODY_MAX; lists_api.phone_change checks every field and
+        makes the change under the lists' own locks. 200 with {"saved": true,
+        "view"} when done, or {"saved": false, "error", "message", "view"} when
+        refused, the view being the lists as they stand so the page redraws
+        from it either way. 404 {"error": "unknown"} with no hook, 409 in a Kids
+        or Adult profile, 429 while another list call is running. Nothing about
+        the change is logged here.</remarks>
+        """
+        site, data = self._settings_site_and_body()
+        if site is None:
+            return
+        change = dict(data)
+        change.pop("t", None)
+        reason, result = site.lists(change)
+        if reason:
+            self._json({"unknown": 404, "blocked": 409, "busy": 429}[reason], {"error": reason})
+            return
+        refusal, view = result
+        if refusal is None:
+            self._json(200, {"saved": True, "view": view})
+        else:
+            self._json(200, {"saved": False, "error": refusal.code,
+                             "message": refusal.message, "view": view})
 
     def _settings_import(self):
         """

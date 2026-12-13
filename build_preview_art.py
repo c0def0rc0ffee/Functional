@@ -90,7 +90,11 @@ GALLERY, INFOBAR_LEFT, INFOBAR_RIGHT = (0, 0, 1920, 1080), (0, 960, 640, 120), (
 # (THEMES: the Theme, Font, Text Size and Selector rows too, so every other
 # picture shows Off; LOOK_STRINGS)
 LOOK_STRINGS = ("look", "look_font", "look_size", "look_selector")
-BASELINE = ("small_cols", "next_card", "colour_theme") + LOOK_STRINGS
+# LOOK-SHAPE: Your Own Picture on posters is drawn by Picture Style, Picture
+# Shape and Border, so those three are at their defaults too; the run of
+# 13/12/2026 pictured row 7247 with this machine's Big Picture and Round.
+LOOK_COMPANIONS = ("look_gallerysel", "look_galleryshape", "look_galleryborder")
+BASELINE = ("small_cols", "next_card", "colour_theme") + LOOK_STRINGS + LOOK_COMPANIONS
 # THEMES: seconds to wait, sending nothing, after a theme row changes. The
 # helper then sets the texture theme, colours and font set one at a time,
 # 12 seconds apart (service.py LOOK-RELOAD), each a skin reload, and Kodi

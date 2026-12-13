@@ -43,7 +43,7 @@
 			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
 			<visible>$EXP[helper_ready]</visible>
 			<include content="BgCaptions">
-				<param name="caption_fade" value="$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_captions)"/>
+				<param name="caption_fade" value="[$EXP[declutter_on] + [!Skin.HasSetting(declutter_keep_captions) | $EXP[declutter_centre_caption]]]"/>
 				<param name="add_fade" value="$EXP[declutter_on] + !Skin.HasSetting(declutter_keep_addlist)"/>
 			</include>
 		</control>
@@ -257,7 +257,18 @@
 		<control type="group">
 			<include content="DeclutterFade"><param name="keep" value="!Skin.HasSetting(declutter_drop_clock)"/></include>
 			<include content="HomeWeather"/>
-			<include content="HomeClock"/>
+			<!-- DECLUTTER-CENTRE: the corner clock gives way while the centre shows it. -->
+			<control type="group">
+				<include content="DeclutterFade"><param name="keep" value="!$EXP[declutter_centre_clock]"/></include>
+				<include content="HomeClock"/>
+			</control>
+		</control>
+		<!-- DECLUTTER-CENTRE, 12/12/2026: the clock and the caption in the
+		     middle of the screen while Home is decluttered, see the
+		     DeclutterCentre include. -->
+		<control type="group">
+			<visible>$EXP[helper_ready]</visible>
+			<include content="DeclutterCentre"/>
 		</control>
 		<control type="group">
 			<!-- PROFILE-CLEAN: hidden until this profile's helper has wiped the last one's. -->
@@ -547,7 +558,7 @@
 						</itemlayout>
 
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9201)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9201)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>
@@ -685,7 +696,7 @@
 						</itemlayout>
 
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9203)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9203)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>
@@ -841,7 +852,7 @@
 						</itemlayout>
 
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9205)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9205)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>
@@ -985,7 +996,7 @@
 							</control>
 						</itemlayout>
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9221)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9221)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>
@@ -1096,7 +1107,7 @@
 							</control>
 						</itemlayout>
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9223)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9223)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>
@@ -1249,7 +1260,7 @@
 							</control>
 						</itemlayout>
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9231)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9231)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>
@@ -1366,7 +1377,7 @@
 							</control>
 						</itemlayout>
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9233)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9233)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>
@@ -1494,7 +1505,7 @@
 							</control>
 						</itemlayout>
 						<focusedlayout height="274" width="150">
-							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9235)"/><param name="border" value="20"/></include>
+							<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="164"/><param name="height" value="234"/><param name="visible" value="Control.HasFocus(9235)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 							<control type="image">
 								<left>0</left>
 								<top>0</top>

@@ -158,7 +158,7 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="60" width="800">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="800"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(120)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="800"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(120)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -269,7 +269,7 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="60" width="300">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="300"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="300"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>

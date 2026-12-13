@@ -412,9 +412,9 @@ class LookUpdate(unittest.TestCase):
         with open(os.path.join(SKIN, "service.py"), encoding="utf-8") as f:
             text = f.read()
         body = text[text.index("    def update_theme(self):"):text.index("    def _theme_intro_check(")]
-        self.assertIn("self._look_update(colours)", body)
+        self.assertIn("self._look_update(colours, picks)", body)
         self.assertNotIn("self._theme_colours(", body)
-        look = text[text.index("    def _look_update(self, colours):"):text.index("    def _theme_font(self, fontset):")]
+        look = text[text.index("    def _look_update(self, colours, picks=()):"):text.index("    def _theme_font(self, fontset):")]
         self.assertLess(look.index("self._theme_skintheme("), look.index("self._theme_colours(colours)"))
         self.assertLess(look.index("self._theme_colours(colours)"), look.index("self._theme_font("))
 
@@ -543,11 +543,13 @@ class Selector(unittest.TestCase):
             self.assertIn('<value condition="Control.HasFocus(%s)">' % cid, help_xml)
 
     def test_preset_art_exists(self):
-        """<summary>Every preset the texture variable names is a 160 square RGBA picture with no metadata.</summary>"""
+        """<summary>Every preset the list's texture variable names is a 160 square RGBA picture with no metadata. LOOK-SHAPE: posters and the Home menu no longer have one; theirs are the whole shapes.</summary>"""
         from PIL import Image
         variables = {v.get("name"): v for v in root("Includes.xml").iter("variable")}
+        self.assertNotIn("GalleryPresetTexture", variables)
+        self.assertNotIn("MainPresetTexture", variables)
         files = set()
-        for kind, key in (("Gallery", "look_selector"), ("List", "look_sel_list"), ("Main", "look_sel_main")):
+        for kind, key in (("List", "look_sel_list"),):
             var = variables[kind + "PresetTexture"]
             got = [(v.get("condition"), v.text) for v in var.findall("value")]
             self.assertEqual(got, [("String.IsEqual(Skin.String(%s),hearts)" % key, "selector/hearts.png"),
@@ -619,7 +621,8 @@ class Selector(unittest.TestCase):
                     self.assertEqual(got, {"left": geo["left"] - 8, "top": geo["top"] - 8,
                                            "width": geo["width"] + 16, "height": geo["height"] + 16}, where)
                 done += 1
-        self.assertEqual(done, 51)
+        # LIBRARY-VIEWS: 52 with Poster and Plot, list 54 in MyVideoNav.xml.
+        self.assertEqual(done, 52)
 
     def test_gallery(self):
         """<summary>GalleryFocusedBody draws a SelectorBack and hides both fills; every caller passes sel_w and sel_h 16 larger.</summary>"""
@@ -641,9 +644,10 @@ class Selector(unittest.TestCase):
         s = t.index('<include name="SelectorBack">')
         blk = t[s:t.index("</include>", s)]
         self.assertIn('<param name="preset" default="$EXP[GalleryPreset]"/>', blk)
-        self.assertIn('<param name="texture" default="$VAR[GalleryPresetTexture]"/>', blk)
+        self.assertIn('<param name="texture" default="$VAR[ListPresetTexture]"/>', blk)
         self.assertIn('<texture border="$PARAM[border]">$PARAM[texture]</texture>', blk)
-        self.assertIn("<visible>[$PARAM[visible]] + [$PARAM[preset]]</visible>", blk)
+        # LOOK-SHAPE: the nine sliced preset is for list rows only.
+        self.assertIn("<visible>[$PARAM[visible]] + [$PARAM[preset]] + ![$PARAM[shape]]</visible>", blk)
         self.assertIn('<param name="own" default="true"/>', blk)
         self.assertIn("<visible>[$PARAM[visible]] + [$PARAM[own]] + $EXP[GalleryOwn] + ![[$PARAM[big]] + String.IsEqual(Skin.String(look_gallerysel),big) + !String.IsEmpty(Skin.String(look_galleryshape))]</visible>", blk)
         self.assertIn("<aspectratio>stretch</aspectratio>", blk)
@@ -670,7 +674,7 @@ class Badge(unittest.TestCase):
         return out
 
     def test_thin_rows_have_a_badge(self):
-        """<summary>26 thin rows carry exactly one SelectorBadge after their fill and inside it, square, at least 34 pixels; posters and tiles carry none.</summary>"""
+        """<summary>27 thin rows carry exactly one SelectorBadge after their fill and inside it, square, at least 34 pixels; posters and tiles carry none.</summary>"""
         import re
         thin = 0
         for name, line, body, is_thin in self.layouts():
@@ -685,7 +689,8 @@ class Badge(unittest.TestCase):
             self.assertLessEqual(int(p["size"]), 56, (name, line))
             fill = body.index("!$EXP[ListPreset]</visible>")
             self.assertGreater(body.index('<include content="SelectorBadge">'), fill, (name, line))
-        self.assertEqual(thin, 26)
+        # LIBRARY-VIEWS: 27 with Poster and Plot, list 54 in MyVideoNav.xml.
+        self.assertEqual(thin, 27)
 
     def test_moved_items_have_twins(self):
         """<summary>On a thin row every item that moves for the badge is a pair: as it was while the badge is off, and starting clear of the badge while it is on, both under the badge's own condition.</summary>"""
@@ -784,19 +789,18 @@ class MenuSelector(unittest.TestCase):
     def test_rows_show_only_for_own(self):
         """<summary>The back row only for Picture Fill, the front only for the other three, both only with Your Own Picture.</summary>"""
         rows = self.rows()
-        self.assertIn("<visible>$EXP[MainFlash] | $EXP[MainGlow]</visible>", rows[0])
-        self.assertIn("<visible>[$EXP[MainOwn] + String.IsEmpty(Skin.String(look_menusel))] | $EXP[MainPreset]</visible>", rows[1])
+        self.assertIn("<visible>$EXP[MainFlash] | $EXP[MainGlow] | $EXP[MainPreset]</visible>", rows[0])
+        self.assertIn("<visible>$EXP[MainOwn] + String.IsEmpty(Skin.String(look_menusel))</visible>", rows[1])
         self.assertIn("<visible>$EXP[MainOwn] + !String.IsEmpty(Skin.String(look_menusel))</visible>", rows[3])
 
     def test_back_slot_draws_the_presets(self):
-        """<summary>LOOK-SPLIT: the back slot draws a Main Menu Selector preset over the tile, nine sliced at 20 like the lists, and its own picture pieces only under Your Own Picture.</summary>"""
+        """<summary>The back slot draws its own picture pieces only under Your Own Picture. LOOK-SHAPE: it no longer draws the presets, which are whole shapes in the flash slot.</summary>"""
         with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
             t = f.read()
         s = t.index('<include name="HomeTileSelectorBack">')
         blk = t[s:t.index("\t</include>", s)]
+        self.assertNotIn("MainPreset", blk)
         for part in ("<top>80</top>", "<width>$PARAM[width]</width>", "<height>120</height>",
-                     '<texture border="20">$VAR[MainPresetTexture]</texture>',
-                     "<visible>Control.HasFocus($PARAM[id]) + $EXP[MainPreset]</visible>",
                      "<visible>Control.HasFocus($PARAM[id]) + $EXP[MainOwn] + String.IsEmpty(Skin.String(look_menushape))</visible>",
                      '<param name="visible" value="Control.HasFocus($PARAM[id]) + $EXP[MainOwn]"/>'):
             self.assertIn(part, blk)
@@ -1006,7 +1010,7 @@ class MenuSelector(unittest.TestCase):
         own = blk[blk.index("$INFO[Skin.String(look_selector_file)]"):]
         self.assertIn('<animation effect="zoom" end="150" center="auto" time="0" condition="[$PARAM[big]] + %s">Conditional</animation>' % big, own)
         self.assertIn('<animation effect="zoom" start="67" end="100" center="auto" time="250" tween="back" easing="out" condition="[$PARAM[big]] + %s + !Skin.HasSetting(reduce_motion)">Focus</animation>' % big, own)
-        self.assertEqual(blk.count("<animation"), 2)
+        self.assertEqual(own.count("<animation"), 2)
         self.assertIn('<param name="big" default="false"/>', blk)
         # Only the library poster galleries have room for it.
         import glob
@@ -1022,7 +1026,7 @@ class MenuSelector(unittest.TestCase):
         self.assertIn('<param name="big" value="true"/>', users[0][1])
 
     def test_gallery_picture_shape(self):
-        """<summary>LOOK-GALLERY-SHAPE: 7257 cycles Rectangle, Square and Round over look_galleryshape, usable only with Big Picture; every gallery call passes a square 1.5 times sel_h centred on the border box; the shape group shows only with a shape and Big Picture, ringed, popping in on focus unless Reduce Motion.</summary>"""
+        """<summary>LOOK-GALLERY-SHAPE: 7257 cycles Rectangle, Square and Round over look_galleryshape, usable only with Big Picture; every gallery call passes a square centred on the border box, 1.5 times sel_h on the grid and sel_h across in Showcase and Fanart Strip; the shape group shows only with a shape and Big Picture, ringed, popping in on focus unless Reduce Motion.</summary>"""
         import re
         c = control("7257")
         self.assertEqual(c.findtext("enable"), "String.IsEqual(Skin.String(look_selector),own) + String.IsEqual(Skin.String(look_gallerysel),big)")
@@ -1032,10 +1036,19 @@ class MenuSelector(unittest.TestCase):
             self.assertIn('<value condition="Control.HasFocus(7257)">$LOCALIZE[32160]</value>', f.read())
         nav = open(os.path.join(XML, "MyVideoNav.xml"), encoding="utf-8").read()
         calls = re.findall(r'<include content="GalleryFocusedBody">(.*?)</include>', nav, re.S)
-        self.assertEqual(len(calls), 10)
-        for call in calls:
+        # LIBRARY-VIEWS: 12 with Showcase (list 52) and Fanart Strip (list 53).
+        self.assertEqual(len(calls), 12)
+        # LIBRARY-VIEWS: on the grid (panel 51) the square is 1.5 times sel_h;
+        # in the two single row views it is sel_h across, since a wider one
+        # would cover the posters either side (the comments at each call).
+        views = [re.findall(r'<control type="(?:panel|list|fixedlist)" id="(\d+)"', nav[:m.start()])[-1]
+                 for m in re.finditer(r'<include content="GalleryFocusedBody">', nav)]
+        self.assertEqual(sorted(set(views)), ["51", "52", "53"])
+        self.assertEqual((views.count("51"), views.count("52"), views.count("53")), (10, 1, 1))
+        for view, call in zip(views, calls):
             p = {k: int(v) for k, v in re.findall(r'name="(\w+)" value="(-?\d+)"', call)}
-            self.assertLessEqual(abs(p["sq_size"] - 1.5 * p["sel_h"]), 1.5, p)
+            times = 1.5 if view == "51" else 1.0
+            self.assertLessEqual(abs(p["sq_size"] - times * p["sel_h"]), 1.5, (view, p))
             self.assertLessEqual(abs(2 * (p["sq_left"] + 8) + p["sq_size"] - p["sel_w"]), 1, p)
             self.assertLessEqual(abs(2 * (p["sq_top"] + 8) + p["sq_size"] - p["sel_h"]), 1, p)
         with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
@@ -1122,13 +1135,13 @@ class Buttons(unittest.TestCase):
         return {os.path.basename(p): open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(XML, "*.xml"))}
 
     def test_no_accent_fill_left(self):
-        """<summary>No button keeps the old accent white.png focus; 497 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
+        """<summary>No button keeps the old accent white.png focus; 503 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
         texts = "".join(self.files().values())
         self.assertNotIn('<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>', texts)
-        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 491)
+        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 497)
         self.assertEqual(self.files()["Includes_Home.xml"].count(
             '<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>'), 6)
-        self.assertEqual(texts.count("selector.png</texturefocus>"), 497)
+        self.assertEqual(texts.count("selector.png</texturefocus>"), 503)
 
     def test_border_fits_every_button(self):
         """<summary>Two borders always fit inside the button's height, so a preset's corners never overlap.</summary>"""
@@ -1191,8 +1204,8 @@ class Buttons(unittest.TestCase):
         self.assertIn("<focusedcolor>$VAR[SelectorTileTextColor]</focusedcolor>", blk)
         self.assertNotIn("border.png</texturefocus>", "".join(self.files().values()))
         variables = {v.get("name"): [(x.get("condition"), x.text) for x in v.findall("value")] for v in root("Includes.xml").iter("variable")}
+        # LOOK-SHAPE: a preset is see through now, so its label stays white.
         self.assertEqual(variables["SelectorTileTextColor"], [
-            ("$EXP[MainPreset]", "FF141418"),
             ("$EXP[MainFlash]", "$VAR[AccentTextColor]"),
             (None, "white")])
         tile = Image.open(os.path.join(SKIN, "media", "selector_tile.png")).convert("RGBA")
@@ -1379,6 +1392,226 @@ class ReloadGap(unittest.TestCase):
         self.values["lookandfeel.skincolors"] = "christmas"
         self.assertEqual(self.run_calls([("_theme_skintheme", "burst"), ("_theme_colours", "SKINDEFAULT")]), [True, False])
         self.assertEqual(self.writes, [("lookandfeel.skintheme", "burst")])
+
+
+
+class LookNotice(unittest.TestCase):
+    """<summary>LOOK-NOTICE: a notice when a new look starts after Skin Settings closes, another once it is in place, none for the calendar.</summary>"""
+
+    WANT_OLD = ("SKINDEFAULT", "SKINDEFAULT", "Default")
+    WANT_NEW = ("burst", "SKINDEFAULT", "Comic_Normal")
+
+    def setUp(self):
+        """<summary>A helper settled on the old look, with Kodi's conditions and notifications stubbed.</summary>"""
+        self.service = service_module()
+        self.h = object.__new__(self.service.FunctionalHelper)
+        self.h._theme_skin_ok, self.h._theme_colours_ok, self.h._theme_font_ok = self.WANT_OLD
+        self.cond = {"Window.IsActive(skinsettings)": False, "Player.HasMedia": False}
+        self.notes = []
+
+    def round(self, want, picks):
+        """
+        <summary>One _look_notice round.</summary>
+        <param name="want">(texture theme, colours, font set).</param>
+        <param name="picks">The user's picks.</param>
+        """
+        svc = self.service
+        saved = (svc.xbmc.getCondVisibility, svc.xbmcgui.Dialog, svc._L)
+        notes = self.notes
+
+        class Dialog(object):
+            """<summary>Records notifications.</summary>"""
+
+            def notification(self, heading, message, icon=None, time=0):
+                """<summary>Record one notification.</summary>"""
+                notes.append(message)
+
+        try:
+            svc.xbmc.getCondVisibility = lambda c: self.cond.get(c, False)
+            svc.xbmcgui.Dialog = Dialog
+            svc._L = lambda sid: sid
+            self.h._look_notice(want, picks)
+        finally:
+            svc.xbmc.getCondVisibility, svc.xbmcgui.Dialog, svc._L = saved
+
+    def test_first_round_is_quiet(self):
+        """<summary>The first round after a start only remembers what it saw.</summary>"""
+        self.round(self.WANT_NEW, ("comic",))
+        self.assertEqual(self.notes, [])
+
+    def test_change_notices_after_leaving_then_in_place(self):
+        """<summary>Nothing while Skin Settings is open; the start notice on leaving holds the first reload; the done notice after the gap once settled.</summary>"""
+        H = self.service.FunctionalHelper
+        self.round(self.WANT_OLD, ("",))
+        self.cond["Window.IsActive(skinsettings)"] = True
+        self.round(self.WANT_NEW, ("comic",))
+        self.assertEqual(self.notes, [])
+        self.cond["Window.IsActive(skinsettings)"] = False
+        self.round(self.WANT_NEW, ("comic",))
+        self.assertEqual(self.notes, [32182])
+        self.assertFalse(self.h._theme_reload_free(self.service.time.monotonic()), "first reload not held back")
+        self.h._theme_skin_ok, self.h._theme_colours_ok, self.h._theme_font_ok = self.WANT_NEW
+        self.h._theme_reload_at = self.service.time.monotonic()
+        self.round(self.WANT_NEW, ("comic",))
+        self.assertEqual(self.notes, [32182], "done notice inside the reload gap")
+        self.h._theme_reload_at -= H.THEME_RELOAD_GAP + 1
+        self.round(self.WANT_NEW, ("comic",))
+        self.assertEqual(self.notes, [32182, 32184])
+        self.round(self.WANT_NEW, ("comic",))
+        self.assertEqual(self.notes, [32182, 32184])
+
+    def test_playing_says_after_playback(self):
+        """<summary>With media playing the start notice says the look waits for playback to stop.</summary>"""
+        self.round(self.WANT_OLD, ("",))
+        self.cond["Player.HasMedia"] = True
+        self.round(self.WANT_NEW, ("comic",))
+        self.assertEqual(self.notes, [32183])
+
+    def test_calendar_change_is_quiet(self):
+        """<summary>The colours changing with the picks unchanged (a season starting) gives no notice.</summary>"""
+        self.round(self.WANT_OLD, ("",))
+        self.round(("SKINDEFAULT", "christmas", "Default"), ("",))
+        self.assertEqual(self.notes, [])
+
+    def test_change_put_back_is_quiet(self):
+        """<summary>A change undone before leaving Skin Settings says nothing.</summary>"""
+        self.round(self.WANT_OLD, ("",))
+        self.cond["Window.IsActive(skinsettings)"] = True
+        self.round(self.WANT_NEW, ("comic",))
+        self.round(self.WANT_OLD, ("",))
+        self.cond["Window.IsActive(skinsettings)"] = False
+        self.round(self.WANT_OLD, ("",))
+        self.assertEqual(self.notes, [])
+
+
+class Shape(unittest.TestCase):
+    """<summary>LOOK-SHAPE: Comic Burst, Hearts and Planes as one whole see through shape behind a focused Home menu tile or poster, larger than it.</summary>"""
+
+    NAMES = ("burst", "hearts", "planes")
+
+    @staticmethod
+    def block(name):
+        """
+        <summary>One include of Includes.xml as text.</summary>
+        <param name="name">The include's name.</param>
+        <returns>Its text, up to its closing tag.</returns>
+        """
+        with open(os.path.join(XML, "Includes.xml"), encoding="utf-8") as f:
+            t = f.read()
+        s = t.index('<include name="%s">' % name)
+        return t[s:t.index("\t</include>", s)]
+
+    def test_art(self):
+        """<summary>Six pictures, each preset tall and wide, with no metadata: clear corners, a solid ink edge and an inside that is see through but not clear.</summary>"""
+        from PIL import Image
+        import build_selector_art as art
+        for name in self.NAMES:
+            for aspect, size in (("tall", art.SHAPE_TALL), ("wide", art.SHAPE_WIDE)):
+                f = "shape_%s_%s.png" % (name, aspect)
+                im = Image.open(os.path.join(SKIN, "media", "selector", f))
+                self.assertEqual((im.size, im.mode, im.info), (size, "RGBA", {}), f)
+                alpha = im.getchannel("A")
+                self.assertEqual(alpha.getpixel((0, 0)), 0, f)
+                self.assertEqual(alpha.getpixel((size[0] - 1, size[1] - 1)), 0, f)
+                self.assertEqual(alpha.getextrema(), (0, 255), f)
+                # The inside: a point every shape covers, clear of the band.
+                self.assertEqual(alpha.getpixel((size[0] // 2, int(size[1] * 0.62))), art.SHAPE_ALPHA, f)
+        self.assertTrue(100 <= art.SHAPE_ALPHA <= 180)
+
+    def test_names(self):
+        """<summary>Each kind's name variable follows its own row and falls back to burst, which also covers Theme's Choice.</summary>"""
+        variables = {v.get("name"): [(x.get("condition"), x.text) for x in v.findall("value")] for v in root("Includes.xml").iter("variable")}
+        for kind, key in (("Gallery", "look_selector"), ("Main", "look_sel_main")):
+            self.assertEqual(variables[kind + "ShapeName"], [
+                ("String.IsEqual(Skin.String(%s),hearts)" % key, "hearts"),
+                ("String.IsEqual(Skin.String(%s),planes)" % key, "planes"),
+                (None, "burst")], kind)
+
+    def test_back_include(self):
+        """<summary>SelectorBack draws the shape by default, on the preset's condition, zoomed about its centre by the caller's figure and popping in unless Reduce Motion.</summary>"""
+        blk = self.block("SelectorBack")
+        for part in ('<param name="shape" default="true"/>', '<param name="aspect" default="tall"/>', '<param name="zoom" default="170"/>',
+                     "<texture>selector/shape_$VAR[GalleryShapeName]_$PARAM[aspect].png</texture>",
+                     "<visible>[$PARAM[visible]] + [$PARAM[preset]] + [$PARAM[shape]]</visible>",
+                     '<animation effect="zoom" end="$PARAM[zoom]" center="auto" time="0" condition="true">Conditional</animation>',
+                     '<animation effect="zoom" start="60" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Focus</animation>'):
+            self.assertIn(part, blk)
+
+    def test_outline(self):
+        """<summary>LOOK-SHAPE-OUTLINE: SelectorBack draws the plain accent outline over the shape, on the shape's own condition, not zoomed, and before Your Own Picture.</summary>"""
+        blk = self.block("SelectorBack")
+        shape = blk.index("selector/shape_$VAR[GalleryShapeName]")
+        line = blk.index('<texture colordiffuse="$VAR[AccentColor]" border="20">selector_tile.png</texture>')
+        own = blk.index("$INFO[Skin.String(look_selector_file)]")
+        self.assertLess(shape, line)
+        self.assertLess(line, own)
+        ctl = blk[line:blk.index("</control>", line)]
+        self.assertIn("<visible>[$PARAM[visible]] + [$PARAM[preset]] + [$PARAM[shape]]</visible>", ctl)
+        self.assertNotIn("<animation", ctl)
+
+    def test_callers(self):
+        """<summary>Every list row turns the shape off and every poster or thumbnail leaves it on; a zoom is one figure or across,down, never smaller than the item, and wide art goes with a wide item.</summary>"""
+        import glob
+        import re
+        rows = shapes = 0
+        for path in glob.glob(os.path.join(XML, "*.xml")):
+            for call in re.findall(r'<include content="SelectorBack">(.*?)</include>', open(path, encoding="utf-8").read()):
+                where = (os.path.basename(path), call[:80])
+                if "ListPreset" in call:
+                    self.assertIn('<param name="shape" value="false"/>', call, where)
+                    rows += 1
+                    continue
+                self.assertNotIn('name="shape"', call, where)
+                shapes += 1
+                zoom = re.search(r'name="zoom" value="([^"]*)"', call)
+                if zoom and zoom.group(1) == "$PARAM[sel_zoom]":
+                    # GalleryFocusedBody hands its callers' figure down; test_gallery_zoom checks those.
+                    continue
+                for figure in (zoom.group(1).split(",") if zoom else ["170"]):
+                    self.assertGreaterEqual(int(figure), 100, where)
+                size = dict(re.findall(r'name="(width|height)" value="(\d+)"', call))
+                if len(size) == 2:
+                    wide = int(size["width"]) > int(size["height"])
+                    self.assertEqual('name="aspect" value="wide"' in call, wide, where)
+        self.assertGreater(rows, 0)
+        self.assertGreater(shapes, 0)
+
+    def test_gallery_zoom(self):
+        """<summary>GalleryFocusedBody hands sel_zoom, 230 unless told, to its SelectorBack; only the two single row views, Showcase and Fanart Strip, pass one, sideways only.</summary>"""
+        import re
+        blk = self.block("GalleryFocusedBody")
+        self.assertIn('<param name="sel_zoom" default="230"/>', blk)
+        self.assertIn('<param name="zoom" value="$PARAM[sel_zoom]"/></include>', blk)
+        with open(os.path.join(XML, "MyVideoNav.xml"), encoding="utf-8") as f:
+            nav = f.read()
+        calls = re.findall(r'<include content="GalleryFocusedBody">(.*?)</include>', nav, re.S)
+        passed = [re.search(r'name="tile_w" value="(\d+)"', c).group(1) for c in calls if 'name="sel_zoom"' in c]
+        self.assertEqual(sorted(passed), ["178", "408"])
+        self.assertEqual(nav.count('<param name="sel_zoom" value="190,100"/>'), 2)
+
+    def test_landscape_caption(self):
+        """<summary>The focused Landscape Wall tile puts a dark strip behind its caption, on a preset only, drawn before the caption and after the tile's picture.</summary>"""
+        with open(os.path.join(XML, "MyVideoNav.xml"), encoding="utf-8") as f:
+            nav = f.read()
+        s = nav.index('<focusedlayout height="310" width="465">')
+        body = nav[s:nav.index("</focusedlayout>", s)]
+        strip = body.index('<texture colordiffuse="D8000000">white.png</texture>')
+        self.assertIn("<visible>$EXP[GalleryPreset]</visible>", body[strip:strip + 120])
+        self.assertLess(body.index("$VAR[ItemLandscapeArt]"), strip)
+        self.assertLess(strip, body.index("$INFO[ListItem.Label]"))
+
+    def test_home_menu(self):
+        """<summary>The flash slot draws the Main Menu shape as wide as the flash, twice the tile's height and centred on it, on a preset only, popping up unless Reduce Motion.</summary>"""
+        blk = self.block("HomeTileFlash")
+        s = blk.index("selector/shape_$VAR[MainShapeName]_wide.png")
+        ctl = blk[blk.rindex('<control type="image">', 0, s):blk.index("</control>", s)]
+        for part in ("<left>$PARAM[flash_left]</left>", "<top>20</top>", "<width>$PARAM[flash_width]</width>", "<height>240</height>",
+                     "<aspectratio>stretch</aspectratio>",
+                     "<visible>Control.HasFocus($PARAM[id]) + $EXP[MainPreset]</visible>",
+                     'condition="!Skin.HasSetting(reduce_motion)">Visible</animation>'):
+            self.assertIn(part, ctl)
+        # The tile band is 80 to 200 of the slot's 300, so 20 to 260 is centred on it.
+        self.assertEqual((20 + 260) / 2, (80 + 200) / 2)
 
 
 if __name__ == "__main__":

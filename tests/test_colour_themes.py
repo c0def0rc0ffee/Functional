@@ -87,7 +87,8 @@ def _stub_kodi():
     xbmc.Player = type("Player", (), {"isPlaying": lambda self: False})
     xbmcgui = types.ModuleType("xbmcgui")
     xbmcgui.Window = _Window
-    xbmcgui.Dialog = type("Dialog", (), {})
+    # LOOK-NOTICE: a colour pick changed with Skin Settings closed raises a notice
+    xbmcgui.Dialog = type("Dialog", (), {"notification": lambda self, *a, **k: None})
     xbmcgui.NOTIFICATION_INFO, xbmcgui.NOTIFICATION_WARNING, xbmcgui.NOTIFICATION_ERROR = (
         "info", "warning", "error")
     xbmcgui.INPUT_ALPHANUM = 0
@@ -156,6 +157,7 @@ def _run(service, h, current, colour_theme, theme="", when=(2026, 6, 15, 20, 0),
     h._theme_colours_ok = None
     h._theme_colours_at = 0.0
     h._theme_reload_at = None  # LOOK-RELOAD: each case starts with the reload gap free
+    h._look_seen = None  # LOOK-NOTICE: each case is a fresh start, not a change the user made
 
     def jsonrpc(method, params=None):
         """<summary>Stand in for Kodi's JSON-RPC: records the call and answers with the current colour file.</summary>"""

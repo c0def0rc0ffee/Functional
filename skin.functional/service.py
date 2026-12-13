@@ -61,7 +61,7 @@ update_home_bg()
         home_bg_watched       e.g. "Last watched 12/09/2026", empty when
                               the item has never been played
         home_bg_title, home_bg_year, home_bg_dbtype, home_bg_dbid,
-        home_bg_file, home_bg_thumb, home_bg_duration
+        home_bg_file, home_bg_thumb, home_bg_duration, home_bg_logo
                               the library item behind the picture, empty
                               for a folder picture; the Add To List button
                               on the caption copies them into list_item_*
@@ -3009,8 +3009,10 @@ class FunctionalHelper(xbmc.Monitor):
     # Fields of a slideshow item published beside the picture as
     # home_bg_<name>, in this order. dbtype is "movie" or "tvshow" for a
     # library picture and empty for one from a folder.
+    # BG-LOGO, 12/12/2026: "logo" is the item's clearlogo, which the caption
+    # shows in place of its text when Caption Style is Logo.
     BG_ITEM_PROPS = ("title", "year", "dbtype", "dbid", "file", "thumb",
-                     "duration")
+                     "duration", "logo")
     # BG-FOLLOW: the tile kinds whose focus turns the background to fanart
     # of their own kind (roadmap item 36), and Home's tile button ids by
     # slot. HomeMenu draws each slot three times, one per row width (220,
@@ -3166,6 +3168,11 @@ class FunctionalHelper(xbmc.Monitor):
         self._wall_thread = None         # the sampling thread, one at a time
         self._wall_cache = {}            # picture -> accent, at most WALL_CACHE_MAX
         self._wall_failed = {}           # picture -> monotonic time of a failed read
+        # BG-BLUR (12/12/2026): see update_bg_blur
+        self._blur_thread = None         # the blurring thread, one at a time
+        self._blur_done = set()          # blurred files made or found this run
+        self._blur_failed = {}           # (picture, level) -> monotonic time of a failed blur
+        self._blur_no_pil = False        # the missing Pillow module already logged
         # Scheduled-background state (see update_bg_schedule)
         self._sched_applied = 0      # slot currently copied into the live keys (0 = none)
         self._sched_edit_last = None  # bg_edit_slot value we last synced with
@@ -3314,6 +3321,10 @@ class FunctionalHelper(xbmc.Monitor):
         # this box's library since the last load, see _lists_check_all
         self._lists_checked = False
         self._lists_sel_pub = None   # selection the right column currently shows
+        # LISTS-TIMES: the minute (epoch // 60) the shown finish times were
+        # counted from, None while none are shown; update_lists redraws
+        # them when the clock moves on, see _list_item_times
+        self._lists_times_minute = None
         # SLOT-LEAK: at the maximum, see _fav_slots_used
         self._lists_slots_used = self.LISTS_MAX   # Lists.N.* slots to clear past; starts at the maximum (SLOT-LEAK)
         # Remove Watched (see _lists_track_playback, _lists_drain_watched)
@@ -5509,6 +5520,9 @@ class FunctionalHelper(xbmc.Monitor):
         win = _home_window()
         if win.getProperty("home_bg_fanart") != fanart:
             win.setProperty("home_bg_fanart", fanart)
+            # BG-BLUR: the blurred copy belongs to the old picture; the new
+            # one shows sharp until update_bg_blur has its copy ready.
+            win.clearProperty("home_bg_blur")
         if win.getProperty("home_bg_label") != label:
             win.setProperty("home_bg_label", label)
         if win.getProperty("home_bg_watched") != watched:
@@ -7445,6 +7459,8 @@ class FunctionalHelper(xbmc.Monitor):
         the dialog opens on LIST_FILL_DEFAULT, and it is clamped because
         _parse_hhmm tops out at 23:59. "autoremove" is the per list Remove
         Watched switch; a file written before it existed reads as off.
+        "times" is the per list Show Finish Times switch (LISTS-TIMES),
+        read as off when missing in the same way.
         "radarr" marks the one list whose films Remove from Radarr acts on,
         see _radarr_pick_list; it also reads as off when missing, and only
         the first list carrying it keeps it. "seq" is the list's creation
@@ -7500,6 +7516,8 @@ class FunctionalHelper(xbmc.Monitor):
                           "items": [it for it in items if it],
                           "fill": min(max(fill, 0), 23 * 60 + 59),
                           "autoremove": bool(entry.get("autoremove")),
+                          # LISTS-TIMES: the per list Show Finish Times switch.
+                          "times": bool(entry.get("times")),
                           "radarr": radarr,
                           "seq": seq})
         # Unnumbered lists (an older file) follow the numbered ones in file
@@ -7611,7 +7629,8 @@ class FunctionalHelper(xbmc.Monitor):
                     # Its number on the other box means nothing here: an
                     # imported list is new to this box, so it sorts newest.
                     target = {"name": entry["name"], "items": [], "fill": entry["fill"],
-                              "autoremove": entry["autoremove"], "radarr": False,
+                              "autoremove": entry["autoremove"],
+                              "times": entry["times"], "radarr": False,
                               "seq": self._lists_next_seq(lists)}
                     lists.append(target)
                     new_lists += 1
@@ -8054,6 +8073,52 @@ class FunctionalHelper(xbmc.Monitor):
             bits.append(cls._fmt_secs(it["duration"]))
         return " · ".join(bits)
 
+    @staticmethod
+    def _list_item_times(items, start):
+        """
+        <summary>
+        LISTS-TIMES: when each item would start and finish if the list were
+        played in order from start, e.g. "15:00 to 17:33".
+        </summary>
+        <param name="items">The list's item records, in list order.</param>
+        <param name="start">Epoch seconds the first item starts at, normally now.</param>
+        <returns>One string per item: its times, "Length unknown" for the
+        first item with no length, and "" for every item after that one.</returns>
+        <remarks>
+        Each item counts at its full stored length; a resume point is not
+        taken off, so an item part watched shows a later finish than it
+        will really have. A whole show or season counts as one block of
+        all its episodes. Once an item's length is unknown (a stream, a
+        plugin item, a song with no duration) every later time would be a
+        guess, so they are left blank rather than shown wrong. A time on a
+        later day than start carries the short day name (Kodi's own
+        strings 41 to 47, Mon to Sun) so 02:10 tomorrow is not read as
+        02:10 today.
+        </remarks>
+        """
+        today = time.localtime(start)[:3]
+
+        def clock(when):
+            """<summary>"17:33", or "Sat 02:10" when not on start's day.</summary>"""
+            t = time.localtime(when)
+            text = time.strftime("%H:%M", t)
+            if t[:3] != today:
+                text = _L(41 + t.tm_wday) + " " + text
+            return text
+
+        out, at, known = [], start, True
+        for it in items:
+            secs = it.get("duration") or 0
+            if not known:
+                out.append("")
+            elif secs <= 0:
+                known = False
+                out.append(_L(32180))
+            else:
+                out.append(_L(32179) % (clock(at), clock(at + secs)))
+                at += secs
+        return out
+
     def _lists_publish(self):
         """<summary>Push the list of lists into Lists.N.* Home properties
         for the left column, and refresh the selected list's items.</summary>
@@ -8150,13 +8215,25 @@ class FunctionalHelper(xbmc.Monitor):
         # gains Remove from Radarr.
         win.setProperty("Lists.Sel.Radarr",
                         "1" if lst and lst.get("radarr") else "")
+        # LISTS-TIMES: On / Off for the Show Finish Times row, and the times
+        # themselves on the end of each item's second line while it is on.
+        win.setProperty("Lists.Sel.Times",
+                        (_L(31503) if lst.get("times") else _L(31504))
+                        if lst else "")
+        now = time.time()
+        times = (self._list_item_times(items, now)
+                 if lst and lst.get("times") else [])
+        self._lists_times_minute = (int(now // 60) if times else None)
         used_before = self._list_item_slots_used
         for i in range(max(len(items), used_before)):
             n = i + 1
             if i < len(items):
                 it = items[i]
+                sub = self._list_item_sub(it)
+                if times and times[i]:
+                    sub = (sub + " · " if sub else "") + times[i]
                 win.setProperty("LI.%d.Label" % n, it["label"])
-                win.setProperty("LI.%d.Sub" % n, self._list_item_sub(it))
+                win.setProperty("LI.%d.Sub" % n, sub)
                 win.setProperty("LI.%d.Thumb" % n, it["thumb"])
                 win.setProperty("LI.%d.Kind" % n, it["kind"])
             else:
@@ -8172,7 +8249,8 @@ class FunctionalHelper(xbmc.Monitor):
         <remarks>Commands: add_last, add_pick (item in list_item_* Home
         properties); new, rename, delete, port, port_shuffle, port_time
         (act on the selected list); autoremove (flip the selected list's
-        Remove Watched switch); radarr_remove (send the selected list's
+        Remove Watched switch); times (flip its Show Finish Times switch,
+        LISTS-TIMES); radarr_remove (send the selected list's
         films to Radarr to be removed) and the Radarr settings page's
         radarr_url, radarr_key, radarr_list, radarr_dryrun, radarr_test and
         radarr_log; item:N (action menu for row N of the
@@ -8221,6 +8299,11 @@ class FunctionalHelper(xbmc.Monitor):
         # right column with that one for a tick.
         if sel and not hold:
             self._lists_sel = sel
+        # LISTS-TIMES: the finish times count from now, so they are redrawn
+        # as the minute turns while the screen is open.
+        if (self._lists_times_minute is not None
+                and int(time.time() // 60) != self._lists_times_minute):
+            self._lists_sel_pub = None
         if self._lists_sel != self._lists_sel_pub:
             self._list_items_publish(self._lists_sel)
 
@@ -8265,6 +8348,8 @@ class FunctionalHelper(xbmc.Monitor):
             self._lists_port_time()
         elif cmd == "autoremove":
             self._lists_toggle_autoremove()
+        elif cmd == "times":
+            self._lists_toggle_times()
         elif cmd == "radarr_remove":
             self._radarr_remove_list()
         elif cmd == "radarr_url":
@@ -8382,7 +8467,7 @@ class FunctionalHelper(xbmc.Monitor):
             else:
                 self._lists.append({"name": name, "items": list(items or []),
                                     "fill": 0, "autoremove": False,
-                                    "radarr": False,
+                                    "times": False, "radarr": False,
                                     "seq": self._lists_next_seq(self._lists)})
                 idx = len(self._lists)
                 self._lists_last = name
@@ -9183,6 +9268,21 @@ class FunctionalHelper(xbmc.Monitor):
         self._lists_save()
         _dlog("list %s: remove watched %s" % (lst["name"], "on" if on else "off"))
         self._lists_notify((_L(31506) if on else _L(31507)) % lst["name"])
+
+    def _lists_toggle_times(self):
+        """<summary>LISTS-TIMES: flip Show Finish Times on the selected
+        list, saved with the list like Remove Watched.</summary>
+        <remarks>No toast: the row's On / Off and the times on the items
+        change in place, which says it plainly. _lists_save republishes the
+        right column, which is what draws or clears the times.</remarks>"""
+        idx, lst = self._lists_selected()
+        if not lst:
+            return
+        with self._lists_lock:
+            lst["times"] = not lst.get("times")
+            on = lst["times"]
+        self._lists_save()
+        _dlog("list %s: finish times %s" % (lst["name"], "on" if on else "off"))
 
     def _lists_on_update(self, data):
         """
@@ -13793,6 +13893,10 @@ class FunctionalHelper(xbmc.Monitor):
             "secret_state": lambda: {"radarr_key": bool(self._radarr_config().get("key"))},
             "radarr_test": lambda: self._radarr_check(self.WEB_RADARR_TIMEOUT),
             "export_lists": self._web_export_lists,
+            # WEB-LISTS: Manage Lists, through the same checks and locks as
+            # the JellyStat dashboard's writes (lists_api.py).
+            "lists_view": lambda: lists_api.phone_view(self),
+            "lists_change": lambda change: lists_api.phone_change(self, change),
             "blocked": lambda: bool(xbmc.getCondVisibility(self.WEB_PROFILE_GUARD)),
         }
 
@@ -14161,6 +14265,136 @@ class FunctionalHelper(xbmc.Monitor):
 
     WALL_READ_MAX = 12 * 1024 * 1024
 
+    # BG-BLUR (12/12/2026): Blur on the Background page. Kodi 21 cannot blur
+    # a picture in the skin, so update_bg_blur makes a blurred copy with
+    # Pillow (script.module.pil, the optional dependency Wallpaper accent
+    # already uses) and publishes its path as home_bg_blur, which
+    # SkinBackground draws over the sharp picture. Each level is a Gaussian
+    # radius at BLUR_SIZE; Kodi scales the copy up to the screen, which
+    # softens it further, so the radii are small.
+    BLUR_LEVELS = {"light": 4, "medium": 8, "heavy": 14, "max": 24}
+    BLUR_SIZE = (640, 360)
+    BLUR_DIR = "special://profile/addon_data/skin.functional/blur/"
+    BLUR_RETRY_SECS = 300.0
+
+    @classmethod
+    def _blur_path(cls, source, level):
+        """
+        <summary>BG-BLUR: where the blurred copy of one picture at one level lives.</summary>
+        <param name="source">The picture as the skin names it.</param>
+        <param name="level">A key of BLUR_LEVELS.</param>
+        <returns>A special:// path under BLUR_DIR, named by a hash of the
+        picture and the level, so a picture and level always map to the same
+        file and two pictures never share one.</returns>
+        """
+        digest = hashlib.sha1(source.encode("utf-8")).hexdigest()[:20]
+        return "{0}{1}_{2}.jpg".format(cls.BLUR_DIR, digest, level)
+
+    def update_bg_blur(self):
+        """
+        <summary>
+        BG-BLUR: keep home_bg_blur on Home pointing at a blurred copy of the
+        background picture on show, at the strength Skin.String(bg_blur) picks.
+        </summary>
+        <remarks>
+        Slow tick. Blur Off, no picture, or no copy yet: the property is
+        cleared and the picture shows sharp. A copy made or found once this
+        run is remembered, so the file is looked for at most once per
+        picture and level; otherwise one worker thread at a time makes it,
+        and a failed one is not tried again for BLUR_RETRY_SECS. Without
+        Pillow nothing is blurred and that is logged once; the row's help
+        says so. The picture is the slideshow's home_bg_fanart, or in Image
+        mode the chosen picture, the same source Wallpaper accent samples.
+        Whether the copy shows all the time or only while decluttered is the
+        XML's choice (Blur Only While Decluttered). Copies are never removed:
+        BLUR_SIZE JPEGs of blurred pictures are small, and removing them is
+        left for Rob to decide (12/12/2026).
+        </remarks>
+        """
+        level = xbmc.getInfoLabel("Skin.String(bg_blur)").strip()
+        source = _home_window().getProperty("home_bg_fanart").strip()
+        if not source and xbmc.getInfoLabel("Skin.String(bg_mode)") == "image":
+            source = xbmc.getInfoLabel("Skin.String(home_background)").strip()
+        if level not in self.BLUR_LEVELS or not source:
+            self._theme_prop("home_bg_blur", "")
+            return
+        path = self._blur_path(source, level)
+        done = getattr(self, "_blur_done", None)
+        if done is None:
+            done = self._blur_done = set()
+        if path in done:
+            # every tick: a skin reload drops Home properties; _theme_prop writes only on a change
+            self._theme_prop("home_bg_blur", path)
+            return
+        self._theme_prop("home_bg_blur", "")
+        thread = getattr(self, "_blur_thread", None)
+        if thread is not None and thread.is_alive():
+            return
+        if xbmcvfs.exists(path):
+            done.add(path)
+            self._theme_prop("home_bg_blur", path)
+            return
+        failed = getattr(self, "_blur_failed", None)
+        if failed is None:
+            failed = self._blur_failed = {}
+        if time.monotonic() - failed.get((source, level), -self.BLUR_RETRY_SECS) < self.BLUR_RETRY_SECS:
+            return
+        try:
+            from PIL import Image  # noqa: F401  (the optional dependency)
+        except ImportError:
+            if not getattr(self, "_blur_no_pil", False):
+                self._blur_no_pil = True
+                _dlog("background blur: {0} is not installed, the background stays sharp".format(self.WALL_ADDON))
+            return
+        self._blur_thread = threading.Thread(
+            target=self._blur_worker, args=(source, level, path), name="functional-blur", daemon=True)
+        self._blur_thread.start()
+
+    def _blur_worker(self, source, level, path):
+        """
+        <summary>BG-BLUR thread body: read, shrink, blur and save one picture.</summary>
+        <param name="source">The picture as the skin names it.</param>
+        <param name="level">A key of BLUR_LEVELS.</param>
+        <param name="path">Where the copy goes, from _blur_path.</param>
+        <remarks>
+        Reads through _wall_read, so Kodi's own cached copy is used when it
+        has one. Shrinks to cover BLUR_SIZE before blurring, which keeps the
+        work small on a slow box; a JPEG decodes small through draft, and
+        anything else larger than WALL_PIXELS_MAX is refused rather than held
+        in memory whole. Written to a part file and renamed, so the skin
+        never draws a half written copy. Success adds the path to
+        _blur_done and the next tick publishes it; a failure of any kind is
+        logged and timed in _blur_failed, never raised.
+        </remarks>
+        """
+        try:
+            data = self._wall_read(source)
+            if not data:
+                raise ValueError("picture could not be read")
+            from PIL import Image, ImageFilter
+            width, height = self.BLUR_SIZE
+            with Image.open(io.BytesIO(data)) as img:
+                if img.format != "JPEG" and img.size[0] * img.size[1] > self.WALL_PIXELS_MAX:
+                    raise ValueError("picture too large to blur")
+                img.draft("RGB", (width * 2, height * 2))
+                pic = img.convert("RGB")
+            scale = max(float(width) / pic.size[0], float(height) / pic.size[1])
+            pic = pic.resize((max(1, int(round(pic.size[0] * scale))),
+                              max(1, int(round(pic.size[1] * scale)))))
+            pic = pic.filter(ImageFilter.GaussianBlur(self.BLUR_LEVELS[level]))
+            real = xbmcvfs.translatePath(path)
+            folder = os.path.dirname(real)
+            if not os.path.isdir(folder):
+                os.makedirs(folder)
+            part = real + ".part"
+            pic.save(part, "JPEG", quality=80)
+            os.replace(part, real)
+            self._blur_done.add(path)
+            _dlog("background blur: made a {0} copy of {1}".format(level, _wall_short(source)))
+        except Exception as exc:  # noqa: BLE001
+            self._blur_failed[(source, level)] = time.monotonic()
+            _dlog("background blur: could not blur {0}: {1}".format(_wall_short(source), exc), xbmc.LOGWARNING)
+
     # THEME-SEASON. Seasonal themes: see update_theme.
     THEME_NAMES = ("halloween", "devilsnight", "christmas", "christmaseve")
     HALLOWEEN_THEMES = ("halloween", "devilsnight")
@@ -14200,6 +14434,10 @@ class FunctionalHelper(xbmc.Monitor):
     # the test Kodi 08/12/2026), so those names count as ours for both and
     # are put right on the following rounds.
     THEME_RELOAD_GAP = 12.0
+    # LOOK-NOTICE (12/12/2026): seconds the first reload after leaving Skin
+    # Settings is held back, so the "applying your new look" notice can be
+    # read before the screen reloads under it.
+    LOOK_NOTICE_HOLD = 5.0
     LOOK_FONTS = {"noto": "Noto", "comic": "Comic"}
     LOOK_SIZES = {"smaller": "Smaller", "normal": "Normal", "larger": "Larger", "largest": "Largest"}
     LOOK_FONTSET_DEFAULT = "Default"
@@ -14298,7 +14536,7 @@ class FunctionalHelper(xbmc.Monitor):
             selector = cls.LOOKS.get(look, cls.LOOKS[""])["selector"]
         return selector if selector in cls.LOOK_SKINTHEMES else cls.LOOK_SKINTHEME_DEFAULT
 
-    def _look_update(self, colours):
+    def _look_update(self, colours, picks=()):
         """
         <summary>
         LOOK-FONT: publish the theme in force as look_name on Home and bring
@@ -14307,6 +14545,9 @@ class FunctionalHelper(xbmc.Monitor):
         row (LOOK-SELECTOR, LOOK-SPLIT), and Kodi's colour set in step with the season.
         </summary>
         <param name="colours">The colour set update_theme worked out.</param>
+        <param name="picks">LOOK-NOTICE: the seasonal and colour picks from
+        update_theme, so _look_notice can tell a change the user made from
+        one the calendar made.</param>
         <remarks>Called from update_theme on the slow tick, after the
         colours, so a theme that changes both costs two skin reloads (seen
         on the test Kodi 08/12/2026), never a loop. LOOK-RELOAD: the
@@ -14319,13 +14560,79 @@ class FunctionalHelper(xbmc.Monitor):
         if look not in self.LOOKS:
             look = ""
         self._theme_prop("look_name", look)
-        self._theme_skintheme(self._look_skintheme(
-            look, xbmc.getInfoLabel("Skin.String(look_sel_sub)").strip()))
+        sel_sub = xbmc.getInfoLabel("Skin.String(look_sel_sub)").strip()
+        font = xbmc.getInfoLabel("Skin.String(look_font)").strip()
+        size = xbmc.getInfoLabel("Skin.String(look_size)").strip()
+        skintheme = self._look_skintheme(look, sel_sub)
+        fontset = self._look_fontset(look, font, size)
+        # LOOK-NOTICE: before the writers, so it can hold the first reload back.
+        self._look_notice((skintheme, colours, fontset),
+                          tuple(picks) + (look, sel_sub, font, size))
+        self._theme_skintheme(skintheme)
         self._theme_colours(colours)
-        self._theme_font(self._look_fontset(
-            look,
-            xbmc.getInfoLabel("Skin.String(look_font)").strip(),
-            xbmc.getInfoLabel("Skin.String(look_size)").strip()))
+        self._theme_font(fontset)
+
+    def _look_notice(self, want, picks):
+        """
+        <summary>
+        LOOK-NOTICE: tell the user, with a Kodi notification, that a new look
+        is on its way when they leave Skin Settings, and again once it is in place.
+        </summary>
+        <param name="want">(texture theme, colour set, font set) the writers are asked for.</param>
+        <param name="picks">Everything the user can pick that feeds want.</param>
+        <remarks>
+        Asked for 12/12/2026: Skin Settings says changes apply immediately,
+        but a theme, font, text size, Sub Menu selector or colour change
+        waits until Skin Settings closes and then reloads the skin up to
+        three times, THEME_RELOAD_GAP apart. A notice is due only when want
+        and picks both changed, so a season starting by itself stays quiet,
+        and none on the first round after a start. Nothing is said while
+        Skin Settings is open. On leaving, if any writer still has to
+        write, the first notice goes up and the first reload is held back
+        LOOK_NOTICE_HOLD seconds through the shared LOOK-RELOAD clock, so
+        the notice is read before the screen reloads under it; with media
+        playing it says the look applies when playback stops, because the
+        writers wait for that. The second notice waits until all three
+        writers have confirmed Kodi's settings and THEME_RELOAD_GAP has
+        passed since the last reload write, so it never lands mid reload,
+        which is when Kodi 21.3 has crashed. A change put back before
+        leaving says nothing. State is read with getattr, so a helper the
+        tests build without __init__ starts quiet.
+        </remarks>
+        """
+        now = time.monotonic()
+        seen = getattr(self, "_look_seen", None)
+        self._look_seen = (want, picks)
+        if seen is None:
+            return
+        if want != seen[0] and picks != seen[1]:
+            self._look_pending = True
+        if not getattr(self, "_look_pending", False):
+            return
+        if xbmc.getCondVisibility("Window.IsActive(skinsettings)"):
+            return
+        settled = (getattr(self, "_theme_skin_ok", None), getattr(self, "_theme_colours_ok", None),
+                   getattr(self, "_theme_font_ok", None)) == tuple(want)
+        last = getattr(self, "_theme_reload_at", None)
+        if not getattr(self, "_look_told", False):
+            if settled:
+                self._look_pending = False
+                return
+            self._look_told = True
+            playing = xbmc.getCondVisibility("Player.HasMedia")
+            _dlog("theme: new look on its way, notice shown")
+            xbmcgui.Dialog().notification(
+                _L(31000), _L(32183 if playing else 32182), xbmcgui.NOTIFICATION_INFO, 8000)
+            hold = now - self.THEME_RELOAD_GAP + self.LOOK_NOTICE_HOLD
+            if last is None or last < hold:
+                self._theme_reload_at = hold
+            return
+        if settled and (last is None or now - last >= self.THEME_RELOAD_GAP):
+            self._look_pending = False
+            self._look_told = False
+            _dlog("theme: new look in place, notice shown")
+            xbmcgui.Dialog().notification(
+                _L(31000), _L(32184), xbmcgui.NOTIFICATION_INFO, 5000)
 
     def _theme_font(self, fontset):
         """
@@ -14534,7 +14841,12 @@ class FunctionalHelper(xbmc.Monitor):
             colours = self.THEME_COLOURS.get(want, self.THEME_COLOURS_DEFAULT)
         else:
             colours = colour_pick or self.THEME_COLOURS_DEFAULT
-        self._look_update(colours)
+        # LOOK-NOTICE: the user's picks, so a change the calendar makes by
+        # itself (a season starting) reloads quietly, without a notice.
+        picks = (manual, colour_pick,
+                 xbmc.getCondVisibility("Skin.HasSetting(theme_seasonal_off)"),
+                 xbmc.getCondVisibility("Skin.HasSetting(theme_christmas_off)"))
+        self._look_update(colours, picks)
         self._theme_motion(want)
 
     def _theme_intro_check(self, seasonal, manual):
@@ -15732,7 +16044,8 @@ class FunctionalHelper(xbmc.Monitor):
         becomes the item's dbtype, the value the Add To List button stores
         as list_item_dbtype. A show's year is left out of the caption.</param>
         <returns>Dicts with fanart, label, watched and the BG_ITEM_PROPS
-        fields; duration is the runtime in seconds, thumb the poster.</returns>
+        fields; duration is the runtime in seconds, thumb the poster, logo
+        the clearlogo or empty (BG-LOGO).</returns>
         """
         items = []
         for row in rows:
@@ -15753,6 +16066,8 @@ class FunctionalHelper(xbmc.Monitor):
                 "file": row.get("file", "") or "",
                 "thumb": art.get("poster") or art.get("thumb") or "",
                 "duration": row.get("runtime", 0) or 0,
+                # BG-LOGO: the film's or show's clearlogo, empty without one
+                "logo": art.get("clearlogo") or "",
             })
         return items
 
@@ -16425,6 +16740,8 @@ def run():
         helper.update_theme,
         # WALLPAPER-ACCENT: once a second, a sample only when the picture changes.
         helper.update_wallpaper_accent,
+        # BG-BLUR: once a second, a blurred copy only when the picture changes.
+        helper.update_bg_blur,
         # PHONE-KEYBOARD: once a second, the page server follows its switch.
         helper.update_phone_keyboard,
         # Once a second: the greeting's part of day, published on the change.

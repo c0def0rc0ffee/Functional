@@ -33,7 +33,7 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="80" width="1800">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1800"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1800"/><param name="height" value="80"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>

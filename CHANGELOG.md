@@ -13,6 +13,26 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- Changed: Comic Burst, Hearts and Planes on the Main Menu and Library
+  Gallery selectors are now one whole shape, a burst, a heart or an
+  aeroplane, drawn behind the focused tile or poster and larger than it,
+  so it reaches over the items either side. The shape is see through:
+  what it covers shows dimly and the focused tile or poster on top stays
+  at full strength. On a single row of posters (the Home rows, Showcase,
+  Fanart Strip, cast and bookmarks) it grows sideways only. A thin
+  outline in the accent colour marks the focused item itself. The Sub Menu
+  and Library List selectors keep their framed presets.
+- New: Show Finish Times in a list's List Options. Switched on for that
+  list, each item shows when it would start and finish if the list were
+  played in order from now, kept up to date as the clock moves on, with
+  the day named once it runs past midnight. An item with no known length
+  says so, and the items after it show no times.
+- New: Manage Lists on the Settings From a Browser page. From a phone you
+  can rename lists, make a new empty one, switch Remove Watched and Show
+  Finish Times, set the Port by Time length, choose the order lists are
+  kept in, and move items up, down, to another list or off a list.
+  Adding items and removing a whole list stay on the TV. A change made on
+  the TV meanwhile is never overwritten: the page reads the lists again.
 - New: a background drawn from your own lists. Slideshow: From Lists
   joins the Background mode, after By Genre. Wallpaper Lists ticks
   one or more of the skin's lists, the Watchlist included, and pools

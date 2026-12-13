@@ -845,6 +845,19 @@
 		<value condition="!String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
+	<!-- BG-LOGO, 12/12/2026: <summary>true while the background caption
+	     shows the item's clearlogo instead of its text: Caption Shows Logo
+	     is on and service.py published a logo for the picture on screen.
+	     With no logo the caption keeps its text.</summary> -->
+	<expression name="bg_caption_logo_on">Skin.HasSetting(bg_caption_logo) + !String.IsEmpty(Window(home).Property(home_bg_logo))</expression>
+	<!-- <summary>BG-BLUR: the label of the Blur row.</summary> -->
+	<variable name="BgBlurLabel">
+		<value condition="String.IsEqual(Skin.String(bg_blur),light)">$LOCALIZE[32199]</value>
+		<value condition="String.IsEqual(Skin.String(bg_blur),medium)">$LOCALIZE[32200]</value>
+		<value condition="String.IsEqual(Skin.String(bg_blur),heavy)">$LOCALIZE[32201]</value>
+		<value condition="String.IsEqual(Skin.String(bg_blur),max)">$LOCALIZE[32202]</value>
+		<value>$LOCALIZE[31103]</value>
+	</variable>
 	<variable name="BgCaptionText">
 		<value condition="!String.IsEmpty(Skin.String(bg_lastplayed)) + !String.IsEmpty(Window(home).Property(home_bg_watched))">$INFO[Window(home).Property(home_bg_label)]  ·  $INFO[Window(home).Property(home_bg_watched)]</value>
 		<value>$INFO[Window(home).Property(home_bg_label)]</value>
@@ -1352,6 +1365,15 @@
 	<!-- Notification placement (notification dialog 460x140; screen 1920x1080)
 	     Setting: notification_position = tl | tc | tr | bl | bc | br (default br)
 	     Centre x: (1920-460)/2 = 730 -->
+	<!-- LOOK-NOTICE, 12/12/2026: <summary>The Skin Settings footer. Every
+	     page says changes apply immediately, except Themes, where a theme,
+	     font, text size or Sub Menu selector waits for Skin Settings to
+	     close and then reloads the skin (service.py:_look_notice says so
+	     again when it starts and when it is done).</summary> -->
+	<variable name="SettingsFooter">
+		<value condition="String.IsEqual(Skin.String(settings_category),themes)">$LOCALIZE[32181]</value>
+		<value>$LOCALIZE[31325]</value>
+	</variable>
 	<!-- <summary>Background dim overlay, alpha over black.
 
 	     Two ladders in one variable. Off the home screen (only reachable
@@ -1532,6 +1554,23 @@
 		<value condition="String.IsEqual(Skin.String(declutter_dim),75)">75%</value>
 		<value condition="String.IsEqual(Skin.String(declutter_dim),90)">90%</value>
 		<value>$LOCALIZE[31989]</value>
+	</variable>
+	<!-- DECLUTTER-CENTRE, 12/12/2026: <summary>what Centre While
+	     Decluttered moves to the middle of the screen: caption, clock or
+	     both; empty for Off.</summary> -->
+	<expression name="declutter_centre_clock">[$EXP[declutter_on] + [String.IsEqual(Skin.String(declutter_centre),clock) | String.IsEqual(Skin.String(declutter_centre),both)]]</expression>
+	<expression name="declutter_centre_caption">[$EXP[declutter_on] + [String.IsEqual(Skin.String(declutter_centre),caption) | String.IsEqual(Skin.String(declutter_centre),both)]]</expression>
+	<!-- <summary>DECLUTTER-CENTRE: the labels of the Centre While Decluttered and Centre Text Size rows.</summary> -->
+	<variable name="DeclutterCentreLabel">
+		<value condition="String.IsEqual(Skin.String(declutter_centre),caption)">$LOCALIZE[32189]</value>
+		<value condition="String.IsEqual(Skin.String(declutter_centre),clock)">$LOCALIZE[32190]</value>
+		<value condition="String.IsEqual(Skin.String(declutter_centre),both)">$LOCALIZE[32191]</value>
+		<value>$LOCALIZE[31103]</value>
+	</variable>
+	<variable name="DeclutterCentreSizeLabel">
+		<value condition="String.IsEqual(Skin.String(declutter_centre_size),larger)">$LOCALIZE[32194]</value>
+		<value condition="String.IsEqual(Skin.String(declutter_centre_size),largest)">$LOCALIZE[32195]</value>
+		<value>$LOCALIZE[32193]</value>
 	</variable>
 	<expression name="declutter_on">Skin.HasSetting(declutter) + $EXP[declutter_idle] + !Skin.HasSetting(continue_open) + !System.HasActiveModalDialog</expression>
 	<!-- <summary>DECLUTTER: the fade a Home piece carries. Placed inside the
@@ -1890,13 +1929,15 @@
 		<value condition="String.IsEqual(Skin.CurrentTheme,burst) | String.IsEqual(Skin.CurrentTheme,hearts) | String.IsEqual(Skin.CurrentTheme,planes)">FFFFFFFF</value>
 		<value>$VAR[AccentColor]</value>
 	</variable>
-	<!-- <summary>GalleryPresetTexture: the preset's file for posters. Only
-	     read while GalleryPreset holds, so the last value, burst, also covers
-	     Theme's Choice.</summary> -->
-	<variable name="GalleryPresetTexture">
-		<value condition="String.IsEqual(Skin.String(look_selector),hearts)">selector/hearts.png</value>
-		<value condition="String.IsEqual(Skin.String(look_selector),planes)">selector/planes.png</value>
-		<value>selector/burst.png</value>
+	<!-- LOOK-SHAPE, 12/12/2026: <summary>GalleryShapeName: which whole
+	     shape stands behind a focused poster, the middle of the file name
+	     selector/shape_NAME_tall.png or _wide.png. Only read while
+	     GalleryPreset holds, so the last value, burst, also covers Theme's
+	     Choice.</summary> -->
+	<variable name="GalleryShapeName">
+		<value condition="String.IsEqual(Skin.String(look_selector),hearts)">hearts</value>
+		<value condition="String.IsEqual(Skin.String(look_selector),planes)">planes</value>
+		<value>burst</value>
 	</variable>
 	<!-- <summary>ListPresetTexture: the preset's file for list rows. Only
 	     read while ListPreset holds, so the last value, burst, also covers
@@ -1906,13 +1947,13 @@
 		<value condition="String.IsEqual(Skin.String(look_sel_list),planes)">selector/planes.png</value>
 		<value>selector/burst.png</value>
 	</variable>
-	<!-- <summary>MainPresetTexture: the preset's file for the Home menu. Only
-	     read while MainPreset holds, so the last value, burst, also covers
-	     Theme's Choice.</summary> -->
-	<variable name="MainPresetTexture">
-		<value condition="String.IsEqual(Skin.String(look_sel_main),hearts)">selector/hearts.png</value>
-		<value condition="String.IsEqual(Skin.String(look_sel_main),planes)">selector/planes.png</value>
-		<value>selector/burst.png</value>
+	<!-- LOOK-SHAPE: <summary>MainShapeName: which whole shape stands behind
+	     the focused Home menu tile, as GalleryShapeName. Only read while
+	     MainPreset holds.</summary> -->
+	<variable name="MainShapeName">
+		<value condition="String.IsEqual(Skin.String(look_sel_main),hearts)">hearts</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_main),planes)">planes</value>
+		<value>burst</value>
 	</variable>
 	<!-- LOOK-SELECTOR: <summary>the Library Gallery Selector row's value; empty is Theme's Choice.</summary> -->
 	<variable name="LookSelectorLabel">
@@ -2065,8 +2106,10 @@
 		<value>$VAR[AccentTextColor]</value>
 	</variable>
 	<!-- LOOK-TILE, LOOK-SPLIT: <summary>SelectorTileTextColor: a focused
-	     Home menu tile's label. Dark on a preset picture, the text on
-	     accent colour on the accent coloured Flash, white otherwise.</summary> -->
+	     Home menu tile's label. The text on accent colour on the accent
+	     coloured Flash, white otherwise; LOOK-SHAPE: white on a preset
+	     too, whose shape is see through and so no longer a light
+	     ground.</summary> -->
 	<!-- LOOK-SPLIT, 09/12/2026: <summary>SelectorTileDiffuse: the Home menu
 	     tile's own focus outline (selector_tile.png, always the plain
 	     outline now that the texture themes no longer carry it). Clear while
@@ -2081,7 +2124,6 @@
 		<value>$VAR[AccentColor]</value>
 	</variable>
 	<variable name="SelectorTileTextColor">
-		<value condition="$EXP[MainPreset]">FF141418</value>
 		<value condition="$EXP[MainFlash]">$VAR[AccentTextColor]</value>
 		<value>white</value>
 	</variable>
@@ -2370,9 +2412,30 @@
 	     Picture; thumbnails in tight rows (the Home poster rows, cast,
 	     bookmarks, the file browser) keep the border, since their list
 	     would cut the larger picture off.</param>
-	     <remarks>A preset is nine sliced so its edge keeps its shape at any
-	     size; a user's own picture is stretched to the item, as agreed
-	     08/12/2026. Two controls because Kodi reads border once.</remarks> -->
+	     <param name="shape">LOOK-SHAPE, 12/12/2026: "true" (the default)
+	     on posters and thumbnails, where the Library Gallery Selector's
+	     preset is one whole see through shape (a burst, a heart or an
+	     aeroplane, selector/shape_NAME_ASPECT.png) zoomed larger than the
+	     item about its centre, so it reaches over the neighbours and they
+	     show dimly through it while the focused item, drawn on top, stays
+	     at full strength. "false" on list rows, which keep the nine sliced
+	     preset and must pass preset and texture.</param>
+	     <param name="aspect">"tall" (the default) for posters, "wide" for
+	     wide or square thumbnails; picks the shape's file.</param>
+	     <param name="zoom">How far the shape is zoomed, in percent: one
+	     figure, or across,down. Rows whose list is no taller than its
+	     items pass 190,100 so the shape grows sideways only, since the
+	     list would cut off anything above or below.</param>
+	     <remarks>On a list row a preset is nine sliced so its edge keeps
+	     its shape at any size; a user's own picture is stretched to the
+	     item, as agreed 08/12/2026. Two controls because Kodi reads border
+	     once. LOOK-SHAPE: the whole shape pops in from small as the item
+	     takes focus, unless Reduce Motion. LOOK-SHAPE-OUTLINE, 12/12/2026:
+	     over the shape, on the include's own rectangle and not zoomed, the
+	     plain 4 pixel outline (selector_tile.png) in the accent colour
+	     marks the focused item itself, because in a grid of same sized
+	     posters the shape alone made it hard to see which one had focus
+	     (found by the user role test, added on Rob's yes).</remarks> -->
 	<include name="SelectorBack">
 		<param name="left" default="0"/>
 		<param name="top" default="0"/>
@@ -2382,8 +2445,11 @@
 		<param name="border" default="20"/>
 		<param name="own" default="true"/>
 		<param name="preset" default="$EXP[GalleryPreset]"/>
-		<param name="texture" default="$VAR[GalleryPresetTexture]"/>
+		<param name="texture" default="$VAR[ListPresetTexture]"/>
 		<param name="big" default="false"/>
+		<param name="shape" default="true"/>
+		<param name="aspect" default="tall"/>
+		<param name="zoom" default="170"/>
 		<definition>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2391,7 +2457,26 @@
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<texture border="$PARAM[border]">$PARAM[texture]</texture>
-				<visible>[$PARAM[visible]] + [$PARAM[preset]]</visible>
+				<visible>[$PARAM[visible]] + [$PARAM[preset]] + ![$PARAM[shape]]</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio>stretch</aspectratio>
+				<texture>selector/shape_$VAR[GalleryShapeName]_$PARAM[aspect].png</texture>
+				<visible>[$PARAM[visible]] + [$PARAM[preset]] + [$PARAM[shape]]</visible>
+				<animation effect="zoom" end="$PARAM[zoom]" center="auto" time="0" condition="true">Conditional</animation>
+				<animation effect="zoom" start="60" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Focus</animation>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture colordiffuse="$VAR[AccentColor]" border="20">selector_tile.png</texture>
+				<visible>[$PARAM[visible]] + [$PARAM[preset]] + [$PARAM[shape]]</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -2528,7 +2613,11 @@
 	     Glow: the glow (media/selector/glow.png, nine sliced at 32) 24 pixels
 	     larger than the tile on every side, in the accent colour, fading
 	     between full and a third and back once a second. With Reduce Motion it
-	     holds still at full.</summary>
+	     holds still at full. LOOK-SHAPE, 12/12/2026: a Main Menu Selector
+	     preset (Comic Burst, Hearts or Planes) is drawn here too, as one
+	     whole see through shape as wide as the flash and twice the tile's
+	     height, centred on it, so it reaches over the tiles either side
+	     and they show dimly through it; it pops up like the flash.</summary>
 	     <param name="n">The tile slot, 1 to 8.</param>
 	     <param name="id">The tile button's id, for its focus.</param>
 	     <param name="width">The tile's width.</param>
@@ -2560,6 +2649,16 @@
 					<animation effect="zoom" start="40" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
 				</control>
 				<control type="image">
+					<left>$PARAM[flash_left]</left>
+					<top>20</top>
+					<width>$PARAM[flash_width]</width>
+					<height>240</height>
+					<aspectratio>stretch</aspectratio>
+					<texture>selector/shape_$VAR[MainShapeName]_wide.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[MainPreset]</visible>
+					<animation effect="zoom" start="40" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				</control>
+				<control type="image">
 					<left>-24</left>
 					<top>56</top>
 					<width>$PARAM[glow_width]</width>
@@ -2573,9 +2672,9 @@
 	</include>
 	<!-- LOOK-MENU, 09/12/2026: <summary>One slot of the Home menu's back
 	     shadow row (HomeMenu in Includes_Home.xml): as wide as its tile and
-	     shown on the tile's own condition, holding a Main Menu Selector
-	     preset, nine sliced like SelectorBack (LOOK-SPLIT), and Picture Fill, Your Own
-	     Picture over the focused tile, under its outline and label:
+	     shown on the tile's own condition, holding Picture Fill, Your Own
+	     Picture over the focused tile, under its outline and label
+	     (LOOK-SHAPE: the presets moved to HomeTileFlash as whole shapes):
 	     stretched to the tile as a Rectangle, or a 120 pixel Square or
 	     Round centred on it (LOOK-MENU-SHAPE).</summary>
 	     <param name="n">The tile slot, 1 to 8.</param>
@@ -2594,14 +2693,6 @@
 				<visible>!String.IsEmpty(Window(home).Property(Tile.$PARAM[n].Kind)) + [$PARAM[when]]</visible>
 				<width>$PARAM[width]</width>
 				<height>300</height>
-				<control type="image">
-					<left>0</left>
-					<top>80</top>
-					<width>$PARAM[width]</width>
-					<height>120</height>
-					<texture border="20">$VAR[MainPresetTexture]</texture>
-					<visible>Control.HasFocus($PARAM[id]) + $EXP[MainPreset]</visible>
-				</control>
 				<control type="image">
 					<left>0</left>
 					<top>80</top>
@@ -2720,8 +2811,16 @@
 		<param name="sq_size"/>
 		<param name="sq_left"/>
 		<param name="sq_top"/>
+		<!-- LOOK-SHAPE, 12/12/2026: <param name="sel_zoom">SelectorBack's
+		     zoom for the whole shape presets. The grids take the default,
+		     230, large enough that a heart or an aeroplane still reads with
+		     the poster covering its middle (170 at first; raised the same
+		     day after the live check);
+		     Showcase and Fanart Strip, one row with no room above or below,
+		     pass 190,100 so the shape grows sideways only.</param> -->
+		<param name="sel_zoom" default="230"/>
 		<definition>
-			<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="$PARAM[sel_w]"/><param name="height" value="$PARAM[sel_h]"/><param name="big" value="true"/></include>
+			<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="$PARAM[sel_w]"/><param name="height" value="$PARAM[sel_h]"/><param name="big" value="true"/><param name="zoom" value="$PARAM[sel_zoom]"/></include>
 			<!-- LOOK-GALLERY-SHAPE: <summary>Big Picture cut to a Square or
 			     Round (row 7257), centred on the poster and popping in like
 			     the rectangle; ringed in the accent colour unless Border
@@ -2864,6 +2963,25 @@
 					     stays on screen while the fanart is fetched. -->
 					<visible>[String.IsEqual(Skin.String(bg_mode),image) + !String.IsEmpty(Skin.String(home_background))] + !$EXP[bg_video_showing] + [String.IsEmpty(Window(home).Property(home_bg_follow)) | String.IsEmpty(Window(home).Property(home_bg_fanart))]</visible>
 					<animation effect="fade" time="400" condition="!Skin.HasSetting(reduce_motion)">VisibleChange</animation>
+					<include content="BgZoom"><param name="flip_zoom" value="$PARAM[flip_zoom]"/></include>
+				</control>
+
+				<!-- BG-BLUR, 12/12/2026: the blurred copy service.py:update_bg_blur
+				     makes of the picture under it, published as home_bg_blur and
+				     cleared the moment the picture changes, so it never covers
+				     the wrong one. Shown all the time, or with Blur Only While
+				     Decluttered only while Home is decluttered, fading in and out
+				     over the sharp picture. Under the hero and the dim. -->
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<aspectratio>scale</aspectratio>
+					<fadetime>400</fadetime>
+					<texture background="true">$INFO[Window(home).Property(home_bg_blur)]</texture>
+					<visible>!String.IsEmpty(Window(home).Property(home_bg_blur)) + !$EXP[bg_video_showing] + [!Skin.HasSetting(bg_blur_declutter) | $EXP[declutter_home]]</visible>
+					<animation effect="fade" time="1500" condition="!Skin.HasSetting(reduce_motion)">VisibleChange</animation>
 					<include content="BgZoom"><param name="flip_zoom" value="$PARAM[flip_zoom]"/></include>
 				</control>
 
@@ -3298,7 +3416,7 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="60" width="$PARAM[list_width]">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="$PARAM[list_width]"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="$PARAM[list_width]"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
@@ -4880,7 +4998,7 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="70" width="660">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(9505)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(9505)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
@@ -4992,7 +5110,7 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="70" width="660">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus($PARAM[id])"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="660"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus($PARAM[id])"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>

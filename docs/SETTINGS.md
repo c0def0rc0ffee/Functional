@@ -35,9 +35,9 @@ The page has two columns. The left one sets the look, with Badge Shape at its fo
 
 **Selectors**, the picture behind whatever has focus, one row per part of the skin:
 
-- **Main Menu**: what marks the focused Home menu tile: Theme's Choice (Flash under Comic Book, Plain otherwise), Plain (the accent outline), Comic Burst, Hearts, Planes (the picture fills the tile), Flash (a lightning flash in the accent colour behind the tile, bigger than it, popping up as it takes focus), Glow (an accent glow round the tile that brightens and fades once a second) or Your Own Picture; with Reduce Motion neither the Flash nor the Glow moves
+- **Main Menu**: what marks the focused Home menu tile: Theme's Choice (Flash under Comic Book, Plain otherwise), Plain (the accent outline), Comic Burst, Hearts, Planes (one large see through burst, heart or aeroplane behind the tile, reaching over the tiles either side, which show dimly through it), Flash (a lightning flash in the accent colour behind the tile, bigger than it, popping up as it takes focus), Glow (an accent glow round the tile that brightens and fades once a second) or Your Own Picture; with Reduce Motion neither the Flash nor the Glow moves
 - **Sub Menu**: the picture behind every other focused button (settings rows, side menus, dialog buttons): Theme's Choice (Comic Burst under Comic Book, Plain otherwise), Plain, Comic Burst, Hearts or Planes; a button has only one focus picture, so your own picture cannot show here
-- **Library Gallery**: the picture behind a focused poster, in the library and on the Home poster rows: Theme's Choice, Plain, Comic Burst, Hearts, Planes or Your Own Picture, which frames the poster or shows larger behind it (see Gallery Picture)
+- **Library Gallery**: the picture behind a focused poster, in the library and on the Home poster rows: Theme's Choice, Plain, Comic Burst, Hearts, Planes (one large see through burst, heart or aeroplane behind the poster, reaching over the posters either side; sideways only on a single row of posters) or Your Own Picture, which frames the poster or shows larger behind it (see Gallery Picture)
 - **Library List**: the picture behind a focused list row: the same choices; Your Own Picture sits in a small badge at the start of the row, which keeps the accent colour behind it
 
 **Your Own Picture**

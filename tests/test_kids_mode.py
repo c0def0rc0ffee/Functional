@@ -621,7 +621,9 @@ def test_side_menu_xml():
     for cid in ("8001", "8002", "8003"):
         check((ids[cid].findtext("visible") or "") == "!$EXP[kids_hide]", "side menu row %s hides in kids mode" % cid)
     subs = [c for c in nav.iter("control") if re.search(r"(view|sort)_menu_open", c.findtext("visible") or "")]
-    check(len(subs) == 8 and all("!$EXP[kids_hide]" in c.findtext("visible") for c in subs),
+    # LIBRARY-VIEWS: 12 since the four new View rows, 8023 to 8026 (Showcase,
+    # Fanart Strip, Poster and Plot, Landscape Wall), joined the eight.
+    check(len(subs) == 12 and all("!$EXP[kids_hide]" in c.findtext("visible") for c in subs),
           "View and Sort sub-rows stay hidden in kids mode even if left open")
     for cid in ("50", "51"):
         lefts = [(n.get("condition"), n.text) for n in ids[cid].findall("onleft")]
@@ -848,9 +850,9 @@ def test_profile_clean(service):
     exprs = {e.get("name"): (e.text or "").strip() for e in inc.iter("expression")}
     check(exprs.get("helper_ready") == "!String.IsEmpty(Window(home).Property(functional_ready))", "helper_ready expression")
     home_xml = open(os.path.join(XML, "Home.xml")).read()
-    check(home_xml.count("<visible>$EXP[helper_ready]</visible>") == 5
+    check(home_xml.count("<visible>$EXP[helper_ready]</visible>") == 6
           and "<visible>$EXP[engage_list_shown] + $EXP[helper_ready]</visible>" in home_xml,
-          "captions, step buttons, hero, menu with its rows, the Continue tabs and Coming Up wait for the helper")
+          "captions, step buttons, hero, menu with its rows, the Continue tabs, the declutter centre and Coming Up wait for the helper")
 
 
 def test_setup_login(service):

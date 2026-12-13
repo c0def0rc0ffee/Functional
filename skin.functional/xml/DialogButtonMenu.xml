@@ -111,7 +111,7 @@
 				</control>
 			</itemlayout>
 			<focusedlayout height="60" width="520">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="520"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(9000)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="520"/><param name="height" value="60"/><param name="visible" value="Control.HasFocus(9000)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>

@@ -3,15 +3,17 @@
 <summary>
 Draws the selector presets (THEMES, LOOK-SELECTOR) into
 skin.functional/media/selector/: burst.png (Comic Burst), hearts.png and
-planes.png, the pictures shown behind a focused item when the Selector row
-or the Comic Book theme asks for one; media/selector.png, the plain white
+planes.png, the framed pictures shown behind a focused list row when the
+Library List Selector or the Comic Book theme asks for one (LOOK-SHAPE:
+posters and the Home menu take the whole shapes below instead);
+media/selector.png, the plain white
 focus fill every button uses; and the texture themes media/burst.xbt,
 hearts.xbt and planes.xbt, each holding its preset as selector.png so the
 buttons take the preset when Kodi's skin theme setting names it.
 </summary>
 <remarks>
 Every picture is drawn here from shapes, nothing traced, as for
-build_theme_art.py. Kodi draws them nine sliced (SelectorBack in
+build_theme_art.py. Kodi draws the framed presets nine sliced (SelectorBack in
 Includes.xml, border 20 on most rows, less on thin ones), so the corners
 are never stretched and carry the motif: a star point, a heart, a plane
 or a cloud. The edges are a plain ink outline and a coloured band, and the
@@ -53,6 +55,17 @@ shades. FLASH_W by FLASH_H, stretched to half as
 large again as the tile, so its points reach over the gaps either side.
 The points come from a fixed seed, so a rebuild draws the same picture.
 
+LOOK-SHAPE, 12/12/2026: media/selector/shape_burst_tall.png and its five
+fellows (burst, hearts and planes, each tall and wide) are the Main Menu and
+Library Gallery Selector presets as one whole shape: a comic burst, a heart
+or an aeroplane seen from above, drawn behind the focused tile or poster and
+larger than it, so it reaches over the items either side. The inside is see
+through (SHAPE_ALPHA), so what it covers shows dimly and the focused item on
+top stays at full strength; the red or navy band and the ink edge are solid
+so the shape still reads. Kodi stretches them, so tall is for posters and
+wide for the Home menu tiles and wide thumbnails. burst.png, hearts.png and
+planes.png stay as they were for the Sub Menu and Library List Selectors.
+
 Usage:
     python3 build_selector_art.py
 </remarks>
@@ -78,6 +91,12 @@ GLOW = 24    # LOOK-FLASH: how far the glow reaches out from the tile's edge
 FLASH_W, FLASH_H = 660, 360  # LOOK-FLASH: the flash, twice a 330 by 180 Big Picture
 FLASH_TEETH = 15             # lightning bolt points round the oval
 INK = (20, 20, 24, 255)
+SHAPE_TALL = (400, 600)  # LOOK-SHAPE: behind a poster
+SHAPE_WIDE = (600, 400)  # LOOK-SHAPE: behind a Home menu tile or a wide thumbnail
+SHAPE_ALPHA = 150        # LOOK-SHAPE: the see through inside, of 255
+SHAPE_INK = 3            # LOOK-SHAPE: ink edge, in final pixels
+SHAPE_BAND = 6           # LOOK-SHAPE: coloured band inside the ink edge
+BURST_POINTS = 14        # LOOK-SHAPE: points round the comic burst
 
 
 def save_png(img, path):
@@ -338,6 +357,99 @@ def flash():
     return img.resize((FLASH_W, FLASH_H), Image.LANCZOS)
 
 
+def burst_outline():
+    """
+    <summary>LOOK-SHAPE: the comic burst's outline in a unit box.</summary>
+    <returns>Points with x and y from -1 to 1, y down.</returns>
+    <remarks>Long and short points by turns, each nudged from a fixed seed
+    so the burst looks hand drawn and a rebuild draws the same picture.</remarks>
+    """
+    import random
+    gen = random.Random(1961)
+    pts = []
+    step = math.pi / BURST_POINTS
+    for i in range(BURST_POINTS * 2):
+        if i % 2 == 0:
+            r = 0.86 + gen.random() * 0.14
+        else:
+            r = 0.60 + gen.random() * 0.06
+        a = i * step - math.pi / 2 + (gen.random() - 0.5) * step * 0.3
+        pts.append((r * math.cos(a), r * math.sin(a)))
+    return pts
+
+
+def heart_outline():
+    """
+    <summary>LOOK-SHAPE: a heart's outline in a unit box, from the classic parametric curve.</summary>
+    <returns>Points with x and y from -1 to 1, y down, touching all four sides.</returns>
+    """
+    raw = []
+    for i in range(240):
+        t = 2 * math.pi * i / 240
+        x = 16 * math.sin(t) ** 3
+        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        raw.append((x, -y))
+    xs, ys = [q[0] for q in raw], [q[1] for q in raw]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    hx, hy = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+    return [((x - cx) / hx, (y - cy) / hy) for x, y in raw]
+
+
+def plane_outline():
+    """
+    <summary>LOOK-SHAPE: an aeroplane seen from above, nose up, in a unit box.</summary>
+    <returns>Points with x and y from -1 to 1, y down.</returns>
+    <remarks>The wings span the whole width, so they reach out either side
+    of the item in front; the nose shows above it and the tail below.</remarks>
+    """
+    right = [(0.0, -1.0), (0.10, -0.86), (0.16, -0.62), (0.17, -0.26), (1.0, 0.14), (1.0, 0.33),
+             (0.17, 0.22), (0.14, 0.62), (0.52, 0.82), (0.52, 0.95), (0.08, 0.88), (0.0, 1.0)]
+    left = [(-x, y) for x, y in reversed(right[1:-1])]
+    return right + left
+
+
+def shape(outline, size, fill, band):
+    """
+    <summary>LOOK-SHAPE: one whole shape selector: a see through inside, a solid band and an ink edge.</summary>
+    <param name="outline">Unit box points from burst_outline, heart_outline or plane_outline.</param>
+    <param name="size">(width, height) of the picture.</param>
+    <param name="fill">The inside's colour, RGB; SHAPE_ALPHA is added.</param>
+    <param name="band">The band's colour, RGB.</param>
+    <returns>The picture.</returns>
+    <remarks>The band and the edge are lines drawn along the outline at
+    twice their width, then everything outside the outline is cut away, so
+    each keeps an even width however thin the shape gets.</remarks>
+    """
+    w, h = size[0] * SS, size[1] * SS
+    pad = 2 * SS
+    pts = [(w / 2 + x * (w / 2 - pad), h / 2 + y * (h / 2 - pad)) for x, y in outline]
+    ring = pts + pts[:2]
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    img = Image.new("RGBA", (w, h), tuple(fill) + (SHAPE_ALPHA,))
+    d = ImageDraw.Draw(img)
+    d.line(ring, fill=tuple(band) + (255,), width=2 * (SHAPE_INK + SHAPE_BAND) * SS, joint="curve")
+    d.line(ring, fill=INK, width=2 * SHAPE_INK * SS, joint="curve")
+    clear = Image.new("RGBA", (w, h), tuple(fill) + (0,))
+    img = Image.composite(img, clear, mask)
+    return img.resize(size, Image.LANCZOS)
+
+
+def shape_art():
+    """
+    <summary>LOOK-SHAPE: the six shape selectors, each preset tall and wide.</summary>
+    <returns>A dict of file name to picture.</returns>
+    """
+    presets = (("burst", burst_outline(), (255, 214, 64), (230, 57, 70)),
+               ("hearts", heart_outline(), (255, 182, 203), (200, 30, 70)),
+               ("planes", plane_outline(), (150, 205, 245), (30, 60, 120)))
+    out = {}
+    for name, outline, fill, band in presets:
+        for aspect, size in (("tall", SHAPE_TALL), ("wide", SHAPE_WIDE)):
+            out["shape_%s_%s.png" % (name, aspect)] = shape(outline, size, fill, band)
+    return out
+
+
 def tile_outline():
     """
     <summary>LOOK-TILE: the plain Home tile focus, border.png's 4 pixel white outline on a 64 square.</summary>
@@ -368,7 +480,7 @@ def pack_theme(name, picture):
 
 
 def main():
-    """<summary>Draw the presets, the plain selector, the plain tile outline, the badges, the glow and the flash, and pack the three texture themes.</summary>"""
+    """<summary>Draw the presets, the plain selector, the plain tile outline, the badges, the shapes, the glow and the flash, and pack the three texture themes.</summary>"""
     plain = Image.new("RGBA", (64, 64), (255, 255, 255, 255))
     save_png(plain, MEDIA / "selector.png")
     save_png(tile_outline(), MEDIA / "selector_tile.png")
@@ -377,6 +489,9 @@ def main():
     save_png(flash(), OUT / "flash.png")
     print("wrote", (OUT / "flash.png").relative_to(Path(__file__).parent))
     for name, picture in badge_art().items():
+        save_png(picture, OUT / name)
+        print("wrote", (OUT / name).relative_to(Path(__file__).parent))
+    for name, picture in shape_art().items():
         save_png(picture, OUT / name)
         print("wrote", (OUT / name).relative_to(Path(__file__).parent))
     for name, draw in (("burst", burst), ("hearts", hearts), ("planes", planes)):

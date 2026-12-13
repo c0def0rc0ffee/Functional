@@ -745,7 +745,8 @@ def _create(helper, body, if_match):
                                "name")
             seq = helper._lists_next_seq(helper._lists)
             helper._lists.append({"name": name, "items": items, "fill": 0,
-                                  "autoremove": autoremove, "radarr": False, "seq": seq})
+                                  "autoremove": autoremove, "times": False,
+                                  "radarr": False, "seq": seq})
         _save(helper)
         lists, etag = _snapshot(helper)
     _log("list %d made over the API, %d item(s)" % (seq, len(items)))
@@ -905,6 +906,315 @@ def _restore(helper, body, if_match):
         _lists, etag = _snapshot(helper)
     _log("restored %d list(s) over the API" % len(incoming))
     return 200, {"restored": len(incoming)}, {"ETag": etag}
+
+
+# ---- the phone page (WEB-LISTS) -----------------------------------------------
+#
+# Settings From a Browser's Manage Lists section (web_settings.py, phone_keyboard.py)
+# reaches the lists through phone_view and phone_change below, on the page server's
+# thread, one call at a time. Same locks, same name checks, same frozen refusal and
+# same save as the dashboard's writes above; what differs is what may be done. The
+# phone arranges and sets up lists that already exist: it never adds an item (that
+# stays on the TV, where the item is picked) and never deletes a list (Rob's choice,
+# 11th December 2026). The Radarr tie and the Add To List target are not touched.
+
+# <summary>The operations phone_change takes.</summary>
+PHONE_OPS = ("new", "rename", "switch", "fill", "sort", "item_up", "item_down",
+             "item_remove", "item_to")
+
+# <summary>The per list switches the phone may flip: Remove Watched and Show
+# Finish Times (LISTS-TIMES).</summary>
+PHONE_SWITCHES = ("autoremove", "times")
+
+
+class PhoneRefusal(Exception):
+    """
+    <summary>
+    A change from the phone page that was not made, with a reason code the page turns
+    into words, and the message to show as it is.
+    </summary>
+    <remarks>
+    Codes: stale (the lists changed since the page read them), missing (no such list
+    or item), name (a name refused, message says why), full (no room), duplicate (the
+    item is already on the other list), value (a value the field does not take),
+    frozen (saving is paused), unknown (no such operation).
+    </remarks>
+    """
+
+    def __init__(self, code, message):
+        """
+        <summary>Keep the code and the message.</summary>
+        <param name="code">The reason code.</param>
+        <param name="message">Plain UK English, shown on the page unchanged.</param>
+        """
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+def _phone_fill(lst, default):
+    """
+    <summary>A list's Port by Time length in minutes, the default when never set.</summary>
+    <param name="lst">A list dict as stored.</param>
+    <param name="default">The service's LIST_FILL_DEFAULT.</param>
+    <returns>Minutes, 1 to 1439.</returns>
+    """
+    try:
+        fill = int(lst.get("fill") or 0)
+    except (TypeError, ValueError):
+        fill = 0
+    return fill or default
+
+
+def _phone_state(helper, lists):
+    """
+    <summary>
+    The lists as the phone page sees them, every list's items included.
+    </summary>
+    <param name="helper">The service's FunctionalHelper, for its wording.</param>
+    <param name="lists">The list dicts, in their kept order.</param>
+    <returns>A list of dicts: id, name, autoremove, times, fill, radarr, items, each item
+    {key, label, sub}.</returns>
+    <remarks>
+    An item goes out as item_key, never its path, so a plugin URL that carries a
+    token stays on the box, exactly as with the dashboard.
+    </remarks>
+    """
+    out = []
+    for lst in lists:
+        out.append({
+            "id": lst.get("seq"),
+            "name": lst.get("name", ""),
+            "autoremove": bool(lst.get("autoremove")),
+            "times": bool(lst.get("times")),
+            "fill": _phone_fill(lst, helper.LIST_FILL_DEFAULT),
+            "radarr": bool(lst.get("radarr")),
+            "items": [{"key": item_key(it), "label": it.get("label", ""),
+                       "sub": helper._list_item_sub(it)}
+                      for it in lst.get("items") or []],
+        })
+    return out
+
+
+def _phone_version(helper, lists, sort):
+    """
+    <summary>The version the page sends back with a change: a hash of all it can see.</summary>
+    <param name="helper">The service's FunctionalHelper.</param>
+    <param name="lists">The list dicts, in their kept order.</param>
+    <param name="sort">The kept order mode, "" for none.</param>
+    <returns>An ETag style string.</returns>
+    <remarks>Wider than the dashboard's ETag on purpose: the phone shows the Port by
+    Time length, Show Finish Times and the kept order, so a change to any of those on
+    the TV makes the page's next write stale too.</remarks>
+    """
+    return etag_of({"sort": sort, "lists": _phone_state(helper, lists)})
+
+
+def _phone_sorts(helper):
+    """
+    <summary>The kept orders Sort Lists offers, in the TV's order, with their names.</summary>
+    <param name="helper">The service's FunctionalHelper.</param>
+    <returns>[{value, label}], "" (none, file order) first.</returns>
+    """
+    out = [{"value": "", "label": "As made"}]
+    for mode in helper.LISTS_SORT_ORDER:
+        # The ids are in the thirty one thousands, which this lookup reads from
+        # the running skin's table (see service.py:_L); the mode itself is the
+        # fallback rather than an empty option.
+        label = xbmc.getLocalizedString(helper.LISTS_SORT_MODES[mode][0])
+        out.append({"value": mode, "label": label or mode})
+    return out
+
+
+def phone_view(helper):
+    """
+    <summary>
+    WEB-LISTS: everything the phone's Manage Lists section shows.
+    </summary>
+    <param name="helper">The service's FunctionalHelper.</param>
+    <returns>{version, sort, sorts, max_lists, max_items, fill_default, lists}.</returns>
+    """
+    helper._lists_load()
+    with helper._lists_lock:
+        lists = copy.deepcopy(helper._lists or [])
+        sort = helper._lists_sort_mode or ""
+    return {"version": _phone_version(helper, lists, sort), "sort": sort,
+            "sorts": _phone_sorts(helper), "max_lists": helper.LISTS_MAX,
+            "max_items": helper.LIST_ITEMS_MAX,
+            "fill_default": helper.LIST_FILL_DEFAULT,
+            "lists": _phone_state(helper, lists)}
+
+
+def _phone_list(helper, body, field="id"):
+    """
+    <summary>The stored list a change names. The caller holds helper._lists_lock.</summary>
+    <param name="helper">The service's FunctionalHelper.</param>
+    <param name="body">The change.</param>
+    <param name="field">The field holding the list's id.</param>
+    <returns>The list dict, live.</returns>
+    <exception cref="PhoneRefusal">missing when there is no such list.</exception>
+    """
+    seq = body.get(field)
+    if isinstance(seq, int) and not isinstance(seq, bool):
+        for lst in helper._lists or []:
+            if lst.get("seq") == seq:
+                return lst
+    raise PhoneRefusal("missing", "That list is not on the TV any more.")
+
+
+def _phone_item(lst, body):
+    """
+    <summary>The position of the item a change names, checked against its key.</summary>
+    <param name="lst">The list dict, live.</param>
+    <param name="body">The change: index (0 based) and key, as the page read them.</param>
+    <returns>The index.</returns>
+    <exception cref="PhoneRefusal">missing when that row no longer holds that item.</exception>
+    <remarks>Both are asked for so a row that moved under the page (Remove Watched,
+    say, between the read and the tap) is refused rather than the wrong item moved.
+    The version check usually catches that first; this is the second line.</remarks>
+    """
+    pos, key = body.get("index"), body.get("key")
+    items = lst["items"]
+    if (isinstance(pos, int) and not isinstance(pos, bool) and 0 <= pos < len(items)
+            and isinstance(key, str) and item_key(items[pos]) == key):
+        return pos
+    raise PhoneRefusal("missing", "That item is not where the page showed it. "
+                                  "The lists have been read again.")
+
+
+def _phone_name(helper, body, own=None):
+    """
+    <summary>A name from the phone, checked exactly as the dashboard's are.</summary>
+    <param name="helper">The service's FunctionalHelper.</param>
+    <param name="body">The change, holding name.</param>
+    <param name="own">The list being renamed, which may keep its own name.</param>
+    <returns>The trimmed name.</returns>
+    <exception cref="PhoneRefusal">name, with _check_name's message.</exception>
+    """
+    try:
+        return _check_name(body, helper._lists or [], own)
+    except ApiError as exc:
+        raise PhoneRefusal("name", exc.message) from None
+
+
+def _phone_apply(helper, op, body):
+    """
+    <summary>Make one change to the live lists. The caller holds helper._lists_lock
+    and _write_lock and has checked the version.</summary>
+    <param name="helper">The service's FunctionalHelper.</param>
+    <param name="op">One of PHONE_OPS.</param>
+    <param name="body">The change.</param>
+    <returns>(renamed_from, renamed_to) for a rename, for _list_renamed once the
+    locks are let go, else None.</returns>
+    <exception cref="PhoneRefusal">When the change cannot be made; nothing is changed.</exception>
+    """
+    if op == "new":
+        name = _phone_name(helper, body)
+        if len(helper._lists) >= helper.LISTS_MAX:
+            raise PhoneRefusal("full", "There is room for %d lists." % helper.LISTS_MAX)
+        helper._lists.append({"name": name, "items": [], "fill": 0, "autoremove": False,
+                              "times": False, "radarr": False,
+                              "seq": helper._lists_next_seq(helper._lists)})
+        return None
+    if op == "sort":
+        mode = body.get("mode")
+        if not isinstance(mode, str) or (mode and mode not in helper.LISTS_SORT_MODES):
+            raise PhoneRefusal("value", "That is not an order Sort Lists offers.")
+        helper._lists_sort_mode = mode
+        return None
+    lst = _phone_list(helper, body)
+    if op == "rename":
+        before = lst["name"]
+        name = _phone_name(helper, body, lst)
+        if helper._lists_last == before:
+            helper._lists_last = name
+        lst["name"] = name
+        return (before, name) if before != name else None
+    if op == "switch":
+        which, on = body.get("which"), body.get("on")
+        if which not in PHONE_SWITCHES or not isinstance(on, bool):
+            raise PhoneRefusal("value", "That switch cannot be set from here.")
+        lst[which] = on
+        return None
+    if op == "fill":
+        minutes = body.get("minutes")
+        if (not isinstance(minutes, int) or isinstance(minutes, bool)
+                or not 1 <= minutes <= 23 * 60 + 59):
+            raise PhoneRefusal("value", "Port by Time takes 1 minute to 23 hours 59 minutes.")
+        lst["fill"] = minutes
+        return None
+    pos = _phone_item(lst, body)
+    items = lst["items"]
+    if op == "item_up":
+        if pos > 0:
+            items[pos - 1], items[pos] = items[pos], items[pos - 1]
+    elif op == "item_down":
+        if pos < len(items) - 1:
+            items[pos + 1], items[pos] = items[pos], items[pos + 1]
+    elif op == "item_remove":
+        items.pop(pos)
+    else:  # item_to
+        target = _phone_list(helper, body, "target")
+        if target is lst:
+            raise PhoneRefusal("value", "That item is already on this list.")
+        it = items[pos]
+        if any(helper._list_item_same(it, other) for other in target["items"]):
+            raise PhoneRefusal("duplicate", "%s is already on %s." % (it.get("label", ""),
+                                                                     target["name"]))
+        if len(target["items"]) >= helper.LIST_ITEMS_MAX:
+            raise PhoneRefusal("full", "%s already holds %d items, as many as a list "
+                                       "can." % (target["name"], helper.LIST_ITEMS_MAX))
+        # The stored record moves as it is, so music, plugin items and a whole
+        # show's Remove Watched skips go with it untouched.
+        target["items"].append(items.pop(pos))
+    return None
+
+
+def phone_change(helper, body):
+    """
+    <summary>
+    WEB-LISTS: make one change the phone's Manage Lists section asked for, and save.
+    </summary>
+    <param name="helper">The service's FunctionalHelper.</param>
+    <param name="body">The parsed JSON body: op (one of PHONE_OPS), version (from
+    phone_view) and the op's own fields.</param>
+    <returns>(None, view) when saved, view being phone_view afterwards; or
+    (PhoneRefusal, view) when nothing was changed, with the view as things stand so
+    the page can redraw from it.</returns>
+    <remarks>
+    One change at a time (_write_lock, shared with the dashboard). The version is
+    checked again under the lock, so two phones, or a phone and the TV, cannot both
+    change the same state. Item moves never run SetFocus as the TV's quick buttons
+    do: the person at the TV is not the one pressing them. A rename carries the Add
+    To List target and the settings that name the list with it, as on the TV.
+    </remarks>
+    """
+    op = body.get("op") if isinstance(body, dict) else None
+    try:
+        if op not in PHONE_OPS:
+            raise PhoneRefusal("unknown", "The page asked for something the TV does not do.")
+        helper._lists_load()
+        if helper._lists_frozen:
+            raise PhoneRefusal("frozen", "The lists file on the TV could not be read, "
+                                         "so saving is paused. See the Lists screen.")
+        with _write_lock:
+            with helper._lists_lock:
+                version = _phone_version(helper, helper._lists or [],
+                                         helper._lists_sort_mode or "")
+                if body.get("version") != version:
+                    raise PhoneRefusal("stale", "The lists changed on the TV or another "
+                                                "page. They have been read again; try once more.")
+                renamed = _phone_apply(helper, op, body)
+            helper._lists_save()
+        if helper._lists_frozen:
+            raise PhoneRefusal("frozen", "The TV could not save the lists. See the Lists screen.")
+    except PhoneRefusal as exc:
+        return exc, phone_view(helper)
+    if renamed:
+        # WATCHLIST-FIX: settings that name the list follow it, as on the TV.
+        helper._list_renamed(*renamed)
+    _log("lists: %s from the phone page" % op)
+    return None, phone_view(helper)
 
 
 # ---- routing ------------------------------------------------------------------

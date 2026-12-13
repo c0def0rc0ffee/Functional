@@ -358,7 +358,9 @@ class SettingsSite:
         <param name="hooks">service.py's callables, each optional: secret_set
         (name, value) to bool, run on the main loop; secret_state () to
         {name: bool}; radarr_test () to (ok, text); export_lists () to bytes
-        or None; blocked () to bool, true in a Kids or Adult profile. A
+        or None; lists_view () to the Manage Lists view and lists_change
+        (body) to (refusal or None, view), both lists_api's (WEB-LISTS);
+        blocked () to bool, true in a Kids or Adult profile. A
         secret row or action whose hook is missing is refused as unknown.</param>
         <param name="data">The parsed settings_map.json.</param>
         <param name="rpc">Callable (method, params) returning the decoded
@@ -374,6 +376,7 @@ class SettingsSite:
         self._jobs = queue.Queue(QUEUE_MAX)
         self._lock = threading.Lock()
         self._action_lock = threading.Lock()
+        self._lists_lock = threading.Lock()   # WEB-LISTS: one list call at a time
         self._hooks = dict(hooks or {})
         self._rpc = rpc
         self._clock = clock
@@ -665,6 +668,32 @@ class SettingsSite:
         finally:
             self._action_lock.release()
 
+    def lists(self, change=None):
+        """
+        <summary>WEB-LISTS: reads the lists for Manage Lists, or makes one change to them.</summary>
+        <param name="change">None to read; else the parsed body of a change, handed to
+        the lists_change hook as it is (lists_api.phone_change checks every field).</param>
+        <returns>(None, result) with the hook's answer: the view dict for a read, the
+        (refusal, view) pair for a change; or (reason, None) with reason "unknown" (no
+        hook), "blocked" (Kids or Adult profile) or "busy" (another list call running).</returns>
+        <remarks>Runs on the handler's thread, like call, one at a time under its own
+        lock so a list change never waits behind a Radarr test. Reads count as use for
+        the idle switch off only through the handler's touch, as the map does.</remarks>
+        """
+        name = "lists_view" if change is None else "lists_change"
+        if name not in self._hooks:
+            return "unknown", None
+        if self._hooks.get("blocked", lambda: False)():
+            return "blocked", None
+        if not self._lists_lock.acquire(blocking=False):
+            return "busy", None
+        try:
+            if change is None:
+                return None, self._hooks[name]()
+            return None, self._hooks[name](change)
+        finally:
+            self._lists_lock.release()
+
     def page(self, nonce):
         """
         <summary>The page's HTML for one response.</summary>
@@ -731,6 +760,11 @@ form.ctl{flex-wrap:wrap}
 .ctl button,.act{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--text);background:var(--panel);color:var(--text);cursor:pointer}
 .msg.bad{color:#FFB4A9}
 [hidden]{display:none!important}
+.litems{list-style:none;margin:0;padding:0}
+.iact{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.iact button:disabled{opacity:.45;cursor:default}
+.ctl input.num{width:5em;min-height:44px;font:inherit;padding:8px 10px;border-radius:8px;border:2px solid var(--dim);background:var(--bg);color:var(--text)}
+.mover{margin:8px 0 0}
 #list.waiting .row:not(.move) .ctl,#list.waiting .row:not(.move) .value{visibility:hidden}
 @media (max-width:760px),(max-height:520px){.wrap{display:block}header{padding:12px}.bar{padding:8px 12px}main{padding:0 12px 60px}
 #menu{display:block}
@@ -795,7 +829,8 @@ h2{margin-top:16px}}
  /** <summary>Stops the page for good: no more polling, every control greyed, and a line saying why.</summary>
   *  <param name="text">The line to show.</param> */
  function stop(text){dead=true;if(timer){clearTimeout(timer);}say(text);
-  Object.keys(rows).forEach(function(id){if(rows[id].ctl){rows[id].ctl.disabled=true;}});}
+  Object.keys(rows).forEach(function(id){if(rows[id].ctl){rows[id].ctl.disabled=true;}});
+  Array.prototype.forEach.call(document.querySelectorAll('#page-managelists button,#page-managelists input,#page-managelists select'),function(c){c.disabled=true;});}
  /** <summary>Fetches a settings route as JSON.</summary>
   *  <param name="path">The route under /settings/.</param>
   *  <returns>A promise of the parsed body; it rejects with gone when the page has closed.</returns> */
@@ -920,6 +955,7 @@ h2{margin-top:16px}}
    });
    list.appendChild(sec);
   });
+  buildLists(nav,list);
   buildMove(nav,list);
   // a reload keeps the page that was in view; anything else starts on the first
   var want=location.hash.indexOf('#page-')===0?location.hash.slice(6):'';
@@ -949,6 +985,176 @@ h2{margin-top:16px}}
     return {code:200,body:{ok:true}};
    });
   });
+ }
+ /** <summary>WEB-LISTS: builds the Manage Lists section, where the lists already on the TV are renamed, set up and put in order.</summary>
+  *  <remarks>Adding items and removing a whole list stay on the TV. The lists are read when the page opens, after every change and on Read Again, never polled:
+  *  every change carries the version it was made against, so one made on the TV meanwhile is refused and the lists read again rather than overwritten.</remarks>
+  *  <param name="nav">The page list to add the section's entry to.</param>
+  *  <param name="list">The element the sections go in.</param> */
+ function buildLists(nav,list){
+  link(nav,'managelists','Manage Lists');
+  var sec=el('section'); sec.id='page-managelists'; sec.setAttribute('aria-labelledby','h-managelists');
+  var h=el('h2',null,'Manage Lists'); h.id='h-managelists'; h.tabIndex=-1; sec.appendChild(h);
+  sec.appendChild(el('p','pagehelp','Rename, set up and put in order the lists already on the TV. Adding items and removing a whole list are done on the TV.'));
+  var r={row:{label:'Lists',kind:'move'},msg:el('p','msg'),busy:false}; r.msg.hidden=true;
+  var view=null, selId=null, body=el('div'); body.id='listsbody';
+  var head=el('div','row move');
+  var again=el('button','act','Read again'); again.type='button';
+  var t1=el('div','top'); t1.appendChild(again); head.appendChild(t1);
+  var newForm=el('form','ctl'); newForm.noValidate=true;
+  var newLab=el('label','name','New list'); newLab.htmlFor='newlist';
+  var newName=el('input'); newName.type='text'; newName.id='newlist'; newName.maxLength=100; newName.autocomplete='off';
+  newForm.appendChild(newName); newForm.appendChild(el('button',null,'Make'));
+  var t2=el('div','top'); t2.appendChild(newLab); t2.appendChild(newForm); head.appendChild(t2);
+  var sortLab=el('label','name','Keep lists in order'); sortLab.htmlFor='listsort';
+  var sortSel=el('select'); sortSel.id='listsort'; var sw=el('span','ctl'); sw.appendChild(sortSel);
+  var t3=el('div','top'); t3.appendChild(sortLab); t3.appendChild(sw); head.appendChild(t3);
+  var pickLab=el('label','name','List'); pickLab.htmlFor='listpick';
+  var pickSel=el('select'); pickSel.id='listpick'; var pw=el('span','ctl'); pw.appendChild(pickSel);
+  var t4=el('div','top'); t4.appendChild(pickLab); t4.appendChild(pw); head.appendChild(t4);
+  head.appendChild(r.msg);
+  sec.appendChild(head); sec.appendChild(body); list.appendChild(sec);
+  var LWHY={blocked:WHY.blocked,busy:WHY.busy,unknown:'Manage Lists is not offered by this version of the skin'};
+  /** <summary>Stops the page when a reply says its code no longer works.</summary>
+   *  <param name="a">The reply, with its status code and body.</param>
+   *  <returns>True when the page has closed.</returns> */
+  function closed(a){if(a.code===403||(a.code===404&&a.body.error!=='unknown')){stop('This page has closed, so the values below may be out of date. Turn Settings From a Browser on again on the TV and use the new code.');return true;}return false;}
+  /** <summary>The chosen list in the view, or null.</summary>
+   *  <returns>The list.</returns> */
+  function chosen(){
+   if(!view){return null;}
+   for(var i=0;i<view.lists.length;i++){if(view.lists[i].id===selId){return view.lists[i];}}
+   return null;
+  }
+  /** <summary>Makes a small button for an item and names it for a screen reader with the item's title.</summary>
+   *  <param name="text">The button's text.</param>
+   *  <param name="spoken">Its full spoken name.</param>
+   *  <param name="focus">The key used to put focus back on it after the lists are drawn again.</param>
+   *  <returns>The button.</returns> */
+  function small(text,spoken,focus){var b=el('button','act',text); b.type='button'; b.setAttribute('aria-label',spoken); b.dataset.focus=focus; return b;}
+  /** <summary>Draws the lists from a view: the order, the chooser, and the chosen list's settings and items.</summary>
+   *  <param name="v">The view from the box.</param>
+   *  <param name="focus">The data-focus key of the control to focus afterwards, or null.</param> */
+  function render(v,focus){
+   view=v;
+   while(sortSel.firstChild){sortSel.removeChild(sortSel.firstChild);}
+   v.sorts.forEach(function(s){var o=el('option',null,s.label); o.value=s.value; sortSel.appendChild(o);});
+   sortSel.value=v.sort;
+   while(pickSel.firstChild){pickSel.removeChild(pickSel.firstChild);}
+   if(!chosen()){selId=v.lists.length?v.lists[0].id:null;}
+   v.lists.forEach(function(l){var o=el('option',null,l.name+' ('+l.items.length+')'); o.value=String(l.id); pickSel.appendChild(o);});
+   pickSel.disabled=!v.lists.length;
+   if(selId!==null){pickSel.value=String(selId);}
+   while(body.firstChild){body.removeChild(body.firstChild);}
+   var l=chosen();
+   if(!l){body.appendChild(el('p','pagehelp','There are no lists yet. Make one above, then add items to it on the TV.'));return;}
+   var set=el('div','row move');
+   var rf=el('form','ctl'); rf.noValidate=true;
+   var rl=el('label','name','Name'); rl.htmlFor='listname';
+   var rn=el('input'); rn.type='text'; rn.id='listname'; rn.maxLength=100; rn.autocomplete='off'; rn.value=l.name; rn.dataset.focus='name';
+   rf.appendChild(rn); rf.appendChild(el('button',null,'Rename'));
+   rf.addEventListener('submit',function(ev){ev.preventDefault();var typed=rn.value.trim();change({op:'rename',id:l.id,name:typed},'name','Renamed.',function(){var n=document.getElementById('listname');if(n){n.value=typed;}});});
+   var a1=el('div','top'); a1.appendChild(rl); a1.appendChild(rf); set.appendChild(a1);
+   [['autoremove','Remove Watched'],['times','Show Finish Times']].forEach(function(p){
+    var lab=el('label','name',p[1]); lab.htmlFor='sw-'+p[0];
+    var cb=el('input'); cb.type='checkbox'; cb.setAttribute('role','switch'); cb.id='sw-'+p[0]; cb.checked=!!l[p[0]]; cb.dataset.focus='sw-'+p[0];
+    cb.addEventListener('change',function(){change({op:'switch',id:l.id,which:p[0],on:cb.checked},'sw-'+p[0],p[1]+(cb.checked?' is now on.':' is now off.'));});
+    var w=el('span','ctl'); w.appendChild(cb);
+    var tp=el('div','top'); tp.appendChild(lab); tp.appendChild(w); set.appendChild(tp);
+   });
+   var ff=el('form','ctl'); ff.noValidate=true;
+   var fl=el('span','name','Port by Time length'); fl.id='filllab';
+   var fh=el('input'); fh.type='number'; fh.min='0'; fh.max='23'; fh.value=String(Math.floor(l.fill/60)); fh.setAttribute('aria-label','Hours'); fh.className='num'; fh.dataset.focus='fill';
+   var fm=el('input'); fm.type='number'; fm.min='0'; fm.max='59'; fm.value=String(l.fill%60); fm.setAttribute('aria-label','Minutes'); fm.className='num';
+   ff.setAttribute('aria-labelledby','filllab');
+   ff.appendChild(fh); ff.appendChild(el('span',null,'h')); ff.appendChild(fm); ff.appendChild(el('span',null,'m')); ff.appendChild(el('button',null,'Save'));
+   ff.addEventListener('submit',function(ev){ev.preventDefault();
+    var hh=parseInt(fh.value,10), mm=parseInt(fm.value,10);
+    if(isNaN(hh)){hh=0;} if(isNaN(mm)){mm=0;}
+    var total=hh*60+mm;
+    if(hh<0||hh>23||mm<0||mm>59||total<1){note(r,'Not saved: Port by Time takes 1 minute to 23 hours 59 minutes.',true);return;}
+    change({op:'fill',id:l.id,minutes:total},'fill','Port by Time length saved.');});
+   var a3=el('div','top'); a3.appendChild(fl); a3.appendChild(ff); set.appendChild(a3);
+   if(l.radarr){set.appendChild(el('p','note','Remove from Radarr acts on this list. That is chosen on the TV.'));}
+   body.appendChild(set);
+   var ih=el('h3',null,l.items.length===1?'1 item':l.items.length+' items'); body.appendChild(ih);
+   if(!l.items.length){body.appendChild(el('p','pagehelp','Nothing on this list yet. Items are added on the TV.'));}
+   var ol=el('ol','litems'), others=v.lists.filter(function(o){return o.id!==l.id;});
+   l.items.forEach(function(it,i){
+    var li=el('li','row move'), t=el('div');
+    t.appendChild(el('span','name',it.label)); if(it.sub){t.appendChild(el('p','help',it.sub));}
+    li.appendChild(t);
+    var bar=el('div','iact');
+    var up=small('Up','Move '+it.label+' up','up:'+i), dn=small('Down','Move '+it.label+' down','down:'+i);
+    var rm=small('Remove','Remove '+it.label+' from '+l.name,'rm:'+i), mv=small('Move to…','Move '+it.label+' to another list','mv:'+i);
+    up.disabled=i===0; dn.disabled=i===l.items.length-1; mv.disabled=!others.length;
+    up.addEventListener('click',function(){change({op:'item_up',id:l.id,index:i,key:it.key},'up:'+Math.max(i-1,0),it.label+' moved up.');});
+    dn.addEventListener('click',function(){change({op:'item_down',id:l.id,index:i,key:it.key},'down:'+Math.min(i+1,l.items.length-1),it.label+' moved down.');});
+    rm.addEventListener('click',function(){
+     if(!window.confirm('Remove '+it.label+' from '+l.name+'?')){return;}
+     change({op:'item_remove',id:l.id,index:i,key:it.key},l.items.length>1?'mv:'+Math.min(i,l.items.length-2):'name',it.label+' removed from '+l.name+'.');});
+    mv.addEventListener('click',function(){
+     var open=li.querySelector('.mover'); if(open){open.remove();mv.setAttribute('aria-expanded','false');return;}
+     var mf=el('form','ctl mover'); mf.noValidate=true;
+     var ml=el('label','name','Move '+it.label+' to'); ml.htmlFor='moveto-'+i;
+     var ms=el('select'); ms.id='moveto-'+i;
+     others.forEach(function(o){var op=el('option',null,o.name); op.value=String(o.id); ms.appendChild(op);});
+     var mb=el('button',null,'Move'); mb.setAttribute('aria-label','Move '+it.label);
+     mf.appendChild(ml); mf.appendChild(ms); mf.appendChild(mb);
+     mf.addEventListener('submit',function(ev){ev.preventDefault();
+      var target=parseInt(ms.value,10), name=ms.options[ms.selectedIndex].textContent;
+      change({op:'item_to',id:l.id,index:i,key:it.key,target:target},l.items.length>1?'mv:'+Math.min(i,l.items.length-2):'name',it.label+' moved to '+name+'.');});
+     li.appendChild(mf); mv.setAttribute('aria-expanded','true'); ms.focus();
+    });
+    mv.setAttribute('aria-expanded','false');
+    bar.appendChild(up); bar.appendChild(dn); bar.appendChild(mv); bar.appendChild(rm);
+    li.appendChild(bar); ol.appendChild(li);
+   });
+   body.appendChild(ol);
+   if(focus){var f=sec.querySelector('[data-focus="'+focus+'"]'); if(f&&!f.disabled){f.focus();}else if(focus.indexOf('up:')===0||focus.indexOf('down:')===0){var g=sec.querySelector('[data-focus="'+(focus.indexOf('up:')===0?'down:':'up:')+focus.split(':')[1]+'"]');if(g){g.focus();}}}
+  }
+  /** <summary>Reads the lists from the box and draws them.</summary>
+   *  <param name="text">The line to show once read, or null to leave the line as it is.</param> */
+  function load(text){
+   if(dead||r.busy){return;}
+   r.busy=true;
+   fetch(q('listview'),{cache:'no-store',credentials:'omit'}).then(function(res){
+    return res.json().catch(function(){return {};}).then(function(b){return {code:res.status,body:b};});
+   }).then(function(a){
+    r.busy=false; if(closed(a)){return;}
+    if(a.code!==200){note(r,'Lists not read: '+(LWHY[a.body.error]||WHY.busy)+'.',true);return;}
+    render(a.body,null); if(text){note(r,text,false);}
+   },function(){r.busy=false;note(r,'Lists not read: could not reach the TV.',true);});
+  }
+  /** <summary>Sends one change with the version it was made against, then draws the lists the box sends back, saved or not.</summary>
+   *  <param name="ch">The change: op and its fields.</param>
+   *  <param name="focus">The data-focus key to focus once drawn again.</param>
+   *  <param name="okText">The line to show when it is saved.</param>
+   *  <param name="keepName">Optional: called after a refusal is drawn, to put back what was typed (keepName for a rename).</param> */
+  function change(ch,focus,okText,keepName){
+   if(dead||!view){return;}
+   if(r.busy){note(r,'Still saving the last change. Try again in a moment.',true);return;}
+   r.busy=true; note(r,'Saving.',false);
+   ch.version=view.version;
+   post('/settings/listop',ch).then(function(a){
+    r.busy=false; if(closed(a)){return;}
+    if(a.code!==200){note(r,'Not saved: '+(LWHY[a.body.error]||WHY.busy)+'.',true);return;}
+    // focus goes back to the same control saved or not, so a keyboard user is never sent to the top
+    if(a.body.view){render(a.body.view,focus);}
+    if(a.body.saved){note(r,'Saved: '+okText,false);}
+    else{if(keepName){keepName();}note(r,'Not saved: '+(a.body.message||WHY.busy),true);}
+   },function(){r.busy=false;note(r,'Not saved: could not reach the TV.',true);});
+  }
+  again.addEventListener('click',function(){load('Lists read again from the TV.');});
+  newForm.addEventListener('submit',function(ev){ev.preventDefault();
+   var name=newName.value.trim();
+   if(!name){note(r,'Not made: give the list a name.',true);return;}
+   change({op:'new',name:name},null,name+' made. Add items to it on the TV.');
+   newName.value='';
+  });
+  sortSel.addEventListener('change',function(){change({op:'sort',mode:sortSel.value},null,'Lists kept in this order: '+sortSel.options[sortSel.selectedIndex].textContent+'.');});
+  pickSel.addEventListener('change',function(){selId=parseInt(pickSel.value,10);note(r,'',false);render(view,null);});
+  load(null);
  }
  var SKIP_WHY={'not on the page':'not changed from this page','value':'a value this setting does not take'};
  /** <summary>Builds the Export and import section: the export button, the file chooser, the summary of what an import would change and its Apply button.</summary>

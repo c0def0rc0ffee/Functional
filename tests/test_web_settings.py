@@ -285,7 +285,9 @@ class SiteTests(unittest.TestCase):
         # every page, Export and import included, goes into the list the same way
         self.assertIn("link(nav,page.key,page.label);", page)
         self.assertIn("link(nav,'move','Export and import');", page)
-        self.assertEqual(page.count("h.tabIndex=-1"), 2)
+        # WEB-LISTS: Manage Lists is the third page built by hand
+        self.assertIn("link(nav,'managelists','Manage Lists');", page)
+        self.assertEqual(page.count("h.tabIndex=-1"), 3)
 
 
 class ServerTests(unittest.TestCase):
@@ -1426,7 +1428,8 @@ class ServiceTests(unittest.TestCase):
         """<summary>The site gets every hook; the key hook writes radarr.json's dict and nothing else.</summary>"""
         h = self.helper()
         hooks = h._web_hooks()
-        self.assertEqual(set(hooks), {"secret_set", "secret_state", "radarr_test", "export_lists", "blocked"})
+        self.assertEqual(set(hooks), {"secret_set", "secret_state", "radarr_test", "export_lists",
+                                      "lists_view", "lists_change", "blocked"})
         h._radarr = {"url": "http://192.0.2.1:7878", "key": "", "dry_run": True}
         saved = []
         h._radarr_save = lambda: saved.append(dict(h._radarr)) or True

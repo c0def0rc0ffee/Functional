@@ -462,7 +462,7 @@
 			</itemlayout>
 
 			<focusedlayout height="60" width="1860">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1860"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1860"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -607,6 +607,7 @@
 						<top>12</top>
 						<animation effect="zoom" start="80" end="100" center="auto" time="200" tween="cubic" easing="out" condition="!Skin.HasSetting(reduce_motion)">Focus</animation>
 						<include content="GalleryFocusedBody">
+							<param name="sel_zoom" value="190,100"/>
 							<param name="tile_w" value="408"/>
 							<param name="bg_h" value="608"/>
 							<param name="sel_w" value="424"/>
@@ -718,6 +719,7 @@
 						<left>4</left>
 						<top>12</top>
 						<include content="GalleryFocusedBody">
+							<param name="sel_zoom" value="190,100"/>
 							<param name="tile_w" value="178"/>
 							<param name="bg_h" value="263"/>
 							<param name="sel_w" value="194"/>
@@ -807,7 +809,7 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="60" width="880">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="880"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="880"/><param name="height" value="60"/><param name="visible" value="true"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
@@ -965,7 +967,7 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="310" width="465">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="465"/><param name="height" value="270"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="465"/><param name="height" value="270"/><param name="aspect" value="wide"/><param name="zoom" value="200"/></include>
 					<!-- Not big: under Big Picture with a shape, SelectorBack
 					     hides its own picture and leaves the shape to
 					     GalleryFocusedBody, which a wide tile does not use, so
@@ -1003,6 +1005,20 @@
 						<aspectratio>keep</aspectratio>
 						<texture colordiffuse="white">tick.png</texture>
 						<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+					</control>
+					<!-- LOOK-SHAPE, 12/12/2026: <summary>A dark strip behind the
+					     focused caption while a whole shape preset is on, because
+					     the shape lies under the caption and the accent text was
+					     hard to read on it (gold on the Comic Burst most of
+					     all). Off with Plain and Your Own Picture, which draw
+					     nothing there.</summary> -->
+					<control type="image">
+						<left>10</left>
+						<top>266</top>
+						<width>445</width>
+						<height>36</height>
+						<texture colordiffuse="D8000000">white.png</texture>
+						<visible>$EXP[GalleryPreset]</visible>
 					</control>
 					<control type="label">
 						<left>10</left>

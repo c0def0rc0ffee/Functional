@@ -70,7 +70,7 @@
 			<!-- The chosen section: accent while the list has focus, a quieter
 			     plate while the text has it, so the focus is seen to move. -->
 			<focusedlayout height="68" width="360">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="360"/><param name="height" value="64"/><param name="visible" value="Control.HasFocus(9000)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="360"/><param name="height" value="64"/><param name="visible" value="Control.HasFocus(9000)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>

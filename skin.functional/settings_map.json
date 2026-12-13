@@ -501,7 +501,7 @@
      "id": "7253",
      "label": "Main Menu",
      "heading": "SELECTORS",
-     "help": "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes fill the tile, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out under Home Menu Picture on the right. Theme's Choice is Flash under Comic Book and Plain otherwise.\nWhere: the Home menu.",
+     "help": "What marks the focused Home menu tile. Plain is the accent outline, Comic Burst, Hearts and Planes put one large see through burst, heart or aeroplane behind the tile, reaching over the tiles either side, which show dimly through it, Flash puts a lightning flash in the accent colour behind it that pops up as the tile takes focus, Glow is a soft accent glow round it that brightens and fades once a second, and Your Own Picture is set out under Home Menu Picture on the right. Theme's Choice is Flash under Comic Book and Plain otherwise.\nWhere: the Home menu.",
      "enable": null,
      "kind": "cycle",
      "key": "look_sel_main",
@@ -577,7 +577,7 @@
      "id": "7247",
      "label": "Library Gallery",
      "heading": "SELECTORS",
-     "help": "The picture behind a focused poster. Plain is the accent colour; Your Own Picture frames the poster, or shows larger behind it (Picture Style, under Gallery Picture). Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: library posters and the Home poster rows.",
+     "help": "The picture behind a focused poster. Plain is the accent colour; Comic Burst, Hearts and Planes put one large see through burst, heart or aeroplane behind the poster, reaching over the posters either side, which show dimly through it; Your Own Picture frames the poster, or shows larger behind it (Picture Style, under Gallery Picture). Theme's Choice is Comic Burst under Comic Book and Plain otherwise.\nWhere: library posters and the Home poster rows.",
      "enable": null,
      "kind": "cycle",
      "key": "look_selector",
@@ -1869,6 +1869,58 @@
      "empty_label": "As Usual"
     },
     {
+     "id": "7348",
+     "label": "Centre While Decluttered",
+     "heading": "DECLUTTER",
+     "help": "Moves the caption, the clock, or both into the middle of the screen while Home is decluttered, the clock above the caption, and back to their corners the moment you press a key. A piece moved here shows even when its Keep row is off.\nWhere: Home, while decluttered.",
+     "enable": "Skin.HasSetting(declutter)",
+     "kind": "cycle",
+     "key": "declutter_centre",
+     "values": [
+      {
+       "value": "caption",
+       "label": "Caption"
+      },
+      {
+       "value": "clock",
+       "label": "Clock"
+      },
+      {
+       "value": "both",
+       "label": "Clock And Caption"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7349",
+     "label": "Centre Text Size",
+     "heading": "DECLUTTER",
+     "help": "How big the clock and the caption are in the middle of the screen while Home is decluttered. A caption shown as a logo grows with it.\nWhere: Home, while decluttered.",
+     "enable": "Skin.HasSetting(declutter) + !String.IsEmpty(Skin.String(declutter_centre))",
+     "kind": "cycle",
+     "key": "declutter_centre_size",
+     "values": [
+      {
+       "value": "larger",
+       "label": "Larger"
+      },
+      {
+       "value": "largest",
+       "label": "Largest"
+      },
+      {
+       "value": "",
+       "label": "Large"
+      }
+     ],
+     "empty_label": "Large"
+    },
+    {
      "id": "7192",
      "label": "Keep Clock, Date and Weather",
      "heading": "DECLUTTER",
@@ -2333,6 +2385,49 @@
      "empty_label": "60% (default)"
     },
     {
+     "id": "7350",
+     "label": "Blur",
+     "heading": null,
+     "help": "Blurs the background picture so only its colours and shapes show. Each new picture shows sharp for a moment while its blurred copy is made. Needs the Pillow image module (script.module.pil) from the Kodi repository; without it the background stays sharp. The plain folder slideshow cannot be blurred.\nWhere: the background picture.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "bg_blur",
+     "values": [
+      {
+       "value": "light",
+       "label": "Light"
+      },
+      {
+       "value": "medium",
+       "label": "Medium"
+      },
+      {
+       "value": "heavy",
+       "label": "Heavy"
+      },
+      {
+       "value": "max",
+       "label": "Very Heavy"
+      },
+      {
+       "value": "",
+       "label": "Off"
+      }
+     ],
+     "empty_label": "Off"
+    },
+    {
+     "id": "7351",
+     "label": "Blur Only While Decluttered",
+     "heading": null,
+     "help": "Keeps the background sharp until Home declutters, then blurs it, and sharpens it again the moment you press a key. Needs Declutter When Idle on the Home Screen page.\nWhere: Home, while decluttered.",
+     "enable": "!String.IsEmpty(Skin.String(bg_blur))",
+     "kind": "toggle",
+     "key": "bg_blur_declutter",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
      "id": "7138",
      "label": "Slow Zoom",
      "heading": null,
@@ -2498,6 +2593,17 @@
      "kind": "toggle",
      "key": "bg_lastplayed",
      "store": "string",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7347",
+     "label": "Caption Shows Logo",
+     "heading": null,
+     "help": "Shows the film's or show's logo, its title drawn in its own style, in place of the caption text. Where the library has no logo for it, the caption keeps its text.\nWhere: Home screen, the background caption.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "bg_caption_logo",
+     "store": "bool",
      "shown_on_when_set": true
     },
     {

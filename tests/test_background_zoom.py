@@ -35,7 +35,9 @@ ROW_ID = "7138"
 LABEL = "31876"
 HELP = "31877"
 # <summary>The picture layers of SkinBackground, by the texture each draws.</summary>
-PICTURES = ("Window(home).Property(home_bg_fanart)", "Skin.String(home_background)")
+# BG-BLUR, 12/12/2026: the blurred copy zooms with the picture under it
+PICTURES = ("Window(home).Property(home_bg_fanart)", "Skin.String(home_background)",
+            "Window(home).Property(home_bg_blur)")
 SCREEN_W, SCREEN_H = 1920, 1080
 
 FAILURES = []
@@ -154,7 +156,7 @@ def test_zoom_placement():
         elif any(p in (tex or "") for p in PICTURES):
             fail("the picture layer drawing %s has no zoom" % tex)
     if sorted(zoomed) != sorted("$INFO[%s]" % p for p in PICTURES):
-        fail("the zoom sits on %s, expected the two picture layers only" % zoomed)
+        fail("the zoom sits on %s, expected the picture layers only" % zoomed)
     multi = folder.findall("definition/control")
     if len(multi) != 1 or multi[0].get("type") != "multiimage" or \
             [i.get("content") for i in multi[0].findall("include")] != ["BgZoom"]:
@@ -170,8 +172,8 @@ def test_zoom_placement():
         if name.endswith(".xml"):
             users += [name for i in parse(name).iter("include")
                       if (i.get("content") or (i.text or "").strip()) == "BgZoom"]
-    if users != ["Includes.xml"] * 3:
-        fail("BgZoom should be used three times, all in Includes.xml, found %s" % users)
+    if users != ["Includes.xml"] * 4:
+        fail("BgZoom should be used four times, all in Includes.xml, found %s" % users)
 
 
 def test_off_by_default():

@@ -840,6 +840,10 @@
 		<param name="by1" default="0,0" />
 		<param name="shift2" default="false" />
 		<param name="by2" default="0,0" />
+		<param name="logo_left" default="60" />
+		<param name="logo_top" default="40" />
+		<param name="logo_aligny" default="top" />
+		<param name="logo_by" default="0,0" />
 		<definition>
 			<control type="grouplist">
 				<left>60</left>
@@ -892,7 +896,17 @@
 					<textcolor>white</textcolor>
 					<shadowcolor>FF000000</shadowcolor>
 					<label>$VAR[BgCaptionText]</label>
+					<visible>!$EXP[bg_caption_logo_on]</visible>
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[caption_fade]"/></include>
+				</control>
+				<!-- BG-LOGO: holds the logo's room in the row so the Add To
+				     List button sits beside the logo, which is drawn taller
+				     than the row just after this grouplist. -->
+				<control type="label">
+					<width>320</width>
+					<height>40</height>
+					<label></label>
+					<visible>$EXP[bg_caption_logo_on]</visible>
 				</control>
 				<control type="button" id="$PARAM[id]">
 					<width>230</width>
@@ -918,6 +932,39 @@
 					<onclick>SetProperty(list_item_kind,video,10000)</onclick>
 					<onclick>Skin.SetString(list_command,add_pick)</onclick>
 					<include content="HomeCircleFade"><param name="when" value="$PARAM[add_fade]"/></include>
+				</control>
+			</control>
+			<!-- BG-LOGO, 12/12/2026: <summary>the clearlogo in place of the
+			     caption text while Caption Shows Logo is on and the item has
+			     one (service.py publishes home_bg_logo).</summary> <remarks>A
+			     320 by 100 box, the spacer's width, growing away from the
+			     screen edge: down from a top row, up from a bottom one
+			     (logo_top, logo_aligny). Right and centre rows move the box
+			     left by logo_by while the Add To List button is up, since the
+			     button then sits where the box would be. It carries the
+			     row's own visibility, fades and shifts, so it goes and comes
+			     with the caption.</remarks> -->
+			<control type="group">
+				<left>$PARAM[logo_left]</left>
+				<top>$PARAM[logo_top]</top>
+				<width>320</width>
+				<height>100</height>
+				<visible>$EXP[bg_caption_logo_on] + !String.IsEmpty(Window(home).Property(home_bg_label)) + String.IsEqual(Skin.String(bg_label_position),$PARAM[pos])</visible>
+				<animation effect="fade" time="400" condition="!Skin.HasSetting(reduce_motion)">VisibleChange</animation>
+				<animation effect="fade" start="100" end="0" time="300" condition="$EXP[hero_showing] + !Skin.HasSetting(reduce_motion)">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="0" condition="$EXP[hero_showing] + Skin.HasSetting(reduce_motion)">Conditional</animation>
+				<animation effect="slide" end="$PARAM[by1]" time="0" condition="$PARAM[shift1]">Conditional</animation>
+				<animation effect="slide" end="$PARAM[by2]" time="0" condition="$PARAM[shift2]">Conditional</animation>
+				<animation effect="slide" end="$PARAM[logo_by]" time="0" condition="Control.IsVisible($PARAM[id])">Conditional</animation>
+				<include content="HomeCircleFade"><param name="when" value="$PARAM[caption_fade]"/></include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>320</width>
+					<height>100</height>
+					<aspectratio align="$PARAM[align]" aligny="$PARAM[logo_aligny]">keep</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true">$INFO[Window(home).Property(home_bg_logo)]</texture>
 				</control>
 			</control>
 		</definition>
@@ -1028,10 +1075,10 @@
 				<width>1920</width>
 				<height>1080</height>
 				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="topleft"/><param name="id" value="9300"/><param name="top" value="40"/><param name="align" value="left"/><param name="shift1" value="!Skin.HasSetting(hide_logo)"/><param name="by1" value="120,0"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="topright"/><param name="id" value="9301"/><param name="top" value="40"/><param name="align" value="right"/><param name="shift1" value="!Skin.HasSetting(hide_datetime)"/><param name="by1" value="-240,0"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomleft"/><param name="id" value="9302"/><param name="top" value="980"/><param name="align" value="left"/><param name="shift1" value="$EXP[corner_bar_bottom_left]"/><param name="by1" value="0,-110"/><param name="shift2" value="!$EXP[corner_bar_bottom_left] + [!Skin.HasSetting(hide_version) | !$EXP[corner_bar_top]]"/><param name="by2" value="0,-60"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomright"/><param name="id" value="9303"/><param name="top" value="980"/><param name="align" value="right"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
-				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomcenter"/><param name="id" value="9304"/><param name="top" value="980"/><param name="align" value="center"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="topright"/><param name="id" value="9301"/><param name="logo_left" value="1540"/><param name="logo_by" value="-250,0"/><param name="top" value="40"/><param name="align" value="right"/><param name="shift1" value="!Skin.HasSetting(hide_datetime)"/><param name="by1" value="-240,0"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomleft"/><param name="id" value="9302"/><param name="logo_top" value="920"/><param name="logo_aligny" value="bottom"/><param name="top" value="980"/><param name="align" value="left"/><param name="shift1" value="$EXP[corner_bar_bottom_left]"/><param name="by1" value="0,-110"/><param name="shift2" value="!$EXP[corner_bar_bottom_left] + [!Skin.HasSetting(hide_version) | !$EXP[corner_bar_top]]"/><param name="by2" value="0,-60"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomright"/><param name="id" value="9303"/><param name="logo_left" value="1540"/><param name="logo_top" value="920"/><param name="logo_aligny" value="bottom"/><param name="logo_by" value="-250,0"/><param name="top" value="980"/><param name="align" value="right"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
+				<include content="BgCaption"><param name="flip_add" value="$PARAM[flip_add]"/><param name="caption_fade" value="$PARAM[caption_fade]"/><param name="add_fade" value="$PARAM[add_fade]"/><param name="pos" value="bottomcenter"/><param name="id" value="9304"/><param name="logo_left" value="800"/><param name="logo_top" value="920"/><param name="logo_aligny" value="bottom"/><param name="logo_by" value="-125,0"/><param name="top" value="980"/><param name="align" value="center"/><param name="shift1" value="!$EXP[corner_bar_top]"/><param name="by1" value="0,-60"/></include>
 			</control>
 		</definition>
 	</include>
@@ -1164,6 +1211,161 @@
 	     <remarks>Not reversible, so the button is back the moment the
 	     condition clears; instant under reduce_motion. A fade, so a focused
 	     button keeps its focus and the row keeps its layout.</remarks> -->
+	<!-- DECLUTTER-CENTRE, 12/12/2026: <summary>the clock and the background
+	     caption in the middle of the screen while Home is decluttered,
+	     picked by Centre While Decluttered (Skin.String(declutter_centre):
+	     caption, clock or both) at the size Centre Text Size picks
+	     (Skin.String(declutter_centre_size): empty for Large, larger,
+	     largest).</summary> <remarks>A vertical grouplist centred both
+	     ways, so one piece sits in the middle and two stack, the clock
+	     above the caption; hidden pieces take no room. The corner copies
+	     fade at the same moment (Home.xml), so nothing shows twice, and
+	     the middle is free then because the menu and rows have faded.
+	     Each size is its own control, because a font cannot come from a
+	     condition; Largest is font60 zoomed, the biggest font the sets
+	     carry. The caption is the logo when Caption Shows Logo has one
+	     (bg_caption_logo_on), otherwise the caption text. Not on the
+	     settings stage.</remarks> -->
+	<include name="DeclutterCentre">
+		<definition>
+			<control type="grouplist">
+				<left>160</left>
+				<top>0</top>
+				<width>1600</width>
+				<height>1080</height>
+				<orientation>vertical</orientation>
+				<align>center</align>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>false</usecontrolcoords>
+				<visible>[$EXP[declutter_centre_clock] | [$EXP[declutter_centre_caption] + !String.IsEmpty(Window(home).Property(home_bg_label)) + !$EXP[bg_video_showing]]]</visible>
+				<animation effect="fade" time="1500" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				<!-- Clock, one control per size -->
+				<control type="label">
+					<width>1600</width>
+					<height>100</height>
+					<font>font_huge</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[System.Time]</label>
+					<visible>$EXP[declutter_centre_clock] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>130</height>
+					<font>font60</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[System.Time]</label>
+					<visible>$EXP[declutter_centre_clock] + String.IsEqual(Skin.String(declutter_centre_size),larger)</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>180</height>
+					<font>font60</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[System.Time]</label>
+					<animation effect="zoom" end="140" center="auto" time="0" condition="true">Conditional</animation>
+					<visible>$EXP[declutter_centre_clock] + String.IsEqual(Skin.String(declutter_centre_size),largest)</visible>
+				</control>
+				<!-- Date under the clock -->
+				<control type="label">
+					<width>1600</width>
+					<height>50</height>
+					<font>font_med</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[System.Date]</label>
+					<visible>$EXP[declutter_centre_clock] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>64</height>
+					<font>font_big</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[System.Date]</label>
+					<visible>$EXP[declutter_centre_clock] + !String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<!-- Gap between the two pieces, only when both show -->
+				<control type="label">
+					<width>1600</width>
+					<height>50</height>
+					<label></label>
+					<visible>$EXP[declutter_centre_clock] + $EXP[declutter_centre_caption] + !String.IsEmpty(Window(home).Property(home_bg_label))</visible>
+				</control>
+				<!-- Caption as text, one control per size -->
+				<control type="label">
+					<width>1600</width>
+					<height>70</height>
+					<font>font_big</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$VAR[BgCaptionText]</label>
+					<visible>$EXP[declutter_centre_caption] + !$EXP[bg_caption_logo_on] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>100</height>
+					<font>font_huge</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$VAR[BgCaptionText]</label>
+					<visible>$EXP[declutter_centre_caption] + !$EXP[bg_caption_logo_on] + String.IsEqual(Skin.String(declutter_centre_size),larger)</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>130</height>
+					<font>font60</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$VAR[BgCaptionText]</label>
+					<visible>$EXP[declutter_centre_caption] + !$EXP[bg_caption_logo_on] + String.IsEqual(Skin.String(declutter_centre_size),largest)</visible>
+				</control>
+				<!-- Caption as the logo, one box per size -->
+				<control type="image">
+					<width>1600</width>
+					<height>180</height>
+					<aspectratio>keep</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true">$INFO[Window(home).Property(home_bg_logo)]</texture>
+					<visible>$EXP[declutter_centre_caption] + $EXP[bg_caption_logo_on] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<control type="image">
+					<width>1600</width>
+					<height>250</height>
+					<aspectratio>keep</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true">$INFO[Window(home).Property(home_bg_logo)]</texture>
+					<visible>$EXP[declutter_centre_caption] + $EXP[bg_caption_logo_on] + String.IsEqual(Skin.String(declutter_centre_size),larger)</visible>
+				</control>
+				<control type="image">
+					<width>1600</width>
+					<height>320</height>
+					<aspectratio>keep</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true">$INFO[Window(home).Property(home_bg_logo)]</texture>
+					<visible>$EXP[declutter_centre_caption] + $EXP[bg_caption_logo_on] + String.IsEqual(Skin.String(declutter_centre_size),largest)</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="HomeCircleFade">
 		<param name="when" default="false"/>
 		<definition>
@@ -1479,9 +1681,11 @@
 			<!-- LOOK-FLASH, LOOK-SPLIT, 09/12/2026: <summary>Flash and Glow on
 			     the Main Menu Selector (row 7253): a lightning flash behind the
 			     focused tile or a pulsing accent glow round it, drawn by a
-			     shadow row like LOOK-MENU's and behind them.</summary> -->
+			     shadow row like LOOK-MENU's and behind them. LOOK-SHAPE,
+			     12/12/2026: the Comic Burst, Hearts and Planes shapes are
+			     drawn by this row too.</summary> -->
 			<control type="grouplist">
-				<visible>$EXP[MainFlash] | $EXP[MainGlow]</visible>
+				<visible>$EXP[MainFlash] | $EXP[MainGlow] | $EXP[MainPreset]</visible>
 				<include>HomeMenuSlides</include>
 				<left>0</left>
 				<top>400</top>
@@ -1522,12 +1726,12 @@
 			     slots, each slot as wide as its tile and shown on the same
 			     condition, so every slot lands exactly over its tile. Neither
 			     row can take focus. This one is drawn under the tiles and holds
-			     Picture Fill and the Main Menu Selector presets (LOOK-SPLIT); the one after the tiles is drawn over them and
+			     Picture Fill; the one after the tiles is drawn over them and
 			     holds the badges and Big Picture.</summary>
 			     <remarks>Each row reaches 80 pixels above and below the tile
 			     band, so nothing it draws is cut off by its own edges.</remarks> -->
 			<control type="grouplist">
-				<visible>[$EXP[MainOwn] + String.IsEmpty(Skin.String(look_menusel))] | $EXP[MainPreset]</visible>
+				<visible>$EXP[MainOwn] + String.IsEmpty(Skin.String(look_menusel))</visible>
 				<include>HomeMenuSlides</include>
 				<left>0</left>
 				<top>400</top>
@@ -1861,7 +2065,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9252)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9252)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -1958,7 +2162,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9253)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9253)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2057,7 +2261,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9262)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9262)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2154,7 +2358,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9263)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9263)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2281,7 +2485,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9254)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9254)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2378,7 +2582,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9255)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9255)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2477,7 +2681,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9264)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9264)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2574,7 +2778,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9265)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9265)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2701,7 +2905,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9256)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9256)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2798,7 +3002,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9257)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9257)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2897,7 +3101,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9266)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9266)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>
@@ -2994,7 +3198,7 @@
 						</control>
 					</itemlayout>
 					<focusedlayout height="205" width="124">
-						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9267)"/><param name="border" value="20"/></include>
+						<include content="SelectorBack"><param name="left" value="-8"/><param name="top" value="-8"/><param name="width" value="134"/><param name="height" value="189"/><param name="visible" value="Control.HasFocus(9267)"/><param name="border" value="20"/><param name="zoom" value="190,100"/></include>
 						<control type="image">
 							<left>0</left>
 							<top>0</top>

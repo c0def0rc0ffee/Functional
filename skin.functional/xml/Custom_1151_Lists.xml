@@ -135,7 +135,7 @@
 			</itemlayout>
 
 			<focusedlayout height="70" width="560">
-				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="560"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+				<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="560"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(50)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -301,7 +301,7 @@
 				</itemlayout>
 
 				<focusedlayout height="70" width="1180">
-					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1180"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(51)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/></include>
+					<include content="SelectorBack"><param name="left" value="0"/><param name="top" value="0"/><param name="width" value="1180"/><param name="height" value="70"/><param name="visible" value="Control.HasFocus(51)"/><param name="border" value="20"/><param name="own" value="false"/><param name="preset" value="$EXP[ListPreset]"/><param name="texture" value="$VAR[ListPresetTexture]"/><param name="shape" value="false"/></include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
@@ -780,7 +780,8 @@
 		</control>
 
 		<!-- ===== List Options drop down (LISTS-OPTIONS-MENU) =====
-		     Rename, Remove List, the Remove Watched switch, Shuffle List
+		     Rename, Remove List, the Remove Watched switch, the Show
+		     Finish Times switch (LISTS-TIMES), Shuffle List
 		     and, on the list tied to Radarr, Remove from Radarr. Button 9009 hands
 		     focus to the first row of grouplist 9100; group 9101 is only visible while that
 		     grouplist holds focus (allowhiddenfocus lets it take focus
@@ -792,59 +793,59 @@
 		     the menu would stay open behind the dialog. Remove Watched
 		     opens nothing, so the menu stays and its label flips in place.
 
-		     Placed for five rows ending just above the button when the
+		     Placed for six rows (top 610, bottom 988) ending just above the button when the
 		     action row is at the foot of the screen. Shuffle List (two
 		     items or more) and Remove from Radarr can each be hidden, and
 		     each one hidden drops the rest 62px to stay against the
 		     button. With the action row at the top the whole menu moves
-		     up 480 to hang just under the button instead, and the drops
+		     up 418 to hang just under the button instead, and the drops
 		     do not apply. The slides are on the outer group so the
 		     zoom's centre, given in screen coordinates, moves with them. -->
 		<control type="group">
-			<animation effect="slide" end="0,-480" time="0" condition="Skin.HasSetting(lists_actions_top)">Conditional</animation>
+			<animation effect="slide" end="0,-418" time="0" condition="Skin.HasSetting(lists_actions_top)">Conditional</animation>
 			<animation effect="slide" end="0,62" time="0" condition="!Skin.HasSetting(lists_actions_top) + ![String.IsEqual(Window(home).Property(Lists.Sel.Radarr),1) + !String.IsEqual(Window(home).Property(Lists.Sel.Count),0)]">Conditional</animation>
 			<animation effect="slide" end="0,62" time="0" condition="!Skin.HasSetting(lists_actions_top) + !Integer.IsGreater(Window(home).Property(Lists.Sel.Count),1)">Conditional</animation>
 			<control type="group" id="9101">
 				<visible allowhiddenfocus="true">ControlGroup(9100).HasFocus</visible>
 				<animation type="Visible" reversible="false" condition="!Skin.HasSetting(reduce_motion)">
-					<effect type="zoom" start="100,0" end="100,100" center="254,672" time="220" tween="cubic" easing="out"/>
+					<effect type="zoom" start="100,0" end="100,100" center="254,610" time="220" tween="cubic" easing="out"/>
 					<effect type="fade" start="0" end="100" time="160"/>
 				</animation>
 				<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(reduce_motion)">
-					<effect type="zoom" start="100,100" end="100,0" center="254,672" time="180" tween="cubic" easing="in"/>
+					<effect type="zoom" start="100,100" end="100,0" center="254,610" time="180" tween="cubic" easing="in"/>
 					<effect type="fade" start="100" end="0" time="180"/>
 				</animation>
 				<!-- Backing: a panel with an accent edge, one size each for
-				     five, four and three rows. -->
+				     six, five and four rows. -->
 				<control type="image">
 					<visible>[String.IsEqual(Window(home).Property(Lists.Sel.Radarr),1) + !String.IsEqual(Window(home).Property(Lists.Sel.Count),0)] + Integer.IsGreater(Window(home).Property(Lists.Sel.Count),1)</visible>
 					<left>250</left>
-					<top>672</top>
+					<top>610</top>
 					<width>348</width>
-					<height>316</height>
+					<height>378</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
 				</control>
 				<control type="image">
 					<visible>[[String.IsEqual(Window(home).Property(Lists.Sel.Radarr),1) + !String.IsEqual(Window(home).Property(Lists.Sel.Count),0)] + !Integer.IsGreater(Window(home).Property(Lists.Sel.Count),1)] | [![String.IsEqual(Window(home).Property(Lists.Sel.Radarr),1) + !String.IsEqual(Window(home).Property(Lists.Sel.Count),0)] + Integer.IsGreater(Window(home).Property(Lists.Sel.Count),1)]</visible>
 					<left>250</left>
-					<top>672</top>
+					<top>610</top>
 					<width>348</width>
-					<height>254</height>
+					<height>316</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
 				</control>
 				<control type="image">
 					<visible>![String.IsEqual(Window(home).Property(Lists.Sel.Radarr),1) + !String.IsEqual(Window(home).Property(Lists.Sel.Count),0)] + !Integer.IsGreater(Window(home).Property(Lists.Sel.Count),1)</visible>
 					<left>250</left>
-					<top>672</top>
+					<top>610</top>
 					<width>348</width>
-					<height>192</height>
+					<height>254</height>
 					<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
 				</control>
 				<control type="grouplist" id="9100">
 					<left>254</left>
-					<top>676</top>
+					<top>614</top>
 					<width>340</width>
-					<height>308</height>
+					<height>370</height>
 					<orientation>vertical</orientation>
 					<itemgap>2</itemgap>
 					<onleft>9009</onleft>
@@ -899,6 +900,26 @@
 						<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
 						<label>$LOCALIZE[31502]  $INFO[Window(home).Property(Lists.Sel.AutoRemove)]</label>
 						<onclick>Skin.SetString(list_command,autoremove)</onclick>
+					</control>
+					<!-- LISTS-TIMES: Show Finish Times, saved with the list.
+					     While on, each item's second line ends with when it
+					     would start and finish played in order from now
+					     (service.py, _list_item_times). Opens nothing, so
+					     the menu stays and the label flips in place. -->
+					<control type="button" id="9012">
+						<width>340</width>
+						<height>60</height>
+						<font>font_reg</font>
+						<textcolor>text</textcolor>
+						<disabledcolor>disabled</disabledcolor>
+						<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<textoffsetx>20</textoffsetx>
+						<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+						<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+						<label>$LOCALIZE[32178]  $INFO[Window(home).Property(Lists.Sel.Times)]</label>
+						<onclick>Skin.SetString(list_command,times)</onclick>
 					</control>
 					<!-- Shuffle List: a new order kept for good, after a
 					     confirm (service.py, _lists_shuffle). Needs two items
