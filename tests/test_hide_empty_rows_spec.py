@@ -812,6 +812,30 @@ class HomeChanges(unittest.TestCase):
 
 
 # ---- section 5 ----
+    def test_4_menu_position_follows_widgets_on(self):
+        """
+        <summary>menu_top and menu_bottom read widgets_on, not widgets_set, so with every set row gone the menu goes back to its own position.</summary>
+        <remarks>Added after the fresh review of 13/12/2026: pointing menu_top at widgets_set passed every other test.</remarks>
+        """
+        exps = expressions()
+        self.assertEqual(exps["menu_top"], "String.IsEqual(Skin.String(menu_position),top) | $EXP[widgets_on]")
+        self.assertEqual(exps["menu_bottom"], "String.IsEqual(Skin.String(menu_position),bottom) + !$EXP[widgets_on]")
+
+    def test_4_every_row_list_is_hidden_with_its_row(self):
+        """
+        <summary>Each of the twelve row lists ends its own visible condition with its row's gone term, so focus lines testing the list skip a gone row.</summary>
+        <remarks>Added after the fresh review of 13/12/2026: dropping the term from one list passed every other test.</remarks>
+        """
+        root = parse("Includes_Home.xml")
+        lists = {1: ("9252", "9253", "9262", "9263"), 2: ("9254", "9255", "9264", "9265"), 3: ("9256", "9257", "9266", "9267")}
+        for n, ids in lists.items():
+            for cid in ids:
+                control = find_control(root, cid)
+                self.assertIsNotNone(control, cid)
+                visible = text_of(control, "visible")
+                self.assertTrue(visible.endswith(" + !$EXP[widget%d_gone]" % n), "%s: %r" % (cid, visible))
+                self.assertEqual(visible.count("_gone]"), 1, cid)
+
 
 class Evaluator(unittest.TestCase):
     """<summary>Section 5 groundwork: the evaluator itself and its refusal of unknown tokens.</summary>"""
