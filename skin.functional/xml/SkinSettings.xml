@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!--
   <summary>
-  Skin Settings window: category buttons 7001 to 7010 (Overall, Themes,
+  Skin Settings window: category buttons 7001 to 7011 (About, item 51,
+  last and read only; before it Overall, Themes,
   Main Menu, Home Screen, Background, Library, Lists and Favourites,
   Playback, Radarr, Add-ons) down the left, each showing its page of toggles, pickers
   and readouts on the right. The
@@ -61,14 +62,15 @@
 			<itemgap>4</itemgap>
 			<orientation>vertical</orientation>
 
-			<!-- Ten pages, 57 high so all ten fit the list (LOOK-PAGE,
-			     08/12/2026: Themes added after Overall). The stored value
+			<!-- Eleven pages, 51 high so all eleven fit the list (LOOK-PAGE,
+			     08/12/2026: Themes added after Overall; ABOUT-PAGE-51,
+			     13/12/2026: About added at the foot). The stored value
 			     under settings_category is the original name where a page
 			     was renamed (media = Library, video = Playback) so a saved
 			     choice still opens a page. -->
 			<control type="button" id="7003">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -88,7 +90,7 @@
 			<!-- LOOK-PAGE: the Themes page. -->
 			<control type="button" id="7010">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -107,7 +109,7 @@
 
 			<control type="button" id="7006">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -126,7 +128,7 @@
 
 			<control type="button" id="7001">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -147,7 +149,7 @@
 				     unless mode=image, which broke right-arrow entry.) -->
 			<control type="button" id="7005">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -166,7 +168,7 @@
 
 			<control type="button" id="7002">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -185,7 +187,7 @@
 
 			<control type="button" id="7007">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -204,7 +206,7 @@
 
 			<control type="button" id="7004">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -223,7 +225,7 @@
 
 			<control type="button" id="7008">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -243,7 +245,7 @@
 			<!-- ADDONS-PAGE, 22/10/2026: settings for other add-ons. -->
 			<control type="button" id="7009">
 				<width>360</width>
-				<height>57</height>
+				<height>51</height>
 				<font>font_reg</font>
 				<textcolor>text</textcolor>
 				<disabledcolor>disabled</disabledcolor>
@@ -260,8 +262,200 @@
 				<onright>7027</onright>
 			</control>
 
+			<!-- ABOUT-PAGE-51 (roadmap item 51, 13/12/2026):
+			     <summary>The About page's entry, last in the list.</summary>
+			     <remarks>No onright: the page is read only and holds
+			     nothing to focus. Focus or a click also asks the helper
+			     for proof of life: About.Helper is cleared first, so the
+			     Helper row reads Running only if the helper answers this
+			     very request (service.py, update_about_command).</remarks> -->
+			<control type="button" id="7011">
+				<width>360</width>
+				<height>51</height>
+				<font>font_reg</font>
+				<textcolor>text</textcolor>
+				<disabledcolor>disabled</disabledcolor>
+				<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textoffsetx>20</textoffsetx>
+				<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+				<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+				<label>32205</label>
+				<onfocus condition="!Skin.HasSetting(settings_reload)">Skin.SetString(settings_category,about)</onfocus>
+				<onfocus condition="!Skin.HasSetting(settings_reload)">ClearProperty(About.Helper,home)</onfocus>
+				<onfocus condition="!Skin.HasSetting(settings_reload)">Skin.SetString(about_command,refresh)</onfocus>
+				<onclick>Skin.Reset(settings_reload)</onclick>
+				<onclick>Skin.SetString(settings_category,about)</onclick>
+				<onclick>ClearProperty(About.Helper,home)</onclick>
+				<onclick>Skin.SetString(about_command,refresh)</onclick>
+			</control>
+
 		</control>
 
+
+
+		<!-- ========== ABOUT CATEGORY ==========
+		     ABOUT-PAGE-51 (roadmap item 51, 13/12/2026):
+		     <summary>A read only page of four blocks in two columns: the
+		     skin and the box, the add-ons Functional works with, the main
+		     choices made in Skin Settings, and health.</summary>
+		     <remarks>Nothing here can be focused or changed, and the page
+		     adds no setting. Every value is a live infolabel, an existing
+		     label variable or a skin string the helper already keeps,
+		     except the Helper row, which reads the answer to the request
+		     button 7011 sends. The hidden page (custom window 1152, behind
+		     the five taps on 7900) is a different thing and is untouched.
+		     Rows are 38 apart; the columns are the same 680 wide columns
+		     the two column pages use.</remarks> -->
+		<control type="group">
+			<visible>String.IsEqual(Skin.String(settings_category),about)</visible>
+
+			<control type="label">
+				<left>440</left>
+				<top>120</top>
+				<width>1400</width>
+				<height>50</height>
+				<font>font_med</font>
+				<textcolor>$VAR[AccentColor]</textcolor>
+				<label>32205</label>
+			</control>
+			<control type="image">
+				<left>440</left>
+				<top>166</top>
+				<width>1400</width>
+				<height>2</height>
+				<texture colordiffuse="$VAR[AccentColor]">white.png</texture>
+			</control>
+
+			<!-- Left column: the skin and the box, then the add-ons. -->
+			<control type="group">
+				<left>440</left>
+				<top>190</top>
+				<width>680</width>
+				<height>840</height>
+				<!-- <summary>ABOUT-PAGE-51: a dim panel behind the column, so
+				     the rows read over a busy backdrop. This page has no
+				     buttons to sit its text on, unlike the other ten.</summary> -->
+				<control type="image">
+					<left>-20</left>
+					<top>-14</top>
+					<width>720</width>
+					<height>796</height>
+					<texture colordiffuse="A0000000">white.png</texture>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>$VAR[AccentColor]</textcolor>
+					<label>32207</label>
+				</control>
+				<include content="AboutInfoRow"><param name="top" value="42"/><param name="key" value="$LOCALIZE[32215]"/><param name="value" value="$INFO[System.AddonVersion(skin.functional)]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="80"/><param name="key" value="$LOCALIZE[32216]"/><param name="value" value="$INFO[System.BuildVersionShort]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="118"/><param name="key" value="$LOCALIZE[32217]"/><param name="value" value="$INFO[System.OSVersionInfo]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="156"/><param name="key" value="$LOCALIZE[32218]"/><param name="value" value="$INFO[System.FriendlyName]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="194"/><param name="key" value="$LOCALIZE[32219]"/><param name="value" value="$INFO[System.ScreenResolution]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="232"/><param name="key" value="$LOCALIZE[32220]"/><param name="value" value="$VAR[AboutMemoryLabel]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="270"/><param name="key" value="$LOCALIZE[32221]"/><param name="value" value="$INFO[System.Uptime]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="308"/><param name="key" value="$LOCALIZE[32222]"/><param name="value" value="$INFO[System.ProfileName]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="346"/><param name="key" value="$LOCALIZE[32223]"/><param name="value" value="$INFO[System.Language]"/></include>
+				<control type="label">
+					<left>0</left>
+					<top>400</top>
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>$VAR[AccentColor]</textcolor>
+					<label>32208</label>
+				</control>
+				<!-- <summary>ABOUT-PAGE-51: none of the eight is required, so
+				     Not installed and Switched off are not faults.</summary> -->
+				<control type="label">
+					<left>0</left>
+					<top>400</top>
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<align>right</align>
+					<label>32255</label>
+				</control>
+				<include content="AboutInfoRow"><param name="top" value="442"/><param name="key" value="$LOCALIZE[32224]"/><param name="value" value="$VAR[AboutAddonRepository]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="480"/><param name="key" value="$LOCALIZE[32246]"/><param name="value" value="$VAR[AboutAddonEngage]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="518"/><param name="key" value="$LOCALIZE[32247]"/><param name="value" value="$VAR[AboutAddonJellyStat]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="556"/><param name="key" value="$LOCALIZE[32248]"/><param name="value" value="$VAR[AboutAddonJellyRate]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="594"/><param name="key" value="$LOCALIZE[32249]"/><param name="value" value="$VAR[AboutAddonJellyfin]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="632"/><param name="key" value="$LOCALIZE[32250]"/><param name="value" value="$VAR[AboutAddonStudios]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="670"/><param name="key" value="$LOCALIZE[32251]"/><param name="value" value="$VAR[AboutAddonLyrics]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="708"/><param name="key" value="$LOCALIZE[32252]"/><param name="value" value="$VAR[AboutAddonPillow]"/></include>
+			</control>
+
+			<!-- Right column: how it is set up, then health. -->
+			<control type="group">
+				<left>1160</left>
+				<top>190</top>
+				<width>680</width>
+				<height>840</height>
+				<!-- <summary>ABOUT-PAGE-51: the same dim panel behind the column, so
+				     the rows read over a busy backdrop. This page has no
+				     buttons to sit its text on, unlike the other ten.</summary> -->
+				<control type="image">
+					<left>-20</left>
+					<top>-14</top>
+					<width>720</width>
+					<height>796</height>
+					<texture colordiffuse="A0000000">white.png</texture>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>$VAR[AccentColor]</textcolor>
+					<label>32209</label>
+				</control>
+				<include content="AboutInfoRow"><param name="top" value="42"/><param name="key" value="$LOCALIZE[32225]"/><param name="value" value="$VAR[LookLabel]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="80"/><param name="key" value="$LOCALIZE[32226]"/><param name="value" value="$VAR[AboutSeasonLabel]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="118"/><param name="key" value="$LOCALIZE[32227]"/><param name="value" value="$VAR[ColourThemeLabel]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="156"/><param name="key" value="$LOCALIZE[32228]"/><param name="value" value="$VAR[AccentColorLabel]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="194"/><param name="key" value="$LOCALIZE[32229]"/><param name="value" value="$VAR[BgModeLabel]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="232"/><param name="key" value="$LOCALIZE[32230]"/><param name="value" value="$VAR[AboutSetupHomeRows]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="270"/><param name="key" value="$LOCALIZE[32231]"/><param name="value" value="$VAR[AboutSetupKids]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="308"/><param name="key" value="$LOCALIZE[32232]"/><param name="value" value="$VAR[AboutSetupAdult]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="346"/><param name="key" value="$LOCALIZE[32233]"/><param name="value" value="$VAR[AboutSetupPhone]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="384"/><param name="key" value="$LOCALIZE[32234]"/><param name="value" value="$VAR[AboutSetupWeb]"/></include>
+				<control type="label">
+					<left>0</left>
+					<top>438</top>
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>$VAR[AccentColor]</textcolor>
+					<label>32210</label>
+				</control>
+				<include content="AboutInfoRow"><param name="top" value="480"/><param name="key" value="$LOCALIZE[32235]"/><param name="value" value="$VAR[AboutHelperLabel]"/><param name="wait" value="String.IsEmpty(Window(home).Property(About.Helper))"/></include>
+				<include content="AboutInfoRow"><param name="top" value="518"/><param name="key" value="$LOCALIZE[32236]"/><param name="value" value="$VAR[AboutBackupLabel]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="556"/><param name="key" value="$LOCALIZE[32240]"/><param name="value" value="$VAR[AboutDiskLabel]"/></include>
+				<!-- <summary>ABOUT-PAGE-51: the library's size, under a heading
+				     of its own: counts are not health.</summary> -->
+				<control type="label">
+					<left>0</left>
+					<top>610</top>
+					<width>680</width>
+					<height>40</height>
+					<font>font_small</font>
+					<textcolor>$VAR[AccentColor]</textcolor>
+					<label>32256</label>
+				</control>
+				<include content="AboutInfoRow"><param name="top" value="652"/><param name="key" value="$LOCALIZE[32237]"/><param name="value" value="$INFO[Skin.String(stat_movies_total)]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="690"/><param name="key" value="$LOCALIZE[32238]"/><param name="value" value="$INFO[Skin.String(stat_tvshows_total)]"/></include>
+				<include content="AboutInfoRow"><param name="top" value="728"/><param name="key" value="$LOCALIZE[32239]"/><param name="value" value="$INFO[Skin.String(stat_episodes_total)]"/></include>
+			</control>
+		</control>
 
 		<!-- ========== ADD-ONS CATEGORY ==========
 		     ADDONS-PAGE, 22/10/2026: everything the skin does with another

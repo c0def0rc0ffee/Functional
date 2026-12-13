@@ -1013,6 +1013,24 @@ def profile_changed(own, now):
     return bool(own) and bool(now) and own != now
 
 
+def _about_size(text):
+    """
+    <summary>ABOUT-PAGE-51: one of Kodi's megabyte figures as GB or TB.</summary>
+    <param name="text">An info label such as "53116MB" or "1178970 MB Free".</param>
+    <returns>"51.9 GB", "1.12 TB" or "512 MB"; an empty string when the
+    text holds no number, so the page falls back to Kodi's own figure.</returns>
+    """
+    match = re.search(r"\d+", text or "")
+    if not match:
+        return ""
+    megabytes = int(match.group(0))
+    if megabytes >= 1024 * 1024:
+        return "%.2f TB" % (megabytes / (1024.0 * 1024.0))
+    if megabytes >= 1024:
+        return "%.1f GB" % (megabytes / 1024.0)
+    return "%d MB" % megabytes
+
+
 def _set_home_property(key, value):
     """
     <summary>
@@ -3421,6 +3439,10 @@ class FunctionalHelper(xbmc.Monitor):
             self._bootstrap_layout_defaults()
             self._migrate_bg_mode()
             self._migrate_declutter_split()
+        # <summary>ABOUT-PAGE-51: when this helper started, as a short
+        # date and a 24 hour clock like the backup row's, for the About page's Helper row. Shown,
+        # never parsed.</summary>
+        self._about_since = ("%s %s" % (time.strftime("%d/%m"), time.strftime("%H:%M"))).strip()
         _dlog("helper ready")
 
     def _migrate_bg_mode(self):
@@ -6598,6 +6620,31 @@ class FunctionalHelper(xbmc.Monitor):
                 dialog.notification(_L(31923), _L(31931), xbmcgui.NOTIFICATION_INFO, 8000)
         _dlog("studio logo: switch %s, pack %s" % ("on" if on else "off",
               "enabled" if enabled else "installed" if installed else "missing"))
+
+    # ---- ABOUT-PAGE-51, item 51 (13/12/2026) -------------------------------
+    # <summary>
+    # The About page in Skin Settings shows whether this helper is alive.
+    # The page's button clears About.Helper and sets about_command; the
+    # answer below is the proof, so a helper that has died leaves the row
+    # reading Not answering. Nothing here runs until the page is opened.
+    # </summary>
+
+    def update_about_command(self):
+        """
+        <summary>Fast ticker: answer about_command, "refresh", with proof of life for the About page.</summary>
+        <remarks>
+        Sets About.Since, when this helper started, and the two sizes
+        before About.Helper, so the row never shows Running with no time
+        beside it. One string
+        read on every other tick.
+        </remarks>
+        """
+        if self._take_command("about_command") != "refresh":
+            return
+        _set_home_property("About.Since", getattr(self, "_about_since", ""))
+        _set_home_property("About.Memory", _about_size(xbmc.getInfoLabel("System.FreeMemory")))
+        _set_home_property("About.Disk", _about_size(xbmc.getInfoLabel("System.FreeSpace")))
+        _set_home_property("About.Helper", "ok")
 
     # ---- MUSIC-LYRICS, item 42 phase N (15/11/2026) -------------------------
     # <summary>
@@ -16700,6 +16747,8 @@ def run():
         helper.update_show_command,
         # MUSIC-LYRICS: one string read unless the switch was just pressed.
         helper.update_lyrics_command,
+        # ABOUT-PAGE-51: one string read unless the About page was opened.
+        helper.update_about_command,
         helper.update_cast_command,
         helper.update_cache_command,
         # Fast ticker: the countdown has to move once a second, and the

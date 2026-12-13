@@ -244,11 +244,11 @@ class Rows(unittest.TestCase):
             self.assertIn('<value condition="Control.HasFocus(%s)">' % cid, help_xml)
 
     def test_ten_page_buttons_fit(self):
-        """<summary>Ten page buttons and their gaps fit the 608 high page list.</summary>"""
+        """<summary>Eleven page buttons (About since ABOUT-PAGE-51) and their gaps fit the 608 high page list.</summary>"""
         plist = control("7000")
         buttons = plist.findall("control")
         total = sum(int(b.findtext("height")) for b in buttons) + int(plist.findtext("itemgap")) * (len(buttons) - 1)
-        self.assertEqual(len(buttons), 10)
+        self.assertEqual(len(buttons), 11)
         self.assertLessEqual(total, int(plist.findtext("height")))
 
 
@@ -1138,10 +1138,10 @@ class Buttons(unittest.TestCase):
         """<summary>No button keeps the old accent white.png focus; 503 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
         texts = "".join(self.files().values())
         self.assertNotIn('<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>', texts)
-        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 497)
+        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 498)  # ABOUT-PAGE-51: 498 with page button 7011
         self.assertEqual(self.files()["Includes_Home.xml"].count(
             '<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>'), 6)
-        self.assertEqual(texts.count("selector.png</texturefocus>"), 503)
+        self.assertEqual(texts.count("selector.png</texturefocus>"), 504)  # ABOUT-PAGE-51: 504 with page button 7011
 
     def test_border_fits_every_button(self):
         """<summary>Two borders always fit inside the button's height, so a preset's corners never overlap.</summary>"""

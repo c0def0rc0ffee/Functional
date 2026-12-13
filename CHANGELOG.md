@@ -13,6 +13,15 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- New: About, the last entry in the Skin Settings page list. A page to
+  read, not to change: the skin and Kodi versions, the system, screen,
+  memory, profile and language; each add-on Functional works with and
+  whether it is installed, switched off or missing; the main choices
+  made in Skin Settings (Theme, Season, Colours, Accent, Background,
+  Home rows, Kids and Adult modes, Type from a Phone, Settings From a
+  Browser); and health: whether the skin's helper answers, when the
+  settings were last backed up and the free disk space; and the
+  library's size. The page list's entries are a little shorter so all eleven fit.
 - Changed: Comic Burst, Hearts and Planes on the Main Menu and Library
   Gallery selectors are now one whole shape, a burst, a heart or an
   aeroplane, drawn behind the focused tile or poster and larger than it,

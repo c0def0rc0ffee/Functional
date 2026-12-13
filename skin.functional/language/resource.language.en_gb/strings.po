@@ -4606,3 +4606,211 @@ msgstr ""
 msgctxt "#32204"
 msgid "Keeps the background sharp until Home declutters, then blurs it, and sharpens it again the moment you press a key. Needs Declutter When Idle on the Home Screen page.[CR]Where: Home, while decluttered."
 msgstr ""
+
+msgctxt "#32205"
+msgid "About"
+msgstr ""
+
+msgctxt "#32206"
+msgid "What is installed and how this box is set up, to read, or to read out when something needs fixing. It changes nothing.[CR]Where: this page."
+msgstr ""
+
+msgctxt "#32207"
+msgid "SKIN AND BOX"
+msgstr ""
+
+msgctxt "#32208"
+msgid "ADD-ONS"
+msgstr ""
+
+msgctxt "#32209"
+msgid "HOW IT IS SET UP"
+msgstr ""
+
+msgctxt "#32210"
+msgid "HEALTH"
+msgstr ""
+
+msgctxt "#32211"
+msgid "Switched off"
+msgstr ""
+
+msgctxt "#32212"
+msgid "Not installed"
+msgstr ""
+
+msgctxt "#32213"
+msgid "Running"
+msgstr ""
+
+msgctxt "#32214"
+msgid "Not answering"
+msgstr ""
+
+msgctxt "#32215"
+msgid "Skin version"
+msgstr ""
+
+msgctxt "#32216"
+msgid "Kodi"
+msgstr ""
+
+msgctxt "#32217"
+msgid "System"
+msgstr ""
+
+msgctxt "#32218"
+msgid "Device name"
+msgstr ""
+
+msgctxt "#32219"
+msgid "Screen"
+msgstr ""
+
+msgctxt "#32220"
+msgid "Free memory"
+msgstr ""
+
+msgctxt "#32221"
+msgid "Running for"
+msgstr ""
+
+msgctxt "#32222"
+msgid "Profile"
+msgstr ""
+
+msgctxt "#32223"
+msgid "Language"
+msgstr ""
+
+msgctxt "#32224"
+msgid "Functional repository"
+msgstr ""
+
+msgctxt "#32225"
+msgid "Theme"
+msgstr ""
+
+msgctxt "#32226"
+msgid "Season"
+msgstr ""
+
+msgctxt "#32227"
+msgid "Colours"
+msgstr ""
+
+msgctxt "#32228"
+msgid "Accent"
+msgstr ""
+
+msgctxt "#32229"
+msgid "Background"
+msgstr ""
+
+msgctxt "#32230"
+msgid "Home rows"
+msgstr ""
+
+msgctxt "#32231"
+msgid "Kids Mode"
+msgstr ""
+
+msgctxt "#32232"
+msgid "Adult Mode"
+msgstr ""
+
+msgctxt "#32233"
+msgid "Type from a Phone"
+msgstr ""
+
+msgctxt "#32234"
+msgid "Settings From a Browser"
+msgstr ""
+
+msgctxt "#32235"
+msgid "Helper"
+msgstr ""
+
+msgctxt "#32236"
+msgid "Settings backup"
+msgstr ""
+
+msgctxt "#32237"
+msgid "Films"
+msgstr ""
+
+msgctxt "#32238"
+msgid "TV shows"
+msgstr ""
+
+msgctxt "#32239"
+msgid "Episodes"
+msgstr ""
+
+msgctxt "#32240"
+msgid "Free disk space"
+msgstr ""
+
+msgctxt "#32241"
+msgid "On"
+msgstr ""
+
+msgctxt "#32242"
+msgid "Off"
+msgstr ""
+
+msgctxt "#32243"
+msgid "On in this profile"
+msgstr ""
+
+msgctxt "#32244"
+msgid "Set up for another profile"
+msgstr ""
+
+msgctxt "#32245"
+msgid "since"
+msgstr ""
+
+msgctxt "#32246"
+msgid "Engage"
+msgstr ""
+
+msgctxt "#32247"
+msgid "JellyStat"
+msgstr ""
+
+msgctxt "#32248"
+msgid "JellyRate"
+msgstr ""
+
+msgctxt "#32249"
+msgid "Jellyfin for Kodi"
+msgstr ""
+
+msgctxt "#32250"
+msgid "Studio Icons"
+msgstr ""
+
+msgctxt "#32251"
+msgid "CU LRC Lyrics"
+msgstr ""
+
+msgctxt "#32252"
+msgid "Pillow"
+msgstr ""
+
+msgctxt "#32253"
+msgid "None yet"
+msgstr ""
+
+msgctxt "#32254"
+msgid "This page is for reading. Nothing on it can be changed."
+msgstr ""
+
+msgctxt "#32255"
+msgid "All optional"
+msgstr ""
+
+msgctxt "#32256"
+msgid "LIBRARY"
+msgstr ""

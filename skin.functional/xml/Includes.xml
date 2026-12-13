@@ -1372,6 +1372,9 @@
 	     again when it starts and when it is done).</summary> -->
 	<variable name="SettingsFooter">
 		<value condition="String.IsEqual(Skin.String(settings_category),themes)">$LOCALIZE[32181]</value>
+		<!-- <summary>ABOUT-PAGE-51: the About page changes nothing, so it does
+		     not say changes apply at once.</summary> -->
+		<value condition="String.IsEqual(Skin.String(settings_category),about)">$LOCALIZE[32254]</value>
 		<value>$LOCALIZE[31325]</value>
 	</variable>
 	<!-- <summary>Background dim overlay, alpha over black.
@@ -5257,6 +5260,200 @@
 	<variable name="CreditsVersionFeed">
 		<value condition="System.HasAddon(repository.deliciouscoffee)">v$INFO[System.AddonVersion(repository.deliciouscoffee)]</value>
 		<value>$LOCALIZE[31669]</value>
+	</variable>
+
+	<!-- ===== ABOUT-PAGE-51 =====
+	     <summary>Pieces used only by the About page in Skin Settings (roadmap
+	     item 51, 13/12/2026), which is not the hidden page below.</summary> -->
+
+	<!--
+	  <summary>One key and value line on the About page in Skin Settings.</summary>
+	  <param name="top">Y position inside its column.</param>
+	  <param name="key">The caption on the left, a $LOCALIZE string or a
+	  product name.</param>
+	  <param name="value">The value on the right, an $INFO or a $VAR.</param>
+	  <param name="wait">A condition; while it is true the value is drawn
+	  by a second label that fades in a second and a half after the
+	  condition turns true. The Helper row passes "the helper has not
+	  answered yet", so Not answering shows only once the helper has had
+	  time to answer and has not; the moment it answers the first label
+	  shows Running at once. False, the default, always uses the first
+	  label. Two labels with visible conditions, not a conditional fade on
+	  one: a conditional fade from 0 rests at 0 while its condition is
+	  false, which would hide every value on the page (review of
+	  13/12/2026).</param>
+	-->
+	<include name="AboutInfoRow">
+		<param name="top" default="0"/>
+		<param name="key" default=""/>
+		<param name="value" default=""/>
+		<param name="wait" default="false"/>
+		<definition>
+			<control type="group">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>680</width>
+				<height>38</height>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>300</width>
+					<height>38</height>
+					<font>font_small</font>
+					<textcolor>text_dim</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>$PARAM[key]</label>
+				</control>
+				<control type="label">
+					<left>310</left>
+					<top>0</top>
+					<width>370</width>
+					<height>38</height>
+					<font>font_small</font>
+					<textcolor>text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<scroll>false</scroll>
+					<label>$PARAM[value]</label>
+					<visible>![$PARAM[wait]]</visible>
+				</control>
+				<control type="label">
+					<left>310</left>
+					<top>0</top>
+					<width>370</width>
+					<height>38</height>
+					<font>font_small</font>
+					<textcolor>text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<scroll>false</scroll>
+					<label>$PARAM[value]</label>
+					<visible>[$PARAM[wait]]</visible>
+					<animation effect="fade" start="0" end="100" delay="1500" time="200" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>37</top>
+					<width>680</width>
+					<height>1</height>
+					<texture colordiffuse="hairline">white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- <summary>ABOUT-PAGE-51: one variable per add-on the skin works
+	     with, saying its version, that it is installed but switched off,
+	     or that it is not installed.</summary> -->
+	<variable name="AboutAddonRepository">
+		<value condition="System.HasAddon(repository.functional) + System.AddonIsEnabled(repository.functional)">v$INFO[System.AddonVersion(repository.functional)]</value>
+		<value condition="System.HasAddon(repository.functional)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+	<variable name="AboutAddonEngage">
+		<value condition="System.HasAddon(service.engage) + System.AddonIsEnabled(service.engage)">v$INFO[System.AddonVersion(service.engage)]</value>
+		<value condition="System.HasAddon(service.engage)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+	<variable name="AboutAddonJellyStat">
+		<value condition="System.HasAddon(script.jellystat) + System.AddonIsEnabled(script.jellystat)">v$INFO[System.AddonVersion(script.jellystat)]</value>
+		<value condition="System.HasAddon(script.jellystat)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+	<variable name="AboutAddonJellyRate">
+		<value condition="System.HasAddon(service.jellyrate) + System.AddonIsEnabled(service.jellyrate)">v$INFO[System.AddonVersion(service.jellyrate)]</value>
+		<value condition="System.HasAddon(service.jellyrate)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+	<variable name="AboutAddonJellyfin">
+		<value condition="System.HasAddon(plugin.video.jellyfin) + System.AddonIsEnabled(plugin.video.jellyfin)">v$INFO[System.AddonVersion(plugin.video.jellyfin)]</value>
+		<value condition="System.HasAddon(plugin.video.jellyfin)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+	<variable name="AboutAddonStudios">
+		<value condition="System.HasAddon(resource.images.studios.white) + System.AddonIsEnabled(resource.images.studios.white)">v$INFO[System.AddonVersion(resource.images.studios.white)]</value>
+		<value condition="System.HasAddon(resource.images.studios.white)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+	<variable name="AboutAddonLyrics">
+		<value condition="System.HasAddon(script.cu.lrclyrics) + System.AddonIsEnabled(script.cu.lrclyrics)">v$INFO[System.AddonVersion(script.cu.lrclyrics)]</value>
+		<value condition="System.HasAddon(script.cu.lrclyrics)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+	<variable name="AboutAddonPillow">
+		<value condition="System.HasAddon(script.module.pil) + System.AddonIsEnabled(script.module.pil)">v$INFO[System.AddonVersion(script.module.pil)]</value>
+		<value condition="System.HasAddon(script.module.pil)">$LOCALIZE[32211]</value>
+		<value>$LOCALIZE[32212]</value>
+	</variable>
+
+	<!-- <summary>ABOUT-PAGE-51: how many of the three Home rows are switched
+	     on, or Off.</summary> -->
+	<variable name="AboutSetupHomeRows">
+		<value condition="!String.IsEmpty(Skin.String(widget1)) + !String.IsEmpty(Skin.String(widget2)) + !String.IsEmpty(Skin.String(widget3))">3</value>
+		<value condition="[!String.IsEmpty(Skin.String(widget1)) + !String.IsEmpty(Skin.String(widget2))] | [!String.IsEmpty(Skin.String(widget1)) + !String.IsEmpty(Skin.String(widget3))] | [!String.IsEmpty(Skin.String(widget2)) + !String.IsEmpty(Skin.String(widget3))]">2</value>
+		<value condition="!String.IsEmpty(Skin.String(widget1)) | !String.IsEmpty(Skin.String(widget2)) | !String.IsEmpty(Skin.String(widget3))">1</value>
+		<value>$LOCALIZE[32242]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: Kids Mode as this profile sees it: fenced
+	     here, given to other profiles, or Off.</summary> -->
+	<variable name="AboutSetupKids">
+		<value condition="Skin.HasSetting(kids_mode_active)">$LOCALIZE[32243]</value>
+		<value condition="!String.IsEmpty(Skin.String(kids_mode_profile))">$LOCALIZE[32244]</value>
+		<value>$LOCALIZE[32242]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: Adult Mode, the same three states.</summary> -->
+	<variable name="AboutSetupAdult">
+		<value condition="Skin.HasSetting(adult_mode_active)">$LOCALIZE[32243]</value>
+		<value condition="!String.IsEmpty(Skin.String(adult_mode_profile))">$LOCALIZE[32244]</value>
+		<value>$LOCALIZE[32242]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: Type from a Phone, On or Off.</summary> -->
+	<variable name="AboutSetupPhone">
+		<value condition="Skin.HasSetting(phone_keyboard)">$LOCALIZE[32241]</value>
+		<value>$LOCALIZE[32242]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: Settings From a Browser, On or Off.</summary> -->
+	<variable name="AboutSetupWeb">
+		<value condition="Skin.HasSetting(web_settings)">$LOCALIZE[32241]</value>
+		<value>$LOCALIZE[32242]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: the Season row: the season that is showing
+	     now, which the helper publishes in theme_name, whether it was
+	     picked or came with the date. ThemeLabel names only the pick, so
+	     it read Off through an automatic Christmas.</summary> -->
+	<variable name="AboutSeasonLabel">
+		<value condition="String.IsEqual(Window(home).Property(theme_name),halloween)">$LOCALIZE[31639]</value>
+		<value condition="String.IsEqual(Window(home).Property(theme_name),devilsnight)">$LOCALIZE[31640]</value>
+		<value condition="String.IsEqual(Window(home).Property(theme_name),christmas)">$LOCALIZE[31643]</value>
+		<value condition="String.IsEqual(Window(home).Property(theme_name),christmaseve)">$LOCALIZE[31644]</value>
+		<value>$LOCALIZE[31638]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: Free memory and Free disk space. The helper
+	     turns Kodi's megabyte figures into GB or TB when it answers the
+	     page; until it has, or if it is not answering, Kodi's own figure
+	     shows.</summary> -->
+	<variable name="AboutMemoryLabel">
+		<value condition="!String.IsEmpty(Window(home).Property(About.Helper)) + !String.IsEmpty(Window(home).Property(About.Memory))">$INFO[Window(home).Property(About.Memory)]</value>
+		<value>$INFO[System.FreeMemory]</value>
+	</variable>
+	<variable name="AboutDiskLabel">
+		<value condition="!String.IsEmpty(Window(home).Property(About.Helper)) + !String.IsEmpty(Window(home).Property(About.Disk))">$INFO[Window(home).Property(About.Disk)]</value>
+		<value>$INFO[System.FreeSpace]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: the Settings backup row: when the helper
+	     last backed the settings up, or None yet. Short, where
+	     SettingsBackupLabel is a sentence for the Overall page.</summary> -->
+	<variable name="AboutBackupLabel">
+		<value condition="!String.IsEmpty(Skin.String(settings_backup_when))">$INFO[Skin.String(settings_backup_when)]</value>
+		<value>$LOCALIZE[32253]</value>
+	</variable>
+	<!-- <summary>ABOUT-PAGE-51: the Helper row. Running, with when the
+	     helper started, once it has answered the request button 7011
+	     sends; Not answering otherwise.</summary> -->
+	<variable name="AboutHelperLabel">
+		<value condition="!String.IsEmpty(Window(home).Property(About.Helper))">$LOCALIZE[32213] $LOCALIZE[32245] $INFO[Window(home).Property(About.Since)]</value>
+		<value>$LOCALIZE[32214]</value>
 	</variable>
 
 	<!-- ===== ABOUT-PAGE-BLOCK =====

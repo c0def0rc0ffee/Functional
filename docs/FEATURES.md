@@ -142,6 +142,10 @@ Custom-styled to match the skin: File Manager, Event Log, System Info, Add-on In
 
 - **Open the Guide**, on the Overall page: the skin explained on the screen, getting started, Home, the library and the player, then every setting page by page in the words of the help panel, with a section list down the left and paged text on the right
 
+## About
+
+- **About**, the last entry in the Skin Settings page list: what is installed and how the box is set up, on one page that changes nothing. The skin and Kodi versions, the add-ons Functional works with, the main choices made in Skin Settings, and whether the helper and the settings backup are working
+
 ## Typing
 
 - **Type from a Phone** (optional): a code on the keyboard dialog opens a small page the skin serves on this box; text typed on the phone lands in the field on the TV, and Send and finish presses OK as well. Plain HTTP, reachable by anyone on the box's own network who has the code, the text not encrypted, so not for passwords or a shared network; never served on a public address. The port is yours to set and the address shows under the code

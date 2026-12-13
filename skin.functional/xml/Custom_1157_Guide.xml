@@ -149,6 +149,9 @@
 				<item><label>$LOCALIZE[31239]</label><property name="section">video</property></item>
 				<item><label>$LOCALIZE[31580]</label><property name="section">radarr</property></item>
 				<item><label>$LOCALIZE[31687]</label><property name="section">addons</property></item>
+				<!-- <summary>ABOUT-PAGE-51: the About page, a section of one
+				     paragraph since the page has no rows.</summary> -->
+				<item><label>$LOCALIZE[32205]</label><property name="section">about</property></item>
 				<item><label>$LOCALIZE[32011]</label><property name="section">know</property></item>
 			</content>
 		</control>

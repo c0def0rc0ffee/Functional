@@ -483,6 +483,8 @@ def classify(control, variables, strings, expressions):
 def build():
     """
     <summary>Build the whole map from the skin's XML and strings.</summary>
+    <remarks>A page with no rows, such as the read only About page, is left out:
+    there is nothing on it a browser could change.</remarks>
     <returns>The map as a dict, ready to write as JSON.</returns>
     <exception cref="SystemExit">When a row has a shape no rule covers and
     is not named in any table, or a table names a row that is gone.</exception>
@@ -561,6 +563,11 @@ def build():
             if cid not in seen:
                 problems.append("%s names row %s, which is no longer in SkinSettings.xml"
                                 % (table_name, cid))
+    # ABOUT-PAGE-51: see the remarks above.
+    for p in pages:
+        if not p["rows"]:
+            print("left out of the map, no rows: %s" % p["key"])
+    pages = [p for p in pages if p["rows"]]
     text = json.dumps(pages)
     for key in NEVER_KEYS:
         if key in text:

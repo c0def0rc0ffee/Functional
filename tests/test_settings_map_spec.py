@@ -30,6 +30,9 @@ MAP = os.path.join(SKIN, "settings_map.json")
 
 # <summary>Page keys in the order the category buttons appear, as the spec names them.</summary>
 EXPECTED_PAGE_COUNT = 10  # Themes added 08/12/2026 (LOOK-PAGE)
+# <summary>ABOUT-PAGE-51: page buttons with no rows. About is on the TV's
+# page list and left out of the map.</summary>
+ROWLESS_PAGES = ("about",)
 
 # <summary>Characters that could break out of a Kodi builtin string.</summary>
 UNSAFE_CHARS = set(",()[]{}'\"$\\;")
@@ -351,8 +354,10 @@ class PageStructureTests(unittest.TestCase):
     def test_ten_pages_in_button_order(self):
         """
         <summary>Pages are the ten category buttons, in on screen order, with their ids.</summary>
+        <remarks>About, the eleventh button, has no rows: it must be among the buttons and is left out of the comparison.</remarks>
         """
-        cats = DATA["cats"]
+        self.assertEqual([c["key"] for c in DATA["cats"] if c["key"] in ROWLESS_PAGES], list(ROWLESS_PAGES))
+        cats = [c for c in DATA["cats"] if c["key"] not in ROWLESS_PAGES]
         self.assertEqual(len(cats), EXPECTED_PAGE_COUNT)
         pages = DATA["json"]["pages"]
         self.assertEqual([p["key"] for p in pages], [c["key"] for c in cats])
@@ -371,8 +376,9 @@ class PageStructureTests(unittest.TestCase):
     def test_page_labels_match_buttons(self):
         """
         <summary>A page label is the category button's string.</summary>
+        <remarks>Buttons in ROWLESS_PAGES have no page in the map and are skipped.</remarks>
         """
-        for p, c in zip(DATA["json"]["pages"], DATA["cats"]):
+        for p, c in zip(DATA["json"]["pages"], [c for c in DATA["cats"] if c["key"] not in ROWLESS_PAGES]):
             want = localise(c["label"], DATA["po"])
             self.assertIsNotNone(want, c["id"])
             self.assertEqual(strip_colon(p["label"]), strip_colon(want), p["key"])

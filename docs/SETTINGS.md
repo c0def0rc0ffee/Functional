@@ -150,3 +150,15 @@ Settings for other add-ons on the same box. The JellyStat and Engage sections sh
 - **Lyrics**: **Lyrics on the Music Screen** shows CU LRC Lyrics' lyrics in the skin's own look, the line being sung large; off, they keep a plain panel like the add-on's own. Switching on offers to install CU LRC Lyrics and start it with Kodi; off offers to leave, disable or uninstall it (off by default)
 - **Type from a Phone**: a code on the keyboard dialog opens a page on this box where text typed on the phone lands in the field on the TV; plain HTTP, reachable by anyone on the box's own network who has the code and not encrypted, so not for passwords; with its port, 8766 until changed
 - **Settings From a Browser**: a page on this box, opened on a phone or computer on the same network from the address or code shown under the switch, listing every skin setting as it is on the TV right now, grouped by page with its help in full and a search box. Any switch, choice or text box can be changed there and the TV follows at once; text takes letters, digits, spaces, apostrophes, hyphens and . : / _ @ ? = & % + only. The Radarr API key can be set there but is never shown. Back Up Now, Test Connection and Export Lists work from the page, Export Lists saving lists.json on the phone or computer. Export and import at the foot of the page save every setting the page can change as a file and load it on this box or another: an import says first what would change and skips any setting or value the page itself does not offer (a setting greyed out on the TV is still set, as the TV's own Restore sets it), and the Radarr key, Kids and Adult, and the settings changed only on the TV are never in the file. Plain HTTP on the box's own network, so anyone there with the address can see and change the settings. Shares the port above, switches itself off after 30 minutes unused, is never on in a Kids or Adult profile, and is not switched on again by restoring a backup (off by default)
+
+## About
+
+The last entry in the page list. Nothing on it can be focused or changed, and it adds no setting; it is there to read, and to read out when something needs fixing.
+
+- **Skin and box**: the skin's version, Kodi's version, the system, the device name, the screen, free memory, how long Kodi has been running, the profile and the language
+- **Add-ons**: the Functional repository, Engage, JellyStat, JellyRate, Jellyfin for Kodi, Studio Icons, CU LRC Lyrics and Pillow, each with its version, **Switched off** or **Not installed**; all of them are optional
+- **How it is set up**: Theme, Season, Colours, Accent, Background, how many Home rows are on, Kids Mode and Adult Mode as this profile sees them, Type from a Phone and Settings From a Browser
+- **Health**: **Helper** says Running, with when it started, only if the skin's helper answers as the page opens, and Not answering if it does not; then the last settings backup and the free disk space
+- **Library**: the number of films, TV shows and episodes
+
+It is not on the Settings From a Browser page, which lists only what can be changed.
