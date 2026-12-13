@@ -4747,3 +4747,11 @@ msgstr ""
 msgctxt "#32257"
 msgid "Made for my wife. She finds most television menus hard going, so Functional is built around what she needs: large clear text, one obvious thing in focus and nothing to remember. Many of its features began as her ideas, and her artwork is on the way."
 msgstr ""
+
+msgctxt "#32258"
+msgid "Hide Empty Rows"
+msgstr ""
+
+msgctxt "#32259"
+msgid "Home rows with nothing to show are left out, and the rows below move up, until there is something to show again. Off, an empty row stays and says Nothing here yet.[CR]Where: Home."
+msgstr ""

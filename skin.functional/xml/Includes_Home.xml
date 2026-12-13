@@ -1965,7 +1965,10 @@
 	     captions' buttons, a bottom corner bar, the tabs. A row with nothing
 	     in it stays drawn, since a hidden container is never processed and
 	     would never fill, but shows "Nothing here yet" and is skipped by
-	     every focus line. Under a top corner bar the rows start 70 lower.</remarks> -->
+	     every focus line. Under a top corner bar the rows start 70 lower.
+	     HIDE-EMPTY-53: with Hide Empty Rows on, such a row is hidden
+	     instead and takes no room; see the probes at the foot of this
+	     include.</remarks> -->
 	<include name="HomeWidgetRows">
 		<definition>
 		<control type="grouplist" id="9250">
@@ -1981,7 +1984,7 @@
 			<!-- Row 1: the wide lists, or with Coming Up showing on the left the
 			     narrow ones that start right of it. -->
 			<control type="group">
-				<visible>!String.IsEmpty(Skin.String(widget1))</visible>
+				<visible>!String.IsEmpty(Skin.String(widget1)) + !$EXP[widget1_gone]</visible>
 				<height>240</height>
 				<control type="label">
 					<left>0</left>
@@ -2006,7 +2009,7 @@
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
 				</control>
 				<control type="list" id="9252">
-					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget1)) + !String.IsEqual(Skin.String(widget1),list) + !$EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget1)) + !String.IsEqual(Skin.String(widget1),list) + !$EXP[engage_list_shown] + !$EXP[widget1_gone]</visible>
 					<left>0</left>
 					<top>30</top>
 					<width>1460</width>
@@ -2103,7 +2106,7 @@
 					<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath1]</content>
 				</control>
 				<control type="list" id="9253">
-					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget1),list) + !$EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget1),list) + !$EXP[engage_list_shown] + !$EXP[widget1_gone]</visible>
 					<left>0</left>
 					<top>30</top>
 					<width>1460</width>
@@ -2202,7 +2205,7 @@
 					</content>
 				</control>
 				<control type="list" id="9262">
-					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget1)) + !String.IsEqual(Skin.String(widget1),list) + $EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget1)) + !String.IsEqual(Skin.String(widget1),list) + $EXP[engage_list_shown] + !$EXP[widget1_gone]</visible>
 					<left>500</left>
 					<top>30</top>
 					<width>960</width>
@@ -2299,7 +2302,7 @@
 					<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath1]</content>
 				</control>
 				<control type="list" id="9263">
-					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget1),list) + $EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget1),list) + $EXP[engage_list_shown] + !$EXP[widget1_gone]</visible>
 					<left>500</left>
 					<top>30</top>
 					<width>960</width>
@@ -2401,7 +2404,7 @@
 			<!-- Row 2: the wide lists, or with Coming Up showing on the left the
 			     narrow ones that start right of it. -->
 			<control type="group">
-				<visible>!String.IsEmpty(Skin.String(widget2))</visible>
+				<visible>!String.IsEmpty(Skin.String(widget2)) + !$EXP[widget2_gone]</visible>
 				<height>240</height>
 				<control type="label">
 					<left>0</left>
@@ -2426,7 +2429,7 @@
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
 				</control>
 				<control type="list" id="9254">
-					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget2)) + !String.IsEqual(Skin.String(widget2),list) + !$EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget2)) + !String.IsEqual(Skin.String(widget2),list) + !$EXP[engage_list_shown] + !$EXP[widget2_gone]</visible>
 					<left>0</left>
 					<top>30</top>
 					<width>1460</width>
@@ -2523,7 +2526,7 @@
 					<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath2]</content>
 				</control>
 				<control type="list" id="9255">
-					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget2),list) + !$EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget2),list) + !$EXP[engage_list_shown] + !$EXP[widget2_gone]</visible>
 					<left>0</left>
 					<top>30</top>
 					<width>1460</width>
@@ -2622,7 +2625,7 @@
 					</content>
 				</control>
 				<control type="list" id="9264">
-					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget2)) + !String.IsEqual(Skin.String(widget2),list) + $EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget2)) + !String.IsEqual(Skin.String(widget2),list) + $EXP[engage_list_shown] + !$EXP[widget2_gone]</visible>
 					<left>500</left>
 					<top>30</top>
 					<width>960</width>
@@ -2719,7 +2722,7 @@
 					<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath2]</content>
 				</control>
 				<control type="list" id="9265">
-					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget2),list) + $EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget2),list) + $EXP[engage_list_shown] + !$EXP[widget2_gone]</visible>
 					<left>500</left>
 					<top>30</top>
 					<width>960</width>
@@ -2821,7 +2824,7 @@
 			<!-- Row 3: the wide lists, or with Coming Up showing on the left the
 			     narrow ones that start right of it. -->
 			<control type="group">
-				<visible>!String.IsEmpty(Skin.String(widget3))</visible>
+				<visible>!String.IsEmpty(Skin.String(widget3)) + !$EXP[widget3_gone]</visible>
 				<height>240</height>
 				<control type="label">
 					<left>0</left>
@@ -2846,7 +2849,7 @@
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
 				</control>
 				<control type="list" id="9256">
-					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget3)) + !String.IsEqual(Skin.String(widget3),list) + !$EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget3)) + !String.IsEqual(Skin.String(widget3),list) + !$EXP[engage_list_shown] + !$EXP[widget3_gone]</visible>
 					<left>0</left>
 					<top>30</top>
 					<width>1460</width>
@@ -2943,7 +2946,7 @@
 					<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath3]</content>
 				</control>
 				<control type="list" id="9257">
-					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget3),list) + !$EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget3),list) + !$EXP[engage_list_shown] + !$EXP[widget3_gone]</visible>
 					<left>0</left>
 					<top>30</top>
 					<width>1460</width>
@@ -3042,7 +3045,7 @@
 					</content>
 				</control>
 				<control type="list" id="9266">
-					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget3)) + !String.IsEqual(Skin.String(widget3),list) + $EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">!String.IsEmpty(Skin.String(widget3)) + !String.IsEqual(Skin.String(widget3),list) + $EXP[engage_list_shown] + !$EXP[widget3_gone]</visible>
 					<left>500</left>
 					<top>30</top>
 					<width>960</width>
@@ -3139,7 +3142,7 @@
 					<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath3]</content>
 				</control>
 				<control type="list" id="9267">
-					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget3),list) + $EXP[engage_list_shown]</visible>
+					<visible allowhiddenfocus="true">String.IsEqual(Skin.String(widget3),list) + $EXP[engage_list_shown] + !$EXP[widget3_gone]</visible>
 					<left>500</left>
 					<top>30</top>
 					<width>960</width>
@@ -3238,6 +3241,51 @@
 					</content>
 				</control>
 			</control>
+		</control>
+		<!-- HIDE-EMPTY-53 (item 53, 13/12/2026): <summary>the probes for Hide
+		     Empty Rows, one per row: a list the size of a dot, off the
+		     screen, loading the same library source as the row.</summary>
+		     <remarks>A row that is hidden is never processed, so it could
+		     never notice that it has filled again; the probe is outside
+		     the rows' grouplist and is not hidden with them, so its count
+		     is what widgetN_gone (Includes.xml) reads. Shown, and so
+		     loaded, only while the switch is on and the row has a library
+		     source. Nothing navigates here. HIDE-EMPTY-53-LISTS: each
+		     row list above also carries its row's gone expression in its
+		     own visible line, because the focus lines test the list, not
+		     the group round it, and a hidden list can keep a stale count.</remarks> -->
+		<control type="list" id="9272">
+			<visible>Skin.HasSetting(home_hide_empty_rows) + !String.IsEmpty(Skin.String(widget1)) + !String.IsEqual(Skin.String(widget1),list)</visible>
+			<left>-20</left>
+			<top>0</top>
+			<width>1</width>
+			<height>1</height>
+			<orientation>horizontal</orientation>
+			<itemlayout height="1" width="1"></itemlayout>
+			<focusedlayout height="1" width="1"></focusedlayout>
+			<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath1]</content>
+		</control>
+		<control type="list" id="9274">
+			<visible>Skin.HasSetting(home_hide_empty_rows) + !String.IsEmpty(Skin.String(widget2)) + !String.IsEqual(Skin.String(widget2),list)</visible>
+			<left>-20</left>
+			<top>0</top>
+			<width>1</width>
+			<height>1</height>
+			<orientation>horizontal</orientation>
+			<itemlayout height="1" width="1"></itemlayout>
+			<focusedlayout height="1" width="1"></focusedlayout>
+			<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath2]</content>
+		</control>
+		<control type="list" id="9276">
+			<visible>Skin.HasSetting(home_hide_empty_rows) + !String.IsEmpty(Skin.String(widget3)) + !String.IsEqual(Skin.String(widget3),list)</visible>
+			<left>-20</left>
+			<top>0</top>
+			<width>1</width>
+			<height>1</height>
+			<orientation>horizontal</orientation>
+			<itemlayout height="1" width="1"></itemlayout>
+			<focusedlayout height="1" width="1"></focusedlayout>
+			<content target="videos" limit="15" browse="never">$VAR[WidgetRowPath3]</content>
 		</control>
 		</definition>
 	</include>

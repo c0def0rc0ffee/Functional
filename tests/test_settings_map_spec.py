@@ -469,7 +469,7 @@ class RowShapeTests(unittest.TestCase):
         """
         <summary>Main Menu Position (7113) carries its enable condition verbatim.</summary>
         """
-        self.assertEqual(rows_by_id()["7113"]["enable"], "!$EXP[widgets_on]")
+        self.assertEqual(rows_by_id()["7113"]["enable"], "!$EXP[widgets_set]")  # HIDE-EMPTY-53
 
 
 class ToggleTests(unittest.TestCase):

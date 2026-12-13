@@ -13,6 +13,10 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- New: Hide Empty Rows, on the Home Screen settings page, off by
+  default. A Home row with nothing to show, such as Films in Progress
+  with nothing part watched, is left out and the rows below move up,
+  until it has something to show again.
 - Changed: there is one hidden page now. It has a new way in, says who
   the skin is made for and shows the photo; the older one is retired.
 - New: About, the last entry in the Skin Settings page list. A page to

@@ -123,7 +123,21 @@
 	     or not it has fanart, so a title with none never seems to own the
 	     background picture behind it (the plain plate in SkinBackground). -->
 	<expression name="hero_showing">$EXP[hero_popup_focus] | $EXP[hero_rows_focus]</expression>
-	<expression name="widgets_on">!String.IsEmpty(Skin.String(widget1)) | !String.IsEmpty(Skin.String(widget2)) | !String.IsEmpty(Skin.String(widget3))</expression>
+	<!-- HIDE-EMPTY-53 (item 53, 13/12/2026): <summary>Hide Empty Rows. A Home
+	     row that is on but has nothing in it counts as gone while the
+	     switch is on: a library row when its probe list (9272, 9274, 9276
+	     in HomeWidgetRows) holds nothing and is not still loading, a list
+	     row when the helper's count for it is not above nought.</summary>
+	     <remarks>widgets_set is whether any row is switched on, for the
+	     settings page; widgets_on is whether any row is on and not gone,
+	     for Home, so with every row gone the menu takes its own place
+	     again. With the switch off each gone expression is false and
+	     widgets_on equals widgets_set.</remarks> -->
+	<expression name="widget1_gone">Skin.HasSetting(home_hide_empty_rows) + !String.IsEmpty(Skin.String(widget1)) + [[!String.IsEqual(Skin.String(widget1),list) + Integer.IsEqual(Container(9272).NumItems,0) + !Container(9272).IsUpdating] | [String.IsEqual(Skin.String(widget1),list) + !Integer.IsGreater(Window(home).Property(Widget.1.Count),0)]]</expression>
+	<expression name="widget2_gone">Skin.HasSetting(home_hide_empty_rows) + !String.IsEmpty(Skin.String(widget2)) + [[!String.IsEqual(Skin.String(widget2),list) + Integer.IsEqual(Container(9274).NumItems,0) + !Container(9274).IsUpdating] | [String.IsEqual(Skin.String(widget2),list) + !Integer.IsGreater(Window(home).Property(Widget.2.Count),0)]]</expression>
+	<expression name="widget3_gone">Skin.HasSetting(home_hide_empty_rows) + !String.IsEmpty(Skin.String(widget3)) + [[!String.IsEqual(Skin.String(widget3),list) + Integer.IsEqual(Container(9276).NumItems,0) + !Container(9276).IsUpdating] | [String.IsEqual(Skin.String(widget3),list) + !Integer.IsGreater(Window(home).Property(Widget.3.Count),0)]]</expression>
+	<expression name="widgets_set">!String.IsEmpty(Skin.String(widget1)) | !String.IsEmpty(Skin.String(widget2)) | !String.IsEmpty(Skin.String(widget3))</expression>
+	<expression name="widgets_on">[!String.IsEmpty(Skin.String(widget1)) + !$EXP[widget1_gone]] | [!String.IsEmpty(Skin.String(widget2)) + !$EXP[widget2_gone]] | [!String.IsEmpty(Skin.String(widget3)) + !$EXP[widget3_gone]]</expression>
 	<!-- HOME-WIDGETS-NAV: a corner bar on the bottom edge sits between the
 	     rows and the tabs in the focus order; on the top edge it sits
 	     between the menu and the rows. -->

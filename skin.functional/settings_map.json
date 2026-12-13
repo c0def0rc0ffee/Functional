@@ -1446,7 +1446,7 @@
      "label": "Main Menu Position",
      "heading": "MAIN MENU",
      "help": "Places the main menu at the top, centre or bottom of the screen.\nWhere: Home screen, the main menu.",
-     "enable": "!$EXP[widgets_on]",
+     "enable": "!$EXP[widgets_set]",
      "enable_check": "![!String.IsEmpty(Skin.String(widget1)) | !String.IsEmpty(Skin.String(widget2)) | !String.IsEmpty(Skin.String(widget3))]",
      "kind": "cycle",
      "key": "menu_position",
@@ -1777,6 +1777,17 @@
      "enable": null,
      "kind": "toggle",
      "key": "home_hero",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7408",
+     "label": "Hide Empty Rows",
+     "heading": "HOME BLOCKS",
+     "help": "Home rows with nothing to show are left out, and the rows below move up, until there is something to show again. Off, an empty row stays and says Nothing here yet.\nWhere: Home.",
+     "enable": null,
+     "kind": "toggle",
+     "key": "home_hide_empty_rows",
      "store": "bool",
      "shown_on_when_set": true
     },

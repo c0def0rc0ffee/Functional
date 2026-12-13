@@ -552,7 +552,7 @@ def test_menu_position_row():
     rows = [c for c in root.iter("control") if (c.findtext("label") or "").startswith("$LOCALIZE[31257]")]
     if not check(len(rows) == 1, "there should be one Menu Position row (label 31257), got %d" % len(rows)):
         return
-    check(rows[0].findtext("enable") == "!$EXP[widgets_on]", "Menu Position enable should be !$EXP[widgets_on], got %r" % rows[0].findtext("enable"))
+    check(rows[0].findtext("enable") == "!$EXP[widgets_set]", "Menu Position enable should be !$EXP[widgets_set] (HIDE-EMPTY-53), got %r" % rows[0].findtext("enable"))
     check(evaluate(rows[0].findtext("enable"), Env()), "Menu Position should be enabled with every row off")
     check(not evaluate(rows[0].findtext("enable"), Env(strings={"widget2": "list"})), "Menu Position should be disabled with a row on")
 

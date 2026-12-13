@@ -188,6 +188,11 @@ def atom(text, env):
             return False
         have, want = int(raw), int(m.group(3))
         return have > want if m.group(1) == "IsGreater" else have == want
+    m = re.fullmatch(r"Container\((\d+)\)\.IsUpdating", text)
+    if m:
+        # HIDE-EMPTY-53: read by the widgetN_gone expressions. A state that
+        # names no loading containers has none.
+        return m.group(1) in getattr(env, "updating", ())
     m = re.fullmatch(r"Control\.HasFocus\((\d+)\)", text)
     if m:
         return m.group(1) in env.focus
