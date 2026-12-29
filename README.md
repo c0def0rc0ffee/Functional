@@ -60,7 +60,7 @@ Near the end of an episode a card offers the next one with **Play Now**. Off by 
 
 ### Settings you can see
 
-Nine pages of skin settings, a line under the page list on what the focused setting does, and an optional live preview of the screen it changes. Every setting is backed up as you go and can be restored in one step.
+Eleven pages of skin settings, a line under the page list on what the focused setting does, and an optional live preview of the screen it changes. Every setting is backed up as you go and can be restored in one step.
 
 <p align="center"><img src="screenshots/skin-settings.jpg" width="820" alt="Skin Settings on the Overall page with Accent Colour focused, its description below the page list, and a small live preview of the Home screen in the bottom left corner."></p>
 
@@ -80,7 +80,8 @@ Choose in the master profile which profiles children use and which are kept for 
 - **Weather** window with hourly and five day forecasts, plus a widget beside the clock
 - **Accent colours**: eight presets, any colour you pick or one taken from the wallpaper, and Halloween and Christmas themes
 - **Light and Dim colours**: pale panels with dark text, or a softer dark, beside the default
-- **Themes**: Comic Book lettering and selector, with the font, text size and the picture behind the focused item each settable on its own (off by default)
+- **Themes**: Comic Book lettering and selector, with the font, text size and the picture behind the focused item each settable on its own, the round buttons on Home included (off by default)
+- **Duplicates**: a Home row of the films or episodes your library holds more than once; press one to compare the copies by picture size, running time and file size, and play one (off by default)
 - **The Guide**: the skin explained on the screen, setting by setting
 - **Export Log**: a copy of Kodi's log with addresses, hosts, paths, names and keys taken out, for a fault report
 - **Type from a Phone**: a code on the keyboard opens a page on the box, and what you type on the phone lands in the field (off by default)
