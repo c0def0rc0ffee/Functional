@@ -1028,10 +1028,13 @@ class Docs(unittest.TestCase):
         self.assertIn("**Hide Empty Rows**", section)
 
     def test_6_changelog_unreleased_names_it(self):
-        """<summary>CHANGELOG.md has an Unreleased entry naming Hide Empty Rows.</summary>"""
+        """<summary>CHANGELOG.md names Hide Empty Rows under Unreleased or,
+        since it shipped, under 1.0.2.</summary>
+        <remarks>RELEASE-1.0.2, 29/12/2026: the Unreleased section became
+        the 1.0.2 section at the version bump.</remarks>"""
         text = read(CHANGELOG)
-        m = re.search(r"^## Unreleased\s*$", text, re.M)
-        self.assertIsNotNone(m, "no Unreleased heading")
+        m = re.search(r"^## (?:Unreleased|1\.0\.2 \(29/12/2026\))\s*$", text, re.M)
+        self.assertIsNotNone(m, "no Unreleased or 1.0.2 heading")
         rest = text[m.end():]
         nxt = re.search(r"^## ", rest, re.M)
         section = rest[:nxt.start()] if nxt else rest

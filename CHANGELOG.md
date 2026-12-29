@@ -11,7 +11,7 @@
 
 Newest first. Releases before 0.12.0 are described in their GitHub release notes.
 
-## Unreleased
+## 1.0.2 (29/12/2026)
 
 - Fixed: Picture Shape Square and Round on the Main Menu selector, and
   the badge, cut a picture that is not square to the shape properly.
