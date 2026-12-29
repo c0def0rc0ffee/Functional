@@ -13,6 +13,11 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- New: a Round Buttons selector on the Themes page, for the round
+  buttons on Home's corner bar: Theme's Choice, Plain, Comic Burst,
+  Hearts, Planes, Flash, Glow or Your Own Picture, with a Picture Style
+  of its own (Picture Fill, Picture Only or Big Picture). Under Comic
+  Book, Theme's Choice gives the round buttons the Flash.
 - New: Weather In Centre, with the Declutter rows on the Home Screen
   settings page, off by default. While Home is decluttered, the
   current temperature and conditions join the clock or the caption in

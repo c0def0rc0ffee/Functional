@@ -4773,3 +4773,24 @@ msgstr ""
 msgctxt "#32263"
 msgid "Shows the current temperature and conditions in the middle of the screen while Home is decluttered, under the date or under the caption. The corner weather line gives way. Needs a weather add-on and Centre While Decluttered.[CR]Where: Home, while decluttered."
 msgstr ""
+
+# <summary>ROUND-SELECTOR, 29/12/2026: the Round Buttons selector row, its Picture Style row, a value and their help.</summary>
+msgctxt "#32264"
+msgid "Round Buttons:"
+msgstr ""
+
+msgctxt "#32265"
+msgid "What marks the focused round button on Home: Plain (the accent disc), a Comic Burst, Hearts or Planes shape behind it, a Flash, a pulsing Glow, or Your Own Picture cut round. Theme's Choice is Flash under Comic Book and Plain otherwise.[CR]Where: Home, the corner bar."
+msgstr ""
+
+msgctxt "#32266"
+msgid "Round Buttons Picture Style:"
+msgstr ""
+
+msgctxt "#32267"
+msgid "Picture Only"
+msgstr ""
+
+msgctxt "#32268"
+msgid "How your own picture marks the focused round button. Picture Fill puts it in place of the disc with the icon on top, Picture Only shows it with no icon, and Big Picture draws it larger behind the icon. Greyed out until Round Buttons is Your Own Picture.[CR]Where: Home, the corner bar."
+msgstr ""

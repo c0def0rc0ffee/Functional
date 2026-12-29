@@ -1114,6 +1114,34 @@
 					<onleft>7000</onleft>
 					<onright>7029</onright>
 				</control>
+				<!-- ROUND-SELECTOR, 29/12/2026: <summary>Round Buttons Selector: what
+				     marks the focused round button on Home's corner bar, the same
+				     choices as Main Menu.</summary> <remarks>Cycle: Theme's Choice
+				     (empty), plain, burst, hearts, planes, flash, glow, own.</remarks> -->
+				<control type="button" id="7354">
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32264] $VAR[LookRoundSelLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_sel_round))">Skin.SetString(look_sel_round,plain)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_sel_round),plain)">Skin.SetString(look_sel_round,burst)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_sel_round),burst)">Skin.SetString(look_sel_round,hearts)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_sel_round),hearts)">Skin.SetString(look_sel_round,planes)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_sel_round),planes)">Skin.SetString(look_sel_round,flash)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_sel_round),flash)">Skin.SetString(look_sel_round,glow)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_sel_round),glow)">Skin.SetString(look_sel_round,own)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_sel_round),own)">Skin.Reset(look_sel_round)</onclick>
+					<onleft>7000</onleft>
+					<onright>7029</onright>
+				</control>
 				<!-- LOOK-GROUP: <summary>BADGE: the small badge's shape, at the foot of the left
 				     column so the right one fits the screen with every note showing.</summary> -->
 				<control type="label" id="7079">
@@ -1127,7 +1155,7 @@
 				<control type="label" id="7083">
 					<width>680</width>
 					<height>40</height>
-					<visible>[String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_main),own)] + !String.IsEqual(Skin.String(look_sel_list),own) + ![String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</visible>
+					<visible>[String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_sel_round),own)] + !String.IsEqual(Skin.String(look_sel_list),own) + ![String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_menusel),above) | String.IsEqual(Skin.String(look_menusel),below)]]</visible>
 					<font>font_small</font>
 					<textcolor>text_dim</textcolor>
 					<label>32155</label>
@@ -1181,7 +1209,7 @@
 				<control type="label" id="7080">
 					<width>680</width>
 					<height>40</height>
-					<visible>!String.IsEqual(Skin.String(look_sel_main),own) + !String.IsEqual(Skin.String(look_selector),own) + !String.IsEqual(Skin.String(look_sel_list),own)</visible>
+					<visible>!String.IsEqual(Skin.String(look_sel_main),own) + !String.IsEqual(Skin.String(look_selector),own) + !String.IsEqual(Skin.String(look_sel_list),own) + !String.IsEqual(Skin.String(look_sel_round),own)</visible>
 					<font>font_small</font>
 					<textcolor>text_dim</textcolor>
 					<label>32152</label>
@@ -1190,7 +1218,7 @@
 				     every Your Own Picture uses, greyed out until a selector is
 				     set to it.</summary> -->
 				<control type="button" id="7248">
-					<enable>String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)</enable>
+					<enable>String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own) | String.IsEqual(Skin.String(look_sel_round),own)</enable>
 					<width>680</width>
 					<height>60</height>
 					<font>font_reg</font>
@@ -1219,7 +1247,7 @@
 				<control type="label" id="7081">
 					<width>680</width>
 					<height>40</height>
-					<visible>!String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)]</visible>
+					<visible>!String.IsEqual(Skin.String(look_sel_main),own) + [String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own) | String.IsEqual(Skin.String(look_sel_round),own)]</visible>
 					<font>font_small</font>
 					<textcolor>text_dim</textcolor>
 					<label>32153</label>
@@ -1314,7 +1342,7 @@
 				<control type="label" id="7085">
 					<width>680</width>
 					<height>40</height>
-					<visible>!String.IsEqual(Skin.String(look_selector),own) + [String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_sel_list),own)]</visible>
+					<visible>!String.IsEqual(Skin.String(look_selector),own) + [String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_sel_list),own) | String.IsEqual(Skin.String(look_sel_round),own)]</visible>
 					<font>font_small</font>
 					<textcolor>text_dim</textcolor>
 					<label>32159</label>
@@ -1404,6 +1432,34 @@
 					<label>$LOCALIZE[32136] $VAR[LookGalleryBorderLabel]</label>
 					<onclick condition="String.IsEmpty(Skin.String(look_galleryborder))">Skin.SetString(look_galleryborder,off)</onclick>
 					<onclick condition="String.IsEqual(Skin.String(look_galleryborder),off)">Skin.Reset(look_galleryborder)</onclick>
+					<onleft>7028</onleft>
+					<onright>7059</onright>
+				</control>
+				<!-- ROUND-SELECTOR: <summary>Picture Style for the round buttons:
+				     Picture Fill (empty), your picture in place of the disc with
+				     the icon on top; Picture Only (only), the picture with no
+				     icon; Big Picture (big), the picture half as large again
+				     behind the icon.</summary> <remarks>Greyed out until Round
+				     Buttons is Your Own Picture. No heading or hint of its own:
+				     with two hints showing above it the column has room for
+				     one more row and no more before the footer.</remarks> -->
+				<control type="button" id="7355">
+					<enable>String.IsEqual(Skin.String(look_sel_round),own)</enable>
+					<width>680</width>
+					<height>60</height>
+					<font>font_reg</font>
+					<textcolor>text</textcolor>
+					<disabledcolor>disabled</disabledcolor>
+					<focusedcolor>$VAR[SelectorTextColor]</focusedcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textoffsetx>20</textoffsetx>
+					<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>
+					<texturenofocus colordiffuse="grey_mid">white.png</texturenofocus>
+					<label>$LOCALIZE[32266] $VAR[LookRoundStyleLabel]</label>
+					<onclick condition="String.IsEmpty(Skin.String(look_roundsel))">Skin.SetString(look_roundsel,only)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_roundsel),only)">Skin.SetString(look_roundsel,big)</onclick>
+					<onclick condition="String.IsEqual(Skin.String(look_roundsel),big)">Skin.Reset(look_roundsel)</onclick>
 					<onleft>7028</onleft>
 					<onright>7059</onright>
 				</control>

@@ -533,7 +533,7 @@ class Selector(unittest.TestCase):
     def test_picture_row(self):
         """<summary>7248 shows only for Your Own Picture, picks with the TV's browser, is TV only in the map, and both rows have help.</summary>"""
         c = control("7248")
-        self.assertEqual(c.findtext("enable"), "String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)")
+        self.assertEqual(c.findtext("enable"), "String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own) | String.IsEqual(Skin.String(look_sel_round),own)")
         self.assertIsNone(c.find("visible"))
         self.assertEqual(c.findtext("onclick"), "Skin.SetImage(look_selector_file)")
         import build_settings_map
@@ -938,14 +938,14 @@ class MenuSelector(unittest.TestCase):
         self.assertEqual(control("7247").findtext("label"), "$LOCALIZE[32114] $VAR[LookSelectorLabel]")
 
     def test_page_order(self):
-        """<summary>LOOK-GROUP: two columns. Left: THEME (Theme, Font, Text Size) then SELECTORS (Main Menu, Sub Menu, Library Gallery, Library List). Right: YOUR OWN PICTURE with its hint and Selector Picture, HOME MENU PICTURE (Picture Style, Picture Shape, Border), BADGE (Badge Shape). Every row links left and right across the columns, and no right column row hides.</summary>"""
+        """<summary>LOOK-GROUP: two columns. Left: THEME (Theme, Font, Text Size) then SELECTORS (Main Menu, Sub Menu, Library Gallery, Library List). Right: YOUR OWN PICTURE with its hint and Selector Picture, HOME MENU PICTURE (Picture Style, Picture Shape, Border), BADGE (Badge Shape); ROUND-SELECTOR: Round Buttons ends SELECTORS and its Picture Style row ends the right column, with no heading or hint of its own for want of room. Every row links left and right across the columns, and no right column row hides.</summary>"""
         import xml.etree.ElementTree as ET
         page = next(g for g in ET.parse(os.path.join(XML, "SkinSettings.xml")).iter("control") if g.get("id") == "9012")
         cols = {g.get("id"): g for g in page.iter("control") if g.get("type") == "grouplist"}
         self.assertEqual(sorted(cols), ["7028", "7029"])
         ids = lambda g: [c.get("id") for c in g.findall("control")]
-        self.assertEqual(ids(cols["7028"]), ["7075", "7244", "7245", "7246", "7076", "7253", "7254", "7247", "7255", "7079", "7083", "7249"])
-        self.assertEqual(ids(cols["7029"]), ["7077", "7080", "7248", "7078", "7081", "7250", "7082", "7251", "7252", "7084", "7085", "7256", "7086", "7257", "7087", "7258"])
+        self.assertEqual(ids(cols["7028"]), ["7075", "7244", "7245", "7246", "7076", "7253", "7254", "7247", "7255", "7354", "7079", "7083", "7249"])
+        self.assertEqual(ids(cols["7029"]), ["7077", "7080", "7248", "7078", "7081", "7250", "7082", "7251", "7252", "7084", "7085", "7256", "7086", "7257", "7087", "7258", "7355"])
         self.assertEqual([control(i).findtext("label") for i in ("7076", "7077", "7078", "7079", "7080")],
                          ["32145", "32149", "32150", "32151", "32152"])
         self.assertEqual(cols["7029"].findtext("left"), "1160")
@@ -960,7 +960,7 @@ class MenuSelector(unittest.TestCase):
             self.assertIsNone(c.find("visible"), c.get("id"))
             self.assertIsNotNone(c.find("enable"), c.get("id"))
         self.assertEqual(control("7080").findtext("visible"),
-                         "!String.IsEqual(Skin.String(look_sel_main),own) + !String.IsEqual(Skin.String(look_selector),own) + !String.IsEqual(Skin.String(look_sel_list),own)")
+                         "!String.IsEqual(Skin.String(look_sel_main),own) + !String.IsEqual(Skin.String(look_selector),own) + !String.IsEqual(Skin.String(look_sel_list),own) + !String.IsEqual(Skin.String(look_sel_round),own)")
         self.assertEqual([control(i).findtext("left") for i in ("7058", "7059")], ["1132", "1852"])
         # Every greyed out case has a hint saying why, and each hint shows only while its row is greyed.
         self.assertEqual([control(i).findtext("label") for i in ("7081", "7082", "7083")], ["32153", "32154", "32155"])
@@ -980,8 +980,8 @@ class MenuSelector(unittest.TestCase):
             return eval(py)
 
         hints = {"7080": ["7248"], "7081": ["7250"], "7082": ["7251", "7252"], "7085": ["7256", "7257", "7258"], "7086": ["7257", "7258"], "7087": ["7258"], "7083": ["7249"]}
-        for main, gal, lst, menusel, gsel, gshape in itertools.product(("", "own"), ("", "own"), ("", "own"), ("", "above", "below", "big"), ("", "big"), ("", "round")):
-            state = {"look_sel_main": main, "look_selector": gal, "look_sel_list": lst, "look_menusel": menusel, "look_gallerysel": gsel, "look_galleryshape": gshape}
+        for main, gal, lst, rnd, menusel, gsel, gshape in itertools.product(("", "own"), ("", "own"), ("", "own"), ("", "own"), ("", "above", "below", "big"), ("", "big"), ("", "round")):
+            state = {"look_sel_round": rnd, "look_sel_main": main, "look_selector": gal, "look_sel_list": lst, "look_menusel": menusel, "look_gallerysel": gsel, "look_galleryshape": gshape}
             shown = {h for h in hints if holds(control(h).findtext("visible"), state)}
             greyed = {r for rows in hints.values() for r in rows if not holds(control(r).findtext("enable"), state)}
             # At most one hint per section, never a hint over a usable row, and a greyed row always has a hint in its section or the column hint.
@@ -1135,13 +1135,13 @@ class Buttons(unittest.TestCase):
         return {os.path.basename(p): open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(XML, "*.xml"))}
 
     def test_no_accent_fill_left(self):
-        """<summary>No button keeps the old accent white.png focus; 506 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
+        """<summary>No button keeps the old accent white.png focus; 508 use selector.png with SelectorDiffuse, border 20, or 16 on the six 36 pixel Home buttons.</summary>"""
         texts = "".join(self.files().values())
         self.assertNotIn('<texturefocus colordiffuse="$VAR[AccentColor]">white.png</texturefocus>', texts)
-        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 500)  # DECLUTTER-WEATHER added row 7353; ABOUT-PAGE-51 added page button 7011; ABOUT-CODE-52 removed the Colophon's Close button; HIDE-EMPTY-53 added row 7408; DECLUTTER-YEAR added row 7352
+        self.assertEqual(texts.count('<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="20">selector.png</texturefocus>'), 502)  # ROUND-SELECTOR added rows 7354 and 7355; DECLUTTER-WEATHER added row 7353; ABOUT-PAGE-51 added page button 7011; ABOUT-CODE-52 removed the Colophon's Close button; HIDE-EMPTY-53 added row 7408; DECLUTTER-YEAR added row 7352
         self.assertEqual(self.files()["Includes_Home.xml"].count(
             '<texturefocus colordiffuse="$VAR[SelectorDiffuse]" border="16">selector.png</texturefocus>'), 6)
-        self.assertEqual(texts.count("selector.png</texturefocus>"), 506)  # DECLUTTER-WEATHER added row 7353; ABOUT-PAGE-51 added page button 7011; ABOUT-CODE-52 removed the Colophon's Close button; HIDE-EMPTY-53 added row 7408; DECLUTTER-YEAR added row 7352
+        self.assertEqual(texts.count("selector.png</texturefocus>"), 508)  # ROUND-SELECTOR added rows 7354 and 7355; DECLUTTER-WEATHER added row 7353; ABOUT-PAGE-51 added page button 7011; ABOUT-CODE-52 removed the Colophon's Close button; HIDE-EMPTY-53 added row 7408; DECLUTTER-YEAR added row 7352
 
     def test_border_fits_every_button(self):
         """<summary>Two borders always fit inside the button's height, so a preset's corners never overlap.</summary>"""

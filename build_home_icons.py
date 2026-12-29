@@ -12,6 +12,10 @@ of the target colour while the glyph appears full-strength, giving
 contrast on both focused (accent) and unfocused (bg_panel) buttons.
 The icon is then a single texture on a normal <button>, which keeps it
 focus-navigable inside its grouplist parent.
+
+ROUND-SELECTOR: each icon is also written as home_NAME_glyph.png, the glyph
+without the disc (see glyph_only), which the Round Buttons selector draws
+over the user's own picture.
 </remarks>
 """
 from PIL import Image, ImageDraw
@@ -205,6 +209,30 @@ def person(path: Path):
     img.save(path)
 
 
+def glyph_only(src: Path, dst: Path):
+    """
+    <summary>
+    ROUND-SELECTOR, 29/12/2026: write a copy of a corner icon with the disc
+    taken away, leaving the white glyph alone on a clear ground.
+    </summary>
+    <param name="src">The combined disc and glyph PNG.</param>
+    <param name="dst">Where the glyph only PNG is written.</param>
+    <remarks>
+    The Round Buttons selector draws this over your own picture, where the
+    button's own texture is switched clear, because a button cannot show
+    its glyph without its disc. Alpha at or under the disc's becomes
+    nothing and the rest is stretched back to the full range, so a glyph
+    edge that blends into the disc stays smooth.
+    </remarks>
+    """
+    img = Image.open(src).convert("RGBA")
+    span = 255 - DISC_ALPHA
+    alpha = img.getchannel("A").point(lambda a: 0 if a <= DISC_ALPHA else round((a - DISC_ALPHA) * 255 / span))
+    out = Image.new("RGBA", img.size, (255, 255, 255, 0))
+    out.putalpha(alpha)
+    out.save(dst)
+
+
 cog(OUT / "home_settings.png")
 puzzle(OUT / "home_addons.png")
 power(OUT / "home_power.png")
@@ -215,3 +243,6 @@ person(OUT / "home_profile.png")
 print("Wrote:", *(p.name for p in (OUT / n for n in (
     "home_settings.png", "home_addons.png", "home_power.png", "home_favourites.png",
     "home_lists.png", "home_stats.png", "home_profile.png"))))
+for name in ("settings", "addons", "power", "favourites", "lists", "stats", "profile"):
+    glyph_only(OUT / ("home_%s.png" % name), OUT / ("home_%s_glyph.png" % name))
+print("Wrote the glyph only copies: home_NAME_glyph.png")

@@ -42,6 +42,11 @@ and badge_round_ring.png are the matching outlines drawn over it in the
 text on accent colour, so the badge stands off the accent fill. All four
 are BADGE pixels square and Kodi scales them to the badge.
 
+ROUND-SELECTOR: media/selector/glow_round.png is the Round Buttons selector's
+Glow round a focused round Home button: a white ring, full strength on the
+button's disc edge, fading outwards to the picture's edge and inwards over
+ROUND_GLOW_INNER, drawn at twice the size Kodi shows it.
+
 LOOK-FLASH: media/selector/glow.png is the Main Menu Selector's Glow round a focused
 Home menu tile: a white rectangle edge at GLOW pixels in from each side,
 full strength there, fading out over GLOW pixels outwards and over 8
@@ -88,6 +93,9 @@ CORNER = 20  # the motif fits inside this square at each corner
 BADGE = 128  # LOOK-BADGE masks and rings, square
 RING = 8     # ring width at BADGE size, about 3 pixels on a 48 pixel badge
 GLOW = 24    # LOOK-FLASH: how far the glow reaches out from the tile's edge
+ROUND_GLOW_SIZE = 228   # ROUND-SELECTOR: the round glow, twice its 114 pixels on screen
+ROUND_GLOW_EDGE = 66    # ROUND-SELECTOR: the disc edge from the centre, twice the 33 a 70 pixel button's disc has
+ROUND_GLOW_INNER = 16   # ROUND-SELECTOR: how far the glow fades in over the disc
 FLASH_W, FLASH_H = 660, 360  # LOOK-FLASH: the flash, twice a 330 by 180 Big Picture
 FLASH_TEETH = 15             # lightning bolt points round the oval
 INK = (20, 20, 24, 255)
@@ -315,6 +323,32 @@ def glow():
     return img
 
 
+def glow_round():
+    """
+    <summary>ROUND-SELECTOR, 29/12/2026: the Round Buttons selector's Glow, a soft white ring for a round Home button.</summary>
+    <returns>The picture, ROUND_GLOW_SIZE square.</returns>
+    <remarks>Drawn at twice the size it shows. The ring's full strength
+    sits on the button's disc edge (ROUND_GLOW_EDGE from the centre);
+    alpha falls as (1 - d / reach) squared outside it, as glow() does,
+    and linearly to nothing ROUND_GLOW_INNER inside, so the icon on the
+    disc stays clear.</remarks>
+    """
+    size = ROUND_GLOW_SIZE
+    c = size / 2.0
+    reach = c - ROUND_GLOW_EDGE
+    img = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            d = math.hypot(x + 0.5 - c, y + 0.5 - c) - ROUND_GLOW_EDGE
+            if d > 0:
+                a = max(0.0, 1.0 - d / reach) ** 2
+            else:
+                a = max(0.0, 1.0 + d / ROUND_GLOW_INNER)
+            px[x, y] = (255, 255, 255, int(round(255 * a)))
+    return img
+
+
 def flash_points(cx, cy, rx, ry, scale, rng):
     """
     <summary>LOOK-FLASH: the outline of the flash, an oval of lightning bolt points.</summary>
@@ -486,6 +520,8 @@ def main():
     save_png(tile_outline(), MEDIA / "selector_tile.png")
     save_png(glow(), OUT / "glow.png")
     print("wrote", (OUT / "glow.png").relative_to(Path(__file__).parent))
+    save_png(glow_round(), OUT / "glow_round.png")
+    print("wrote", (OUT / "glow_round.png").relative_to(Path(__file__).parent))
     save_png(flash(), OUT / "flash.png")
     print("wrote", (OUT / "flash.png").relative_to(Path(__file__).parent))
     for name, picture in badge_art().items():

@@ -1964,6 +1964,46 @@
 	<expression name="MainPreset">String.IsEqual(Skin.String(look_sel_main),burst) | String.IsEqual(Skin.String(look_sel_main),hearts) | String.IsEqual(Skin.String(look_sel_main),planes)</expression>
 	<expression name="MainFlash">String.IsEqual(Skin.String(look_sel_main),flash) | [String.IsEmpty(Skin.String(look_sel_main)) + String.IsEqual(Skin.String(look),comic)]</expression>
 	<expression name="MainGlow">String.IsEqual(Skin.String(look_sel_main),glow)</expression>
+	<!-- ROUND-SELECTOR, 29/12/2026: <summary>the Round Buttons selector
+	     (Skin.String(look_sel_round), row 7354): what marks the focused
+	     round button on Home's corner bar. The same values as
+	     look_sel_main: "" (Theme's Choice: the Flash under Comic Book,
+	     Plain otherwise), plain, burst, hearts, planes, flash, glow or
+	     own.</summary> <remarks>Your Own Picture with no file picked
+	     counts as Plain, as everywhere else. Drawn by HomeRoundBack and
+	     HomeRoundFront in Includes_Home.xml.</remarks> -->
+	<expression name="RoundOwn">String.IsEqual(Skin.String(look_sel_round),own) + !String.IsEmpty(Skin.String(look_selector_file))</expression>
+	<expression name="RoundPreset">String.IsEqual(Skin.String(look_sel_round),burst) | String.IsEqual(Skin.String(look_sel_round),hearts) | String.IsEqual(Skin.String(look_sel_round),planes)</expression>
+	<expression name="RoundFlash">String.IsEqual(Skin.String(look_sel_round),flash) | [String.IsEmpty(Skin.String(look_sel_round)) + String.IsEqual(Skin.String(look),comic)]</expression>
+	<expression name="RoundGlow">String.IsEqual(Skin.String(look_sel_round),glow)</expression>
+	<!-- ROUND-SELECTOR: <summary>RoundBig: Your Own Picture as a Big
+	     Picture (Skin.String(look_roundsel), row 7355: "" Picture Fill,
+	     only, big). RoundIcon: the icon is drawn over the picture, which
+	     is every style but Picture Only.</summary> -->
+	<expression name="RoundBig">$EXP[RoundOwn] + String.IsEqual(Skin.String(look_roundsel),big)</expression>
+	<expression name="RoundIcon">$EXP[RoundOwn] + !String.IsEqual(Skin.String(look_roundsel),only)</expression>
+	<!-- ROUND-SELECTOR: <summary>RoundShapeName: which whole shape stands
+	     behind the focused round button, as MainShapeName. Only read
+	     while RoundPreset holds.</summary> -->
+	<variable name="RoundShapeName">
+		<value condition="String.IsEqual(Skin.String(look_sel_round),hearts)">hearts</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_round),planes)">planes</value>
+		<value>burst</value>
+	</variable>
+	<!-- ROUND-SELECTOR: <summary>HomeRoundFocusColor: the tint on a
+	     focused round button's own texture, the disc and icon in one
+	     picture.</summary> <remarks>Clear under Your Own Picture, where
+	     the picture stands in for the disc and HomeRoundFront draws the
+	     icon; the text on accent colour over the Flash, which is the
+	     accent itself, so the icon reads on a light accent too; white
+	     over a preset; the accent otherwise, which is the button as it
+	     always was, and what the Glow sits round.</remarks> -->
+	<variable name="HomeRoundFocusColor">
+		<value condition="$EXP[RoundOwn]">00FFFFFF</value>
+		<value condition="$EXP[RoundFlash]">$VAR[AccentTextColor]</value>
+		<value condition="$EXP[RoundPreset]">FFFFFFFF</value>
+		<value>$VAR[AccentColor]</value>
+	</variable>
 	<!-- LOOK-SELECTOR, buttons: <summary>the colour on a button's focus
 	     fill (selector.png). White under one of the preset texture themes, so
 	     the preset art shows in its own colours; the accent otherwise, which
@@ -2064,6 +2104,25 @@
 		<value condition="String.IsEqual(Skin.String(look_sel_main),own)">$LOCALIZE[32119]</value>
 		<value condition="String.IsEqual(Skin.String(look),comic)">$LOCALIZE[32102] ($LOCALIZE[32142])</value>
 		<value>$LOCALIZE[32102] ($LOCALIZE[32115])</value>
+	</variable>
+	<!-- ROUND-SELECTOR: <summary>LookRoundSelLabel and LookRoundStyleLabel:
+	     the values of the Round Buttons Selector row (7354) and its
+	     Picture Style row (7355).</summary> -->
+	<variable name="LookRoundSelLabel">
+		<value condition="String.IsEqual(Skin.String(look_sel_round),plain)">$LOCALIZE[32115]</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_round),burst)">$LOCALIZE[32116]</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_round),hearts)">$LOCALIZE[32117]</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_round),planes)">$LOCALIZE[32118]</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_round),flash)">$LOCALIZE[32142]</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_round),glow)">$LOCALIZE[32143]</value>
+		<value condition="String.IsEqual(Skin.String(look_sel_round),own)">$LOCALIZE[32119]</value>
+		<value condition="String.IsEqual(Skin.String(look),comic)">$LOCALIZE[32102] ($LOCALIZE[32142])</value>
+		<value>$LOCALIZE[32102] ($LOCALIZE[32115])</value>
+	</variable>
+	<variable name="LookRoundStyleLabel">
+		<value condition="String.IsEqual(Skin.String(look_roundsel),only)">$LOCALIZE[32267]</value>
+		<value condition="String.IsEqual(Skin.String(look_roundsel),big)">$LOCALIZE[32131]</value>
+		<value>$LOCALIZE[32128]</value>
 	</variable>
 	<variable name="LookSubSelLabel">
 		<value condition="String.IsEqual(Skin.String(look_sel_sub),plain)">$LOCALIZE[32115]</value>

@@ -645,6 +645,50 @@
      "empty_label": "Theme's Choice (Plain)"
     },
     {
+     "id": "7354",
+     "label": "Round Buttons",
+     "heading": "SELECTORS",
+     "help": "What marks the focused round button on Home: Plain (the accent disc), a Comic Burst, Hearts or Planes shape behind it, a Flash, a pulsing Glow, or Your Own Picture cut round. Theme's Choice is Flash under Comic Book and Plain otherwise.\nWhere: Home, the corner bar.",
+     "enable": null,
+     "kind": "cycle",
+     "key": "look_sel_round",
+     "values": [
+      {
+       "value": "plain",
+       "label": "Plain"
+      },
+      {
+       "value": "burst",
+       "label": "Comic Burst"
+      },
+      {
+       "value": "hearts",
+       "label": "Hearts"
+      },
+      {
+       "value": "planes",
+       "label": "Planes"
+      },
+      {
+       "value": "flash",
+       "label": "Flash"
+      },
+      {
+       "value": "glow",
+       "label": "Glow"
+      },
+      {
+       "value": "own",
+       "label": "Your Own Picture"
+      },
+      {
+       "value": "",
+       "label": "Theme's Choice (Plain)"
+      }
+     ],
+     "empty_label": "Theme's Choice (Plain)"
+    },
+    {
      "id": "7249",
      "label": "Badge Shape",
      "heading": "BADGE",
@@ -669,7 +713,7 @@
      "label": "Choose Picture...",
      "heading": "YOUR OWN PICTURE",
      "help": "The picture every Your Own Picture shows, from the TV's own files. Greyed out until a selector is set to Your Own Picture.\nWhere: wherever a selector is set to Your Own Picture.",
-     "enable": "String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own)",
+     "enable": "String.IsEqual(Skin.String(look_sel_main),own) | String.IsEqual(Skin.String(look_selector),own) | String.IsEqual(Skin.String(look_sel_list),own) | String.IsEqual(Skin.String(look_sel_round),own)",
      "kind": "tv",
      "reason": "uses the TV's image browser"
     },
@@ -808,6 +852,30 @@
       }
      ],
      "empty_label": "On"
+    },
+    {
+     "id": "7355",
+     "label": "Round Buttons Picture Style",
+     "heading": "GALLERY PICTURE",
+     "help": "How your own picture marks the focused round button. Picture Fill puts it in place of the disc with the icon on top, Picture Only shows it with no icon, and Big Picture draws it larger behind the icon. Greyed out until Round Buttons is Your Own Picture.\nWhere: Home, the corner bar.",
+     "enable": "String.IsEqual(Skin.String(look_sel_round),own)",
+     "kind": "cycle",
+     "key": "look_roundsel",
+     "values": [
+      {
+       "value": "only",
+       "label": "Picture Only"
+      },
+      {
+       "value": "big",
+       "label": "Big Picture"
+      },
+      {
+       "value": "",
+       "label": "Picture Fill"
+      }
+     ],
+     "empty_label": "Picture Fill"
     }
    ]
   },

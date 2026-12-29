@@ -1451,6 +1451,170 @@
 			</control>
 		</definition>
 	</include>
+	<!-- ROUND-SELECTOR, 29/12/2026: <summary>The margin at each end of a
+	     corner bar shadow row: 40 pixels, always there.</summary>
+	     <remarks>A grouplist cuts its children off at its own edge. With
+	     the item gap this is 50 pixels of room either side, so the
+	     pictures that reach beyond the first or last round button are
+	     whole; the rows are 100 wider than the bar and start 50 to its
+	     left to match, which keeps left, right and centre bars in
+	     step.</remarks> -->
+	<include name="HomeBarShadowEnd">
+		<definition>
+			<control type="label">
+				<width>40</width>
+				<height>170</height>
+				<label></label>
+			</control>
+		</definition>
+	</include>
+	<!-- ROUND-SELECTOR, 29/12/2026: <summary>One gap in a corner bar shadow
+	     row, standing in for a bar item that is not a round button.</summary>
+	     <param name="id">The bar item's id; the gap shows while it does.</param>
+	     <param name="width">The bar item's width.</param> -->
+	<include name="HomeBarShadowGap">
+		<param name="id" />
+		<param name="width" />
+		<definition>
+			<control type="label">
+				<width>$PARAM[width]</width>
+				<height>170</height>
+				<label></label>
+				<visible>Control.IsVisible($PARAM[id])</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- ROUND-SELECTOR: <summary>One slot of the corner bar's back row,
+	     behind one round button, which sits at y 50 to 120 of the slot.
+	     Flash: the lightning flash in the accent colour, 154 by 84,
+	     popping up as the button takes focus. A preset: its whole see
+	     through shape, 150 by 100, popping up the same way. Glow: a soft
+	     accent ring (media/selector/glow_round.png) 22 pixels beyond the
+	     button, fading between full and a third once a second. Your Own
+	     Picture: the picture cut round in an accent ring, the button's
+	     size for Picture Fill and Picture Only, 106 pixels for Big
+	     Picture.</summary>
+	     <param name="id">The round button's id, for its focus and whether it shows.</param>
+	     <param name="icon">Unused here; the front row's slot takes the same call.</param>
+	     <param name="fade">CIRCLES-FADE: a condition that fades the slot with its button.</param>
+	     <remarks>With Reduce Motion nothing pops or pulses. On the
+	     picture scalediffuse is off, so the round mask fits the control
+	     and a picture that is not square is still cut round.</remarks> -->
+	<include name="HomeRoundBack">
+		<param name="id" />
+		<param name="icon" default="" />
+		<param name="fade" default="false" />
+		<definition>
+			<control type="group">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<width>70</width>
+				<height>170</height>
+				<include content="HomeCircleFade"><param name="when" value="$PARAM[fade]"/></include>
+				<control type="image">
+					<left>-42</left>
+					<top>43</top>
+					<width>154</width>
+					<height>84</height>
+					<aspectratio>stretch</aspectratio>
+					<texture colordiffuse="$VAR[AccentColor]">selector/flash.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[RoundFlash]</visible>
+					<animation effect="zoom" start="40" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				</control>
+				<control type="image">
+					<left>-40</left>
+					<top>35</top>
+					<width>150</width>
+					<height>100</height>
+					<aspectratio>stretch</aspectratio>
+					<texture>selector/shape_$VAR[RoundShapeName]_wide.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[RoundPreset]</visible>
+					<animation effect="zoom" start="40" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				</control>
+				<control type="image">
+					<left>-22</left>
+					<top>28</top>
+					<width>114</width>
+					<height>114</height>
+					<texture colordiffuse="$VAR[AccentColor]">selector/glow_round.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[RoundGlow]</visible>
+					<animation effect="fade" start="100" end="35" time="500" tween="sine" easing="inout" pulse="true" condition="!Skin.HasSetting(reduce_motion)">Conditional</animation>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>50</top>
+					<width>70</width>
+					<height>70</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[RoundOwn] + !$EXP[RoundBig]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>50</top>
+					<width>70</width>
+					<height>70</height>
+					<texture colordiffuse="$VAR[AccentColor]">selector/badge_round_ring.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[RoundOwn] + !$EXP[RoundBig]</visible>
+				</control>
+				<control type="image">
+					<left>-18</left>
+					<top>32</top>
+					<width>106</width>
+					<height>106</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[RoundBig]</visible>
+					<animation effect="zoom" start="40" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				</control>
+				<control type="image">
+					<left>-18</left>
+					<top>32</top>
+					<width>106</width>
+					<height>106</height>
+					<texture colordiffuse="$VAR[AccentColor]">selector/badge_round_ring.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + $EXP[RoundBig]</visible>
+					<animation effect="zoom" start="40" end="100" center="auto" time="250" tween="back" easing="out" condition="!Skin.HasSetting(reduce_motion)">Visible</animation>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- ROUND-SELECTOR: <summary>One slot of the corner bar's front row,
+	     over one round button: its icon without the disc
+	     (media/icons/home_NAME_glyph.png, made by build_home_icons.py) in
+	     white on a soft dark copy of itself two pixels down and right,
+	     so it reads on any picture.</summary>
+	     <param name="id">The round button's id, for its focus and whether it shows.</param>
+	     <param name="icon">The NAME in the glyph's file name.</param>
+	     <param name="fade">CIRCLES-FADE: a condition that fades the slot with its button.</param> -->
+	<include name="HomeRoundFront">
+		<param name="id" />
+		<param name="icon" />
+		<param name="fade" default="false" />
+		<definition>
+			<control type="group">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<width>70</width>
+				<height>170</height>
+				<include content="HomeCircleFade"><param name="when" value="$PARAM[fade]"/></include>
+				<control type="image">
+					<left>2</left>
+					<top>52</top>
+					<width>70</width>
+					<height>70</height>
+					<texture colordiffuse="A0000000">icons/home_$PARAM[icon]_glyph.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>50</top>
+					<width>70</width>
+					<height>70</height>
+					<texture colordiffuse="FFFFFFFF">icons/home_$PARAM[icon]_glyph.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="HomeCircleFade">
 		<param name="when" default="false"/>
 		<definition>
@@ -1458,6 +1622,20 @@
 			<animation effect="fade" start="100" end="0" time="0" reversible="false" condition="$PARAM[when] + Skin.HasSetting(reduce_motion)">Conditional</animation>
 		</definition>
 	</include>
+	<!-- ROUND-SELECTOR, 29/12/2026: <summary>HomeCornerBar: one corner bar,
+	     the pills (sleep countdown, now playing, queue) and the round
+	     icon buttons, with the Round Buttons selector's two shadow rows
+	     behind and in front of it.</summary>
+	     <param name="id_bar">The bar's id; the other id_ params are its items' ids.</param>
+	     <param name="align">The bar's and the shadow rows' alignment.</param>
+	     <param name="left">Their shared left.</param>
+	     <param name="visible">When this instance of the bar shows.</param>
+	     <param name="circles_fade">CIRCLES-FADE, described above.</param>
+	     <remarks>The flip_ params are the settings stage's, described
+	     above. A focused round button's texture is tinted by
+	     HomeRoundFocusColor (Includes.xml), which is the accent unless
+	     the selector says otherwise. A round button added to the bar
+	     needs a slot in both shadow rows, in the same place.</remarks> -->
 	<include name="HomeCornerBar">
 		<param name="flip_fav" default="false"/>
 		<param name="flip_addons" default="false"/>
@@ -1482,6 +1660,43 @@
 		<param name="visible" default="true" />
 		<param name="circles_fade" default="false" />
 		<definition>
+			<!-- ROUND-SELECTOR, 29/12/2026: <summary>the Round Buttons selector's
+			     back row: a shadow of the bar below it, one gap per pill and
+			     one slot per round button in the bar's own order, drawing
+			     the Flash, a preset shape, the Glow or Your Own Picture
+			     behind the focused button.</summary> <remarks>Each gap and
+			     slot shows on Control.IsVisible of the bar item it shadows,
+			     which reads that item's own condition, so the two rows
+			     cannot fall out of step. 1580 wide and 50 to the left of the
+			     bar, with a HomeBarShadowEnd at each end, so nothing is cut
+			     off beside the first or last button. 170 tall, 50 above and below the
+			     bar's 70 (y 970 to 1040), for the pictures larger than a
+			     button. Nothing in it takes focus.</remarks> -->
+			<control type="grouplist">
+				<visible>[$PARAM[visible]] + [$EXP[RoundFlash] | $EXP[RoundPreset] | $EXP[RoundGlow] | $EXP[RoundOwn]]</visible>
+				<animation effect="slide" end="0,-790" time="0" condition="$EXP[corner_bar_top]">Conditional</animation>
+				<animation effect="slide" end="-50,0" time="0" condition="true">Conditional</animation>
+				<left>$PARAM[left]</left>
+				<top>920</top>
+				<width>1580</width>
+				<height>170</height>
+				<itemgap>10</itemgap>
+				<orientation>horizontal</orientation>
+				<align>$PARAM[align]</align>
+				<include content="HomeBarShadowEnd"/>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_sleep_btn]"/><param name="width" value="70"/></include>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_sleep]"/><param name="width" value="130"/></include>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_resume]"/><param name="width" value="520"/></include>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_queue]"/><param name="width" value="140"/></include>
+				<include content="HomeRoundBack"><param name="id" value="$PARAM[id_stats]"/><param name="icon" value="stats"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundBack"><param name="id" value="$PARAM[id_lists]"/><param name="icon" value="lists"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundBack"><param name="id" value="$PARAM[id_fav]"/><param name="icon" value="favourites"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundBack"><param name="id" value="$PARAM[id_addons]"/><param name="icon" value="addons"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundBack"><param name="id" value="$PARAM[id_settings]"/><param name="icon" value="settings"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundBack"><param name="id" value="$PARAM[id_profile]"/><param name="icon" value="profile"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundBack"><param name="id" value="$PARAM[id_power]"/><param name="icon" value="power"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeBarShadowEnd"/>
+			</control>
 			<control type="grouplist" id="$PARAM[id_bar]">
 				<visible>$PARAM[visible]</visible>
 				<!-- 790, not 800: y 180 to 250, ten pixels below the main menu's
@@ -1643,7 +1858,7 @@
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
-					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_stats.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[HomeRoundFocusColor]">icons/home_stats.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_stats.png</texturenofocus>
 					<onclick>ActivateWindow(1153)</onclick>
 				</control>
@@ -1657,7 +1872,7 @@
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
-					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_lists.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[HomeRoundFocusColor]">icons/home_lists.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_lists.png</texturenofocus>
 					<onclick>ActivateWindow(1151)</onclick>
 				</control>
@@ -1668,7 +1883,7 @@
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
-					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_favourites.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[HomeRoundFocusColor]">icons/home_favourites.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_favourites.png</texturenofocus>
 					<onclick>ActivateWindow(1150)</onclick>
 				</control>
@@ -1679,7 +1894,7 @@
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
-					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_addons.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[HomeRoundFocusColor]">icons/home_addons.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_addons.png</texturenofocus>
 					<onclick>ActivateWindow(AddonBrowser)</onclick>
 				</control>
@@ -1689,7 +1904,7 @@
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
-					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_settings.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[HomeRoundFocusColor]">icons/home_settings.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_settings.png</texturenofocus>
 					<!-- PARENT-BUTTON, 07/12/2026: <summary>In kids mode this is the Parent
 					     button: Mastermode asks the master code and, once given, lifts the
@@ -1717,7 +1932,7 @@
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
-					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_profile.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[HomeRoundFocusColor]">icons/home_profile.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_profile.png</texturenofocus>
 					<!-- PROFILE-MODE, 07/12/2026: <summary>The press goes to the helper,
 					     which logs off to the picker in the master profile, and in the
@@ -1737,13 +1952,42 @@
 					<width>70</width>
 					<height>70</height>
 					<disabledcolor>disabled_over</disabledcolor>
-					<texturefocus colordiffuse="$VAR[AccentColor]">icons/home_power.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[HomeRoundFocusColor]">icons/home_power.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[HomeRoundButtonIdleColor]">icons/home_power.png</texturenofocus>
 					<!-- OSD-SLEEP-BUTTON, item 41 (07/11/2026): <summary>Opened from here the power menu is always whole, even if a sleep only opening from the OSD never reached the menu to clear its form.</summary> -->
 					<onclick>ClearProperty(sleep_menu_only,home)</onclick>
 					<onclick>ActivateWindow(ShutdownMenu)</onclick>
 				</control>
 
+			</control>
+			<!-- ROUND-SELECTOR: <summary>the front row, over the bar: the
+			     focused button's icon again on top of Your Own Picture,
+			     where the button's own texture is clear. Not for Picture
+			     Only.</summary> -->
+			<control type="grouplist">
+				<visible>[$PARAM[visible]] + [$EXP[RoundIcon]]</visible>
+				<animation effect="slide" end="0,-790" time="0" condition="$EXP[corner_bar_top]">Conditional</animation>
+				<animation effect="slide" end="-50,0" time="0" condition="true">Conditional</animation>
+				<left>$PARAM[left]</left>
+				<top>920</top>
+				<width>1580</width>
+				<height>170</height>
+				<itemgap>10</itemgap>
+				<orientation>horizontal</orientation>
+				<align>$PARAM[align]</align>
+				<include content="HomeBarShadowEnd"/>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_sleep_btn]"/><param name="width" value="70"/></include>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_sleep]"/><param name="width" value="130"/></include>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_resume]"/><param name="width" value="520"/></include>
+				<include content="HomeBarShadowGap"><param name="id" value="$PARAM[id_queue]"/><param name="width" value="140"/></include>
+				<include content="HomeRoundFront"><param name="id" value="$PARAM[id_stats]"/><param name="icon" value="stats"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundFront"><param name="id" value="$PARAM[id_lists]"/><param name="icon" value="lists"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundFront"><param name="id" value="$PARAM[id_fav]"/><param name="icon" value="favourites"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundFront"><param name="id" value="$PARAM[id_addons]"/><param name="icon" value="addons"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundFront"><param name="id" value="$PARAM[id_settings]"/><param name="icon" value="settings"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundFront"><param name="id" value="$PARAM[id_profile]"/><param name="icon" value="profile"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeRoundFront"><param name="id" value="$PARAM[id_power]"/><param name="icon" value="power"/><param name="fade" value="$PARAM[circles_fade]"/></include>
+				<include content="HomeBarShadowEnd"/>
 			</control>
 		</definition>
 	</include>

@@ -37,6 +37,7 @@ The page has two columns. The left one sets the look, with Badge Shape at its fo
 
 - **Main Menu**: what marks the focused Home menu tile: Theme's Choice (Flash under Comic Book, Plain otherwise), Plain (the accent outline), Comic Burst, Hearts, Planes (one large see through burst, heart or aeroplane behind the tile, reaching over the tiles either side, which show dimly through it), Flash (a lightning flash in the accent colour behind the tile, bigger than it, popping up as it takes focus), Glow (an accent glow round the tile that brightens and fades once a second) or Your Own Picture; with Reduce Motion neither the Flash nor the Glow moves
 - **Sub Menu**: the picture behind every other focused button (settings rows, side menus, dialog buttons): Theme's Choice (Comic Burst under Comic Book, Plain otherwise), Plain, Comic Burst, Hearts or Planes; a button has only one focus picture, so your own picture cannot show here
+- **Round Buttons**: what marks the focused round button on Home's corner bar (Stats, Lists, Favourites, Add-ons, Settings, Switch Profile, Power): Theme's Choice (Flash under Comic Book, Plain otherwise), Plain (the accent disc), Comic Burst, Hearts, Planes (a see through shape behind the button), Flash, Glow (a soft accent ring that brightens and fades once a second) or Your Own Picture, cut round in an accent ring
 - **Library Gallery**: the picture behind a focused poster, in the library and on the Home poster rows: Theme's Choice, Plain, Comic Burst, Hearts, Planes (one large see through burst, heart or aeroplane behind the poster, reaching over the posters either side; sideways only on a single row of posters) or Your Own Picture, which frames the poster or shows larger behind it (see Gallery Picture)
 - **Library List**: the picture behind a focused list row: the same choices; Your Own Picture sits in a small badge at the start of the row, which keeps the accent colour behind it
 
@@ -55,6 +56,10 @@ The page has two columns. The left one sets the look, with Badge Shape at its fo
 - **Picture Style**: Border (your picture as a frame round the focused poster) or Big Picture (your picture half as large again as the poster, behind it and over the posters around it, popping up as the poster takes focus; a poster at the edge of the gallery cuts it off there); the Home poster rows and other small thumbnails always use Border
 - **Picture Shape**: with Big Picture, Rectangle (half as large again as the poster), Square or Round (as tall as the Rectangle, centred on the poster, cut to shape and ringed in the accent colour)
 - **Border**: with Square or Round, On or Off, the accent ring round the shape; Off leaves only your picture
+
+**Round Buttons**, with Round Buttons set to Your Own Picture:
+
+- **Round Buttons Picture Style**: Picture Fill (your picture in place of the disc, with the icon on top), Picture Only (the picture with no icon) or Big Picture (the picture half as large again behind the icon, over the buttons either side)
 
 **Badge**
 
