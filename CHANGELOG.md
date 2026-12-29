@@ -13,6 +13,19 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- Fixed: Picture Shape Square and Round on the Main Menu selector, and
+  the badge, cut a picture that is not square to the shape properly.
+- New: two more things a Home row can show, Duplicate Films and
+  Duplicate Episodes: the titles the library holds more than once, one
+  poster each with how many copies there are ahead of its name, and the total in the row's
+  heading. Films match on their IMDb or TMDb id, or on the same title
+  and year unless their ids of the same kind differ; a copy that could
+  be either of two different films is left out. Episodes match on the
+  same show, season, episode number and title, so wrongly numbered
+  episodes are not counted. Pressing a poster lists the copies by picture
+  size, codec, running time, file size, file name and folder, and plays the one you
+  choose. An empty row says No duplicates. The library is read in the background,
+  only while such a row is on, and again after a scan or a clean.
 - New: a Round Buttons selector on the Themes page, for the round
   buttons on Home's corner bar: Theme's Choice, Plain, Comic Burst,
   Hearts, Planes, Flash, Glow or Your Own Picture, with a Picture Style

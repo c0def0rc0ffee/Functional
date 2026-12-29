@@ -516,7 +516,7 @@ def test_home_wiring():
                     check(evaluate(c.findtext("visible"), env) == want,
                           "%s with source %r and Engage %s should be visible=%s" % (cid, src, eng, want))
         # The empty message: shown for a shown row with nothing in it, never otherwise.
-        notes = [e for e in grp.iter("control") if e.get("type") == "label" and "31921" in (e.findtext("label") or "")]
+        notes = [e for e in grp.iter("control") if e.get("type") == "label" and (e.findtext("label") or "") == "$VAR[WidgetRowEmpty%d]" % n]  # DUP-ROW-2: 31921 through the variable
         if check(len(notes) >= 1, "row %d should carry the 'Nothing here yet' label 31921" % n):
             for eng in (False, True):
                 for src, items in (("recent_movies", 0), ("recent_movies", 4), ("list", 0), ("list", 4)):
@@ -859,8 +859,8 @@ def widget_sets(rig, n):
 
 def test_service_pick():
     """
-    <summary>pick:N offers Off, the seven sources and a List line per named
-    list under the heading 31920, preselects the current choice, and Off, a
+    <summary>pick:N offers Off, the seven sources, a List line per named
+    list and then the two duplicates rows under the heading 31920, preselects the current choice, and Off, a
     source, a list or Cancel set the strings as the spec says.</summary>
     """
     print("running test_service_pick")
@@ -880,7 +880,10 @@ def test_service_pick():
                 continue
             heading, lines, args, kw = rig.dialogs[0]
             check(heading == T.STRINGS[31920] % n, "pick:%d heading should be %r, got %r" % (n, T.STRINGS[31920] % n, heading))
-            check(len(lines) == 10, "pick:%d should offer ten lines, got %d" % (n, len(lines)))
+            # DUP-ROW, 29/12/2026: Duplicate Films and Duplicate Episodes come last.
+            check(len(lines) == 12, "pick:%d should offer twelve lines, got %d" % (n, len(lines)))
+            check([str(x) for x in lines[10:]] == [T.STRINGS[32270], T.STRINGS[32271]],
+                  "pick:%d should end with the two duplicates rows, got %r" % (n, lines[10:]))
             check([str(x) for x in lines[:8]] == want_lines[:8], "pick:%d should offer Off then the seven sources in order, got %r" % (n, lines[:8]))
             check(all(want in [str(x) for x in lines] or any(want.replace('"', "") == str(x).replace('"', "") for x in lines) for want in want_lines[8:]),
                   "pick:%d should offer a List: line per list, got %r" % (n, lines[8:]))

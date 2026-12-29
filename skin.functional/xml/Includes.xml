@@ -1683,7 +1683,10 @@
 
 	<!-- <summary>HOME-WIDGETS: what each Home row reads, its heading, and
 	     its value on the Skin Settings row. A list row has no path: it is
-	     drawn from the Widget.N.M.* slots the service publishes.</summary> -->
+	     drawn from the Widget.N.M.* slots the service publishes.</summary>
+	     <remarks>DUP-ROW, 29/12/2026: a list row with no list name and
+	     widgetN_dups set is Duplicate Films or Duplicate Episodes, named
+	     here with how many duplicated titles the last scan found.</remarks> -->
 	<variable name="WidgetRowPath1">
 		<value condition="String.IsEqual(Skin.String(widget1),recent_movies)">special://skin/playlists/recent_movies.xsp</value>
 		<value condition="String.IsEqual(Skin.String(widget1),recent_episodes)">special://skin/playlists/recent_episodes.xsp</value>
@@ -1693,7 +1696,15 @@
 		<value condition="String.IsEqual(Skin.String(widget1),unwatched_tvshows)">special://skin/playlists/widget_unwatched_tvshows.xsp</value>
 		<value condition="String.IsEqual(Skin.String(widget1),random_movies)">special://skin/playlists/widget_random_movies.xsp</value>
 	</variable>
+	<!-- <summary>DUP-ROW-2, 29/12/2026: what an empty Home row says: No
+	     duplicates on a duplicates row, Nothing here yet on any other.</summary> -->
+	<variable name="WidgetRowEmpty1">
+		<value condition="String.IsEqual(Skin.String(widget1),list) + String.IsEmpty(Skin.String(widget1_list)) + !String.IsEmpty(Skin.String(widget1_dups))">$LOCALIZE[32274]</value>
+		<value>$LOCALIZE[31921]</value>
+	</variable>
 	<variable name="WidgetRowName1">
+		<value condition="String.IsEqual(Skin.String(widget1),list) + String.IsEmpty(Skin.String(widget1_list)) + String.IsEqual(Skin.String(widget1_dups),movies)">$LOCALIZE[32270]$INFO[Window(home).Property(Widget.1.Total), (,)]</value>
+		<value condition="String.IsEqual(Skin.String(widget1),list) + String.IsEmpty(Skin.String(widget1_list)) + String.IsEqual(Skin.String(widget1_dups),episodes)">$LOCALIZE[32271]$INFO[Window(home).Property(Widget.1.Total), (,)]</value>
 		<value condition="String.IsEqual(Skin.String(widget1),list)">$INFO[Skin.String(widget1_list)]</value>
 		<value condition="String.IsEqual(Skin.String(widget1),recent_movies)">$LOCALIZE[31910]</value>
 		<value condition="String.IsEqual(Skin.String(widget1),recent_episodes)">$LOCALIZE[31911]</value>
@@ -1713,7 +1724,15 @@
 		<value condition="String.IsEqual(Skin.String(widget2),unwatched_tvshows)">special://skin/playlists/widget_unwatched_tvshows.xsp</value>
 		<value condition="String.IsEqual(Skin.String(widget2),random_movies)">special://skin/playlists/widget_random_movies.xsp</value>
 	</variable>
+	<!-- <summary>DUP-ROW-2, 29/12/2026: what an empty Home row says: No
+	     duplicates on a duplicates row, Nothing here yet on any other.</summary> -->
+	<variable name="WidgetRowEmpty2">
+		<value condition="String.IsEqual(Skin.String(widget2),list) + String.IsEmpty(Skin.String(widget2_list)) + !String.IsEmpty(Skin.String(widget2_dups))">$LOCALIZE[32274]</value>
+		<value>$LOCALIZE[31921]</value>
+	</variable>
 	<variable name="WidgetRowName2">
+		<value condition="String.IsEqual(Skin.String(widget2),list) + String.IsEmpty(Skin.String(widget2_list)) + String.IsEqual(Skin.String(widget2_dups),movies)">$LOCALIZE[32270]$INFO[Window(home).Property(Widget.2.Total), (,)]</value>
+		<value condition="String.IsEqual(Skin.String(widget2),list) + String.IsEmpty(Skin.String(widget2_list)) + String.IsEqual(Skin.String(widget2_dups),episodes)">$LOCALIZE[32271]$INFO[Window(home).Property(Widget.2.Total), (,)]</value>
 		<value condition="String.IsEqual(Skin.String(widget2),list)">$INFO[Skin.String(widget2_list)]</value>
 		<value condition="String.IsEqual(Skin.String(widget2),recent_movies)">$LOCALIZE[31910]</value>
 		<value condition="String.IsEqual(Skin.String(widget2),recent_episodes)">$LOCALIZE[31911]</value>
@@ -1733,7 +1752,15 @@
 		<value condition="String.IsEqual(Skin.String(widget3),unwatched_tvshows)">special://skin/playlists/widget_unwatched_tvshows.xsp</value>
 		<value condition="String.IsEqual(Skin.String(widget3),random_movies)">special://skin/playlists/widget_random_movies.xsp</value>
 	</variable>
+	<!-- <summary>DUP-ROW-2, 29/12/2026: what an empty Home row says: No
+	     duplicates on a duplicates row, Nothing here yet on any other.</summary> -->
+	<variable name="WidgetRowEmpty3">
+		<value condition="String.IsEqual(Skin.String(widget3),list) + String.IsEmpty(Skin.String(widget3_list)) + !String.IsEmpty(Skin.String(widget3_dups))">$LOCALIZE[32274]</value>
+		<value>$LOCALIZE[31921]</value>
+	</variable>
 	<variable name="WidgetRowName3">
+		<value condition="String.IsEqual(Skin.String(widget3),list) + String.IsEmpty(Skin.String(widget3_list)) + String.IsEqual(Skin.String(widget3_dups),movies)">$LOCALIZE[32270]$INFO[Window(home).Property(Widget.3.Total), (,)]</value>
+		<value condition="String.IsEqual(Skin.String(widget3),list) + String.IsEmpty(Skin.String(widget3_list)) + String.IsEqual(Skin.String(widget3_dups),episodes)">$LOCALIZE[32271]$INFO[Window(home).Property(Widget.3.Total), (,)]</value>
 		<value condition="String.IsEqual(Skin.String(widget3),list)">$INFO[Skin.String(widget3_list)]</value>
 		<value condition="String.IsEqual(Skin.String(widget3),recent_movies)">$LOCALIZE[31910]</value>
 		<value condition="String.IsEqual(Skin.String(widget3),recent_episodes)">$LOCALIZE[31911]</value>
@@ -2610,6 +2637,9 @@
 	     <param name="own">Which selector's Your Own Picture it shows for:
 	     $EXP[ListOwn] (the default) on list rows, $EXP[MainOwn] on the Home
 	     menu (LOOK-SPLIT).</param> -->
+	<!-- <remarks>SHAPE-MASK, 29/12/2026: scalediffuse is off on the
+	     picture, so the shape's mask fits the control and a picture that
+	     is not square is still cut to the shape.</remarks> -->
 	<include name="SelectorBadge">
 		<param name="left"/>
 		<param name="top"/>
@@ -2622,7 +2652,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
-				<aspectratio>scale</aspectratio>
+				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_square.png">$INFO[Skin.String(look_selector_file)]</texture>
 				<visible>[$PARAM[visible]] + [$PARAM[own]] + !String.IsEqual(Skin.String(look_badge),round)</visible>
 			</control>
@@ -2631,7 +2661,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
-				<aspectratio>scale</aspectratio>
+				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
 				<visible>[$PARAM[visible]] + [$PARAM[own]] + String.IsEqual(Skin.String(look_badge),round)</visible>
 			</control>
@@ -2667,6 +2697,9 @@
 	     <param name="shape">The Skin.String holding the shape: look_menushape
 	     (the default) or, for the Library Gallery's Big Picture,
 	     look_galleryshape (LOOK-GALLERY-SHAPE).</param> -->
+	<!-- <remarks>SHAPE-MASK, 29/12/2026: scalediffuse is off on the
+	     picture, so the shape's mask fits the control and a picture that
+	     is not square is still cut to the shape.</remarks> -->
 	<include name="HomeShapedPicture">
 		<param name="left"/>
 		<param name="top"/>
@@ -2680,7 +2713,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
-				<aspectratio>scale</aspectratio>
+				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_square.png">$INFO[Skin.String(look_selector_file)]</texture>
 				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String($PARAM[shape]),square)</visible>
 			</control>
@@ -2689,7 +2722,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
-				<aspectratio>scale</aspectratio>
+				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="selector/badge_round.png">$INFO[Skin.String(look_selector_file)]</texture>
 				<visible>[$PARAM[visible]] + String.IsEqual(Skin.String($PARAM[shape]),round)</visible>
 			</control>

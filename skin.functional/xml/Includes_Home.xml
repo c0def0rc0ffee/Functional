@@ -2333,7 +2333,7 @@
 					<height>40</height>
 					<font>font_small</font>
 					<textcolor>text_over_dim</textcolor>
-					<label>31921</label>
+					<label>$VAR[WidgetRowEmpty1]</label>
 					<visible>[!String.IsEmpty(Skin.String(widget1)) + !String.IsEqual(Skin.String(widget1),list) + ![Control.IsVisible(9252) + Integer.IsGreater(Container(9252).NumItems,0)] + ![Control.IsVisible(9262) + Integer.IsGreater(Container(9262).NumItems,0)]] | [String.IsEqual(Skin.String(widget1),list) + !Integer.IsGreater(Window(home).Property(Widget.1.Count),0)]</visible>
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
 				</control>
@@ -2753,7 +2753,7 @@
 					<height>40</height>
 					<font>font_small</font>
 					<textcolor>text_over_dim</textcolor>
-					<label>31921</label>
+					<label>$VAR[WidgetRowEmpty2]</label>
 					<visible>[!String.IsEmpty(Skin.String(widget2)) + !String.IsEqual(Skin.String(widget2),list) + ![Control.IsVisible(9254) + Integer.IsGreater(Container(9254).NumItems,0)] + ![Control.IsVisible(9264) + Integer.IsGreater(Container(9264).NumItems,0)]] | [String.IsEqual(Skin.String(widget2),list) + !Integer.IsGreater(Window(home).Property(Widget.2.Count),0)]</visible>
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
 				</control>
@@ -3173,7 +3173,7 @@
 					<height>40</height>
 					<font>font_small</font>
 					<textcolor>text_over_dim</textcolor>
-					<label>31921</label>
+					<label>$VAR[WidgetRowEmpty3]</label>
 					<visible>[!String.IsEmpty(Skin.String(widget3)) + !String.IsEqual(Skin.String(widget3),list) + ![Control.IsVisible(9256) + Integer.IsGreater(Container(9256).NumItems,0)] + ![Control.IsVisible(9266) + Integer.IsGreater(Container(9266).NumItems,0)]] | [String.IsEqual(Skin.String(widget3),list) + !Integer.IsGreater(Window(home).Property(Widget.3.Count),0)]</visible>
 					<animation effect="slide" end="500,0" time="0" condition="$EXP[engage_list_shown]">Conditional</animation>
 				</control>

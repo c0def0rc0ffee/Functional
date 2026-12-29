@@ -2012,6 +2012,222 @@ def watchlist_url(kind, tag):
     return videodb_url(kind, rules, "dateadded", "descending")
 
 
+# ---- DUP-ROW, 29/12/2026: duplicated films and episodes ------------------
+# <summary>
+# The pure half of the Duplicate Films and Duplicate Episodes Home rows:
+# which library entries are the same title held more than once.
+# </summary>
+# <remarks>
+# No Kodi calls here, so the rules can be tested on plain rows. The
+# helper's _dups_* methods fetch the rows and publish the result.
+# </remarks>
+DUP_ID_KINDS = ("imdb", "tmdb")   # the scraper ids two copies are matched on
+# <summary>The "user:password@" straight after an address's "://", which
+# dup_where takes out before a path is shown.</summary>
+# <remarks>Up to the last "@" before the next "/", so a password with
+# an "@" in it goes whole. Not anchored: a film in parts is one
+# "stack://" path holding an address per part, each with its own.</remarks>
+_DUP_CREDENTIALS = re.compile(r"(://)[^/]*@")
+# <summary>The same inside a percent encoded address, as Kodi writes the
+# archive a file sits in ("zip://smb%3a%2f%2fuser%3apw%40host%2f...").</summary>
+_DUP_CREDENTIALS_ENCODED = re.compile(r"(%3a%2f%2f)(?:(?!%2f).)*%40", re.IGNORECASE)
+
+
+def dup_movie_ids(row):
+    """
+    <summary>The scraper ids one film row carries.</summary>
+    <param name="row">A VideoLibrary.GetMovies row with uniqueid and imdbnumber.</param>
+    <returns>A dict of the DUP_ID_KINDS the row has, each a non empty string.</returns>
+    <remarks>imdbnumber counts as an IMDb id only when it starts with "tt";
+    Kodi puts whichever id is the default there, so anything else is not
+    trusted to be one kind or the other.</remarks>
+    """
+    unique = row.get("uniqueid")
+    unique = unique if isinstance(unique, dict) else {}
+    ids = {}
+    for kind in DUP_ID_KINDS:
+        value = str(unique.get(kind) or "").strip().lower()
+        if value:
+            ids[kind] = value
+    number = str(row.get("imdbnumber") or "").strip().lower()
+    if "imdb" not in ids and number.startswith("tt"):
+        ids["imdb"] = number
+    return ids
+
+
+def dup_movie_groups(rows):
+    """
+    <summary>The films that are in the library more than once.</summary>
+    <param name="rows">VideoLibrary.GetMovies rows: movieid, title, year, uniqueid, imdbnumber, file.</param>
+    <returns>A list of groups, each a list of two or more rows that are the
+    same film; most copies first, then by title, then by year.</returns>
+    <remarks>
+    Two rows are the same film when they share an IMDb or a TMDb id.
+    Failing that, they are the same film when the title (case and spacing
+    aside) and the year are the same, unless both carry the same kind of
+    id and it differs: that is two films sharing a name, not two copies.
+    A row with no title only ever matches by id. DUP-ROW-2: a copy whose
+    name fits two films that are not each other (it has no id, or not
+    the kind they differ on) is left out of name matching, as asked on
+    29/12/2026, rather than joining the two into one group; copies with
+    exactly the same ids as each other still match by name.
+    </remarks>
+    """
+    rows = [r for r in rows if isinstance(r, dict)]
+    parent = list(range(len(rows)))
+
+    def find(i):
+        """<summary>The group a row belongs to, shortening the chain as it goes.</summary>
+        <param name="i">The row's index.</param>
+        <returns>The index that stands for its group.</returns>"""
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    ids = [dup_movie_ids(r) for r in rows]
+    by_id, by_name = {}, {}
+    for i, row in enumerate(rows):
+        for kind, value in ids[i].items():
+            first = by_id.setdefault((kind, value), i)
+            parent[find(i)] = find(first)
+        title = " ".join(str(row.get("title") or "").split()).casefold()
+        if title:
+            by_name.setdefault((title, row.get("year") or 0), []).append(i)
+    def clash(x, y):
+        """<summary>True when two id sets carry the same kind of id with different values.</summary>
+        <param name="x">One row's ids.</param>
+        <param name="y">Another row's ids.</param>
+        <returns>True for two different films.</returns>"""
+        return any(k in x and k in y and x[k] != y[k] for k in DUP_ID_KINDS)
+
+    for same in by_name.values():
+        if len(same) < 2:
+            continue
+        sigs = {i: tuple(sorted(ids[i].items())) for i in same}
+        distinct = [dict(sig) for sig in set(sigs.values())]
+        unsure = set()
+        for sig in set(sigs.values()):
+            fits = [d for d in distinct if not clash(dict(sig), d)]
+            if any(clash(x, y) for n, x in enumerate(fits) for y in fits[n + 1:]):
+                unsure.add(sig)
+        for n, a in enumerate(same):
+            for b in same[n + 1:]:
+                if find(a) == find(b) or clash(ids[a], ids[b]):
+                    continue
+                if sigs[a] != sigs[b] and (sigs[a] in unsure or sigs[b] in unsure):
+                    continue
+                parent[find(a)] = find(b)
+    groups = {}
+    for i, row in enumerate(rows):
+        groups.setdefault(find(i), []).append(row)
+    out = [g for g in groups.values() if len(g) > 1]
+    out.sort(key=lambda g: (-len(g), str(g[0].get("title") or "").casefold(), g[0].get("year") or 0))
+    return out
+
+
+def dup_episode_groups(rows):
+    """
+    <summary>The episodes that are in the library more than once.</summary>
+    <param name="rows">VideoLibrary.GetEpisodes rows: episodeid, tvshowid, season, episode, title, file. Any iterable.</param>
+    <returns>A list of groups, each a list of two or more rows with the same
+    show, season, episode number and title; most copies first, then by
+    show id, season, episode and title.</returns>
+    <remarks>Rows with no show or an episode number below 1 are left out:
+    unnumbered episodes all read 0 or -1 and are not copies of each other.
+    Specials (season 0) count like any other season. DUP-ROW-2: the
+    title (case and spacing aside) has to match as well, because a
+    library with wrongly numbered episodes holds dozens of different
+    episodes under one number, and those are not copies.</remarks>
+    """
+    groups = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        try:
+            key = (int(row.get("tvshowid") or 0), int(row.get("season") or 0), int(row.get("episode") or 0),
+                   " ".join(str(row.get("title") or "").split()).casefold())
+        except (TypeError, ValueError):
+            continue
+        if key[0] < 1 or key[1] < 0 or key[2] < 1:
+            continue
+        groups.setdefault(key, []).append(row)
+    out = [(key, g) for key, g in groups.items() if len(g) > 1]
+    out.sort(key=lambda kg: (-len(kg[1]), kg[0]))
+    return [g for _key, g in out]
+
+
+def dup_where(path):
+    """
+    <summary>A copy's path as it is shown in the Copies pop-up.</summary>
+    <param name="path">The library's file path for the copy.</param>
+    <returns>The path with any "user:password@" taken out of every network address in it; "" for nothing.</returns>
+    """
+    clean = _DUP_CREDENTIALS.sub(r"\1", str(path or "").strip())
+    return _DUP_CREDENTIALS_ENCODED.sub(r"\1", clean)
+
+
+def dup_facts(video, megabytes):
+    """
+    <summary>DUP-ROW-2: what tells two copies apart at a glance: picture size, codec, running time and file size.</summary>
+    <param name="video">The copy's first video stream from the library's streamdetails (width, height, codec, duration in seconds), or None.</param>
+    <param name="megabytes">The file's size in megabytes; 0 or None for unknown.</param>
+    <returns>Text such as "1920×1080 · HEVC · 1h 58m · 4.2 GB", with whatever is unknown left out; "" for nothing known.</returns>
+    <remarks>The running time is there because a library can hold two
+    different films under one name; copies whose times are far apart
+    are probably not copies.</remarks>
+    """
+    video = video if isinstance(video, dict) else {}
+    bits = []
+    try:
+        width, height = int(video.get("width") or 0), int(video.get("height") or 0)
+    except (TypeError, ValueError):
+        width = height = 0
+    if width > 0 and height > 0:
+        bits.append("%d×%d" % (width, height))
+    codec = str(video.get("codec") or "").strip()
+    if codec:
+        bits.append(codec.upper())
+    try:
+        minutes = int(float(video.get("duration") or 0) / 60.0 + 0.5)   # half a minute rounds up
+    except (TypeError, ValueError):
+        minutes = 0
+    if minutes > 0:
+        bits.append("%dh %02dm" % divmod(minutes, 60) if minutes >= 60 else "%dm" % minutes)
+    size = _about_size(str(int(megabytes))) if megabytes and megabytes >= 1 else ""
+    if size:
+        bits.append(size)
+    return " · ".join(bits)
+
+
+def dup_line(path, facts=""):
+    """
+    <summary>One copy's line in the Copies pop-up: what it is, then the file's name, then where it is.</summary>
+    <param name="path">The library's file path for the copy.</param>
+    <param name="facts">DUP-ROW-2: text from dup_facts, shown first; "" for none.</param>
+    <returns>"FACTS · NAME · FOLDER" with credentials taken out; the facts
+    and the cleaned path when it has no folder or no name; "" for nothing.</returns>
+    <remarks>A pop-up line is cut off at about 55 characters, so what
+    tells copies apart leads and the folder, which is what is usually
+    the same, trails. A film in parts ("stack://A , B") is shown by its
+    first part. An add-on's address ("plugin://ID/...?filename=X&id=...")
+    is shown as the decoded file name it carries, then "plugin://ID/",
+    without its ids.</remarks>
+    """
+    clean = dup_where(path)
+    if clean.startswith("stack://"):
+        clean = clean[len("stack://"):].split(" , ")[0].strip()
+    if clean.startswith("plugin://"):
+        parts = urllib.parse.urlsplit(clean)
+        name = (urllib.parse.parse_qs(parts.query).get("filename") or [""])[0].strip()
+        if name:
+            return " · ".join(b for b in (facts, name, "plugin://%s/" % parts.netloc) if b)
+    cut = max(clean.rfind("/"), clean.rfind("\\")) + 1
+    if not 0 < cut < len(clean):
+        return " · ".join(b for b in (facts, clean) if b)
+    return " · ".join(b for b in (facts, clean[cut:], clean[:cut]) if b)
+
+
 # HOME-HERO, item 20: the library call that gives a list record its art.
 HERO_DETAILS = {                  # dbtype: (method, id key, result key)
     "movie": ("VideoLibrary.GetMovieDetails", "movieid", "moviedetails"),
@@ -3241,6 +3457,14 @@ class FunctionalHelper(xbmc.Monitor):
         self._widget_state = {1: False, 2: False, 3: False}
         self._widget_items = {r: [None] * 12 for r in (1, 2, 3)}
         self._widget_last = 0.0
+        # DUP-ROW: per kind, what the last scan found (None until one has
+        # run), a number that goes up with each scan so a row republishes,
+        # and when the next scan is wanted (None for not wanted).
+        self._dups = {"movies": None, "episodes": None}
+        self._dups_gen = {"movies": 0, "episodes": 0}
+        self._dups_due = {"movies": 0.0, "episodes": 0.0}
+        self._dups_event = 0.0           # last library change that could add or remove a copy
+        self._dups_thread = None
         # HOME-HERO: the switch as last seen (None so the first tick forces
         # the list rows to publish) and art looked up per list record.
         self._hero_shown = None
@@ -3560,11 +3784,14 @@ class FunctionalHelper(xbmc.Monitor):
         Kodi event hook: flag a refresh on library events, never query.
         </summary>
         <param name="sender">Event source, unused.</param>
-        <param name="method">Event name, matched against LIB_EVENTS.</param>
-        <param name="data">Event payload, unused.</param>
+        <param name="method">Event name, matched against LIB_EVENTS and DUP_EVENTS.</param>
+        <param name="data">Event payload as JSON text: read for "added" on
+        an update (DUP-ROW) and handed to the handlers below that want it.</param>
         <remarks>
         Runs on Kodi's notification thread, so it only resets the refresh
         timers and the genre cache and lets the loop do the work.
+        DUP-ROW: a scan, a clean, a removal or a new item also notes the
+        time, so update_widgets looks for duplicates again once it is quiet.
         </remarks>
         """
         if method in self.LIB_EVENTS:
@@ -3578,6 +3805,9 @@ class FunctionalHelper(xbmc.Monitor):
             if not self._lib_event_first:
                 self._lib_event_first = now
             self._lib_event_last = now
+        if method in self.DUP_EVENTS or (method == "VideoLibrary.OnUpdate" and '"added"' in (data or "")):
+            # DUP-ROW: only the time; update_widgets rescans once it is quiet.
+            self._dups_event = time.time()
         if method == "VideoLibrary.OnUpdate" and self._lists_autoremove_any:
             self._lists_on_update(data)
         if method == "Player.OnStop":
@@ -6767,6 +6997,9 @@ class FunctionalHelper(xbmc.Monitor):
         A row whose source is a library playlist needs nothing from here.
         A list row is read from the lists in memory when its source or list
         changes and again every WATCH_REFRESH_SECS, like the Watchlist.
+        DUP-ROW: a duplicates row is a list row with no list name and
+        Skin.String(widgetN_dups) set; it is published from the last scan
+        and _dups_tick starts a scan when one is wanted.
         </remarks>
         """
         cmd = self._take_command("widget_command")
@@ -6777,30 +7010,47 @@ class FunctionalHelper(xbmc.Monitor):
             threading.Thread(target=self._widget_command_worker, args=(cmd,),
                              name="functional-widgets", daemon=True).start()
         due = time.time() - self._widget_last >= self.WATCH_REFRESH_SECS
+        wanted = set()                   # DUP-ROW: the kinds some row shows
         for row in self.WIDGET_ROWS:
             source = xbmc.getInfoLabel("Skin.String(widget%d)" % row).strip().lower()
             state = None
+            kind = ""
             if source == "list":
                 state = xbmc.getInfoLabel("Skin.String(widget%d_list)" % row).strip()
+                kind = self._dups_kind(row, state)
+            if kind:
+                # DUP-ROW: a duplicates row; it changes when a scan finishes.
+                wanted.add(kind)
+                state = ("dups", kind, self._dups_gen[kind])
             if state == self._widget_state[row] and not (state and due):
                 continue
             self._widget_state[row] = state
             items = []
-            if state:
+            total = None
+            if kind:
+                found = self._dups[kind]
+                if found:
+                    items, total = found["records"], found["total"]
+            elif state:
                 for lst in self._lists_load():
                     if lst["name"].replace('"', "") == state:
                         items = [it for it in lst["items"] if it["kind"] == "video"][:self.WIDGET_MAX]
                         break
-            self._widget_slots(row, items, state is not None)
+            self._widget_slots(row, items, state is not None, total)
         if due:
             self._widget_last = time.time()
+        self._dups_tick(wanted)
 
-    def _widget_slots(self, row, items, listed):
+    def _widget_slots(self, row, items, listed, total=None):
         """
         <summary>Publish one list row as Widget.ROW.N.* slots and Widget.ROW.Count.</summary>
         <param name="row">Row number, 1 to 3.</param>
         <param name="items">The list records to show, in order.</param>
         <param name="listed">True while the row's source is a list.</param>
+        <param name="total">DUP-ROW: how many duplicated titles a scan found,
+        shown in the row's heading as Widget.ROW.Total; None clears it.</param>
+        <remarks>DUP-ROW: a record that carries its own "sub" shows that
+        under its poster in place of the list line.</remarks>
         """
         win = _home_window()
         used_before = len(self._widget_items[row])
@@ -6810,7 +7060,7 @@ class FunctionalHelper(xbmc.Monitor):
             if i < len(items):
                 it = items[i]
                 win.setProperty(key + "Label", it["label"])
-                win.setProperty(key + "Sub", self._list_item_sub(it))
+                win.setProperty(key + "Sub", it.get("sub") or self._list_item_sub(it))
                 win.setProperty(key + "Thumb", it["thumb"])
                 # HOME-HERO: the art Home shows behind the menu for this slot.
                 fanart, logo = self._record_hero(it)
@@ -6823,6 +7073,234 @@ class FunctionalHelper(xbmc.Monitor):
             win.setProperty("Widget.%d.Count" % row, str(len(items)))
         else:
             win.clearProperty("Widget.%d.Count" % row)
+        if total:
+            win.setProperty("Widget.%d.Total" % row, str(total))
+        else:
+            win.clearProperty("Widget.%d.Total" % row)
+
+    # ---- DUP-ROW, 29/12/2026: the Duplicate Films and Episodes rows ----------
+    # <summary>
+    # Two more things a Home row can show: the films, or the episodes, that
+    # are in the library more than once. One poster per duplicated title
+    # with how many copies there are; pressing it lists the copies by path
+    # and plays the one chosen.
+    # </summary>
+    # <remarks>
+    # Stored as a list row with no list name: Skin.String(widgetN) is
+    # "list", widgetN_list is empty and widgetN_dups is "movies" or
+    # "episodes", so Home draws it with the list row it already has. The
+    # whole library is read on a thread of its own, in pages, only while a
+    # row asks for that kind: at start, and DUP_SETTLE_SECS after a scan,
+    # a clean, a removal or a new item. With no such row nothing here does
+    # anything but read the row strings.
+    # </remarks>
+
+    DUP_KINDS = (                 # stored value, label string id
+        ("movies", 32270), ("episodes", 32271))
+    DUP_EVENTS = ("VideoLibrary.OnScanFinished", "VideoLibrary.OnCleanFinished",
+                  "VideoLibrary.OnRemove")
+    DUP_SETTLE_SECS = 5           # quiet time after a library change before a rescan
+    DUP_RETRY_SECS = 60           # wait after a scan the library did not answer
+    DUP_PAGE = 5000               # library rows asked for per call
+    DUP_MOVIE_PROPS = ["title", "year", "imdbnumber", "uniqueid", "file"]
+    DUP_EPISODE_PROPS = ["tvshowid", "season", "episode", "title", "file"]
+
+    def _dups_kind(self, row, name):
+        """
+        <summary>Which duplicates a list row shows, if any.</summary>
+        <param name="row">Row number, 1 to 3.</param>
+        <param name="name">The row's list name, Skin.String(widgetN_list).</param>
+        <returns>"movies", "episodes", or "" for an ordinary list row.</returns>
+        <remarks>A list name wins: a row given a list by some other route
+        (Settings From a Browser) has its stale widgetN_dups reset here.</remarks>
+        """
+        kind = xbmc.getInfoLabel("Skin.String(widget%d_dups)" % row).strip().lower()
+        if not kind:
+            return ""
+        if name:
+            xbmc.executebuiltin("Skin.Reset(widget%d_dups)" % row)
+            return ""
+        return kind if kind in self._dups else ""
+
+    def _dups_tick(self, wanted):
+        """
+        <summary>Fast ticker: start a duplicates scan when a row wants one.</summary>
+        <param name="wanted">The kinds some Home row shows this pass.</param>
+        <remarks>One scan thread at a time. A library change marks both
+        kinds as due once DUP_SETTLE_SECS have passed with no further
+        change, so a scan's burst of events costs one rescan, and nothing
+        starts while Kodi's own library scan is still running.</remarks>
+        """
+        now = time.time()
+        if self._dups_event and now - self._dups_event >= self.DUP_SETTLE_SECS:
+            self._dups_event = 0.0
+            for kind in self._dups_due:
+                self._dups_due[kind] = now
+        if not wanted or (self._dups_thread is not None and self._dups_thread.is_alive()):
+            return
+        kinds = [k for k, _sid in self.DUP_KINDS
+                 if k in wanted and self._dups_due[k] is not None and now >= self._dups_due[k]]
+        if not kinds or xbmc.getCondVisibility("Library.IsScanningVideo"):
+            # Not while Kodi is scanning: a slow scan leaves gaps longer
+            # than the settle time, and each would cost a whole read. The
+            # kinds stay due, so one read follows the scan.
+            return
+        for kind in kinds:
+            self._dups_due[kind] = None
+        self._dups_thread = threading.Thread(target=self._dups_scan, args=(kinds,),
+                                             name="functional-dups", daemon=True)
+        self._dups_thread.start()
+
+    def _dups_scan(self, kinds):
+        """
+        <summary>Daemon thread body: find the duplicates of each kind and keep them for the rows.</summary>
+        <param name="kinds">The kinds to scan, "movies" and or "episodes".</param>
+        <remarks>A kind the library did not answer for keeps what it had
+        and is tried again after DUP_RETRY_SECS. Any failure is logged,
+        never raised.</remarks>
+        """
+        for kind in kinds:
+            try:
+                started = time.time()
+                groups = self._dups_groups(kind)
+                if self.abortRequested():
+                    return
+                if groups is None:
+                    self._dups_due[kind] = time.time() + self.DUP_RETRY_SECS
+                    _dlog("dups: the library did not answer for %s, trying again later" % kind)
+                    continue
+                records = [r for r in (self._dup_record(kind, g) for g in groups[:self.WIDGET_MAX]) if r]
+                self._dups[kind] = {"records": records, "total": len(groups)}
+                self._dups_gen[kind] += 1
+                _dlog("dups: %d duplicated %s, %.1fs" % (len(groups), kind, time.time() - started))
+            except Exception:  # noqa: BLE001
+                self._dups_due[kind] = time.time() + self.DUP_RETRY_SECS
+                _dlog("dups: scan of %s failed:\n%s" % (kind, traceback.format_exc()), xbmc.LOGERROR)
+
+    def _dups_rows(self, method, key, props):
+        """
+        <summary>Every row of one library listing, read a page at a time.</summary>
+        <param name="method">VideoLibrary.GetMovies or VideoLibrary.GetEpisodes.</param>
+        <param name="key">The result key the rows sit under.</param>
+        <param name="props">The properties asked for.</param>
+        <returns>A generator of rows.</returns>
+        <exception cref="RuntimeError">The library gave no result for a page, or Kodi is closing.</exception>
+        """
+        start = 0
+        while True:
+            if self.abortRequested():
+                raise RuntimeError("closing")
+            resp = _jsonrpc(method, {"properties": props,
+                                     "limits": {"start": start, "end": start + self.DUP_PAGE}})
+            result = (resp or {}).get("result")
+            if not isinstance(result, dict):
+                raise RuntimeError("no result")
+            page = result.get(key) or []
+            for row in page:
+                yield row
+            start += self.DUP_PAGE
+            limits = result.get("limits")
+            total = limits.get("total", 0) if isinstance(limits, dict) else 0
+            if not page or start >= total:
+                return
+
+    def _dups_groups(self, kind):
+        """
+        <summary>Ask the library for one kind and group its duplicates.</summary>
+        <param name="kind">"movies" or "episodes".</param>
+        <returns>The groups from dup_movie_groups or dup_episode_groups; None when the library did not answer.</returns>
+        """
+        try:
+            if kind == "movies":
+                return dup_movie_groups(list(self._dups_rows(
+                    "VideoLibrary.GetMovies", "movies", self.DUP_MOVIE_PROPS)))
+            return dup_episode_groups(self._dups_rows(
+                "VideoLibrary.GetEpisodes", "episodes", self.DUP_EPISODE_PROPS))
+        except RuntimeError:
+            return None
+
+    def _dup_record(self, kind, group):
+        """
+        <summary>The Home row record for one duplicated title.</summary>
+        <param name="kind">"movies" or "episodes".</param>
+        <param name="group">Its copies, two or more library rows.</param>
+        <returns>A record _widget_slots can publish, with the copies kept
+        for the pop-up; None when the first copy has no library id.</returns>
+        <remarks>One library call, for the first copy's poster and, for an
+        episode, its show's name. Home rows draw one short line under a
+        poster, about ten characters before it is cut, so the label
+        leads with the count at its shortest: "2× TITLE" for a film,
+        "2× S01E02 SHOW" for an episode. "sub" spells it out ("2 copies")
+        for a layout with a second line, and "title" is the name alone,
+        for the pop-up's heading.</remarks>
+        """
+        id_key = "movieid" if kind == "movies" else "episodeid"
+        copies = [{"dbid": int(r.get(id_key) or 0), "file": str(r.get("file") or "")}
+                  for r in group if r.get(id_key)]
+        if len(copies) < 2:
+            return None
+        first = group[0]
+        sub = _L(32272) % len(copies)
+        if kind == "movies":
+            resp = _jsonrpc("VideoLibrary.GetMovieDetails",
+                            {"movieid": copies[0]["dbid"], "properties": ["art"]})
+            art = (((resp or {}).get("result") or {}).get("moviedetails") or {}).get("art") or {}
+            title = str(first.get("title") or "")
+            label = "%d× %s" % (len(copies), title)
+            thumb = art.get("poster") or art.get("thumb") or ""
+            dbtype = "movie"
+        else:
+            resp = _jsonrpc("VideoLibrary.GetEpisodeDetails",
+                            {"episodeid": copies[0]["dbid"], "properties": ["showtitle", "art"]})
+            details = ((resp or {}).get("result") or {}).get("episodedetails") or {}
+            art = details.get("art") or {}
+            tag = "S%02dE%02d" % (int(first.get("season") or 0), int(first.get("episode") or 0))
+            title = ("%s %s" % (details.get("showtitle") or "", tag)).strip()
+            label = "%d× %s %s" % (len(copies), tag, details.get("showtitle") or "")
+            sub = "%s · %s" % (tag, sub)
+            thumb = art.get("season.poster") or art.get("tvshow.poster") or art.get("thumb") or ""
+            dbtype = "episode"
+        return {"kind": "video", "dbtype": dbtype, "dbid": copies[0]["dbid"],
+                "label": label, "title": title, "sub": sub, "thumb": thumb, "copies": copies}
+
+    def _dup_copy_facts(self, dbtype, copy):
+        """
+        <summary>DUP-ROW-2: one copy's picture size, codec and file size, for its pop-up line.</summary>
+        <param name="dbtype">"movie" or "episode".</param>
+        <param name="copy">One entry of a record's "copies": dbid and file.</param>
+        <returns>Text from dup_facts; "" when nothing is known.</returns>
+        <remarks>One library call and one look at the file per copy, made
+        when the pop-up opens, off the loop. Add-on and stacked paths are
+        not looked at, and a file that cannot be read just has no size.</remarks>
+        """
+        method, id_key, result_key = HERO_DETAILS[dbtype]
+        resp = _jsonrpc(method, {id_key: copy["dbid"], "properties": ["streamdetails"]})
+        details = ((resp or {}).get("result") or {}).get(result_key) or {}
+        streams = (details.get("streamdetails") or {}).get("video") or []
+        megabytes = 0
+        path = copy["file"]
+        if path and not path.startswith(("plugin://", "stack://")):
+            try:
+                megabytes = xbmcvfs.Stat(path).st_size() / 1048576.0
+            except Exception:  # noqa: BLE001
+                megabytes = 0
+        return dup_facts(streams[0] if streams else None, megabytes)
+
+    def _dups_pick(self, it):
+        """
+        <summary>The Copies pop-up: list one duplicated title's copies by path and play the one chosen.</summary>
+        <param name="it">A record from _dup_record.</param>
+        <remarks>Run through _spawn_dialog, off the loop. Paths are shown
+        picture size, codec, running time and file size first, then its
+        name, with any user name and password taken out (dup_line). Back plays nothing.</remarks>
+        """
+        copies = list(it["copies"])
+        lines = [dup_line(c["file"], self._dup_copy_facts(it["dbtype"], c)) or _L(31463) for c in copies]
+        choice = xbmcgui.Dialog().select(_L(32273) % it["title"], lines)
+        if not 0 <= choice < len(copies):
+            return
+        key = self.LIST_DBID_KEYS.get(it["dbtype"])
+        _jsonrpc("Player.Open", {"item": {key: copies[choice]["dbid"]}, "options": {"resume": True}})
 
     # ---- HOME-HERO, item 20 phase H (14/11/2026) ----------------------------
     # <summary>
@@ -6918,8 +7396,8 @@ class FunctionalHelper(xbmc.Monitor):
         </summary>
         <param name="cmd">The widget_command value.</param>
         <remarks>
-        The pick offers Off, the fixed library sources and then each named
-        list. Off resets the row's strings, which is what takes the row off
+        The pick offers Off, the fixed library sources, each named list and
+        then Duplicate Films and Duplicate Episodes (DUP-ROW). Off resets the row's strings, which is what takes the row off
         Home and, with every row off, puts the main menu back where it was.
         Any failure is logged, never raised.
         </remarks>
@@ -6935,11 +7413,22 @@ class FunctionalHelper(xbmc.Monitor):
                 values = [""] + [v for v, _sid in self.WIDGET_SOURCES] + ["list"] * len(names)
                 labels = ([_L(31893)] + [_L(sid) for _v, sid in self.WIDGET_SOURCES]
                           + [_L(31917) % name for name in names])
+                # DUP-ROW: the two duplicates rows come last, after the
+                # lists, so every earlier line keeps its place.
+                dups_at = len(values)
+                values += ["list"] * len(self.DUP_KINDS)
+                labels += [_L(sid) for _k, sid in self.DUP_KINDS]
                 current = xbmc.getInfoLabel("Skin.String(widget%d)" % row)
                 current_list = xbmc.getInfoLabel("Skin.String(widget%d_list)" % row)
+                current_dups = "" if current_list else xbmc.getInfoLabel("Skin.String(widget%d_dups)" % row)
                 pre = 0
                 for i, value in enumerate(values):
-                    if value == current and (value != "list" or names[i - len(self.WIDGET_SOURCES) - 1].replace('"', "") == current_list):
+                    if value != current:
+                        continue
+                    if i >= dups_at:
+                        if self.DUP_KINDS[i - dups_at][0] == current_dups:
+                            pre = i
+                    elif value != "list" or (not current_dups and names[i - len(self.WIDGET_SOURCES) - 1].replace('"', "") == current_list):
                         pre = i
                 choice = xbmcgui.Dialog().select(_L(31920) % row, labels, preselect=pre)
                 if choice < 0:
@@ -6948,12 +7437,18 @@ class FunctionalHelper(xbmc.Monitor):
                 if not value:
                     xbmc.executebuiltin("Skin.Reset(widget%d)" % row)
                     xbmc.executebuiltin("Skin.Reset(widget%d_list)" % row)
+                    xbmc.executebuiltin("Skin.Reset(widget%d_dups)" % row)
                     return
-                if value == "list":
+                if choice >= dups_at:
+                    xbmc.executebuiltin("Skin.Reset(widget%d_list)" % row)
+                    xbmc.executebuiltin("Skin.SetString(widget%d_dups,%s)" % (row, self.DUP_KINDS[choice - dups_at][0]))
+                elif value == "list":
                     name = names[choice - len(self.WIDGET_SOURCES) - 1]
                     _set_skin_string("widget%d_list" % row, name)
+                    xbmc.executebuiltin("Skin.Reset(widget%d_dups)" % row)
                 else:
                     xbmc.executebuiltin("Skin.Reset(widget%d_list)" % row)
+                    xbmc.executebuiltin("Skin.Reset(widget%d_dups)" % row)
                 xbmc.executebuiltin("Skin.SetString(widget%d,%s)" % (row, value))
                 return
             if parts[0] == "play" and len(parts) == 3:
@@ -6961,6 +7456,11 @@ class FunctionalHelper(xbmc.Monitor):
                 items = list(self._widget_items[row])
                 if not 0 <= slot < len(items):
                     _dlog("widgets: row %d slot %r is empty, ignored" % (row, parts[2]))
+                    return
+                if items[slot].get("copies"):
+                    # DUP-ROW: a duplicated title asks which copy to play.
+                    record = items[slot]
+                    self._spawn_dialog(lambda: self._dups_pick(record))
                     return
                 self._play_list_record(items[slot])
                 return

@@ -13,11 +13,15 @@ contrast on both focused (accent) and unfocused (bg_panel) buttons.
 The icon is then a single texture on a normal <button>, which keeps it
 focus-navigable inside its grouplist parent.
 
+ICON-STABLE: an icon already on disc is kept; run with the word "redraw"
+(python3 build_home_icons.py redraw) to draw all seven again.
+
 ROUND-SELECTOR: each icon is also written as home_NAME_glyph.png, the glyph
 without the disc (see glyph_only), which the Round Buttons selector draws
 over the user's own picture.
 </remarks>
 """
+import sys
 from PIL import Image, ImageDraw
 from math import cos, sin, radians
 from pathlib import Path
@@ -233,16 +237,19 @@ def glyph_only(src: Path, dst: Path):
     out.save(dst)
 
 
-cog(OUT / "home_settings.png")
-puzzle(OUT / "home_addons.png")
-power(OUT / "home_power.png")
-star(OUT / "home_favourites.png")
-lines(OUT / "home_lists.png")
-bars(OUT / "home_stats.png")
-person(OUT / "home_profile.png")
-print("Wrote:", *(p.name for p in (OUT / n for n in (
-    "home_settings.png", "home_addons.png", "home_power.png", "home_favourites.png",
-    "home_lists.png", "home_stats.png", "home_profile.png"))))
+# ICON-STABLE, 29/12/2026: an icon that is already there is kept unless
+# "redraw" is given, so a run on a machine whose drawing library smooths
+# edges a little differently does not change the shipped pictures.
+DRAWERS = (("settings", cog), ("addons", puzzle), ("power", power), ("favourites", star),
+           ("lists", lines), ("stats", bars), ("profile", person))
+REDRAW = "redraw" in sys.argv[1:]
+for name, draw in DRAWERS:
+    target = OUT / ("home_%s.png" % name)
+    if REDRAW or not target.exists():
+        draw(target)
+        print("Wrote:", target.name)
+    else:
+        print("Kept:", target.name)
 for name in ("settings", "addons", "power", "favourites", "lists", "stats", "profile"):
     glyph_only(OUT / ("home_%s.png" % name), OUT / ("home_%s_glyph.png" % name))
 print("Wrote the glyph only copies: home_NAME_glyph.png")

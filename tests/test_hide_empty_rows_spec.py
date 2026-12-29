@@ -795,7 +795,8 @@ class HomeChanges(unittest.TestCase):
         """<summary>The three 31921 labels keep their old visible conditions.</summary>"""
         pairs = {1: ("9252", "9262"), 2: ("9254", "9264"), 3: ("9256", "9266")}
         labels = [c for c in widget_rows_include().iter("control")
-                  if c.get("type") == "label" and text_of(c, "label") == "31921"]
+                  if c.get("type") == "label" and text_of(c, "label") in (
+                      "$VAR[WidgetRowEmpty1]", "$VAR[WidgetRowEmpty2]", "$VAR[WidgetRowEmpty3]")]  # DUP-ROW-2: 31921 through a variable
         self.assertEqual(len(labels), 3)
         for n, label in enumerate(labels, start=1):
             a, b = pairs[n]

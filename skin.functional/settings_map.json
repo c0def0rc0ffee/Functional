@@ -1814,7 +1814,7 @@
      "id": "7186",
      "label": "Home Row 1",
      "heading": "HOME BLOCKS",
-     "help": "Adds a row of posters to Home under the main menu, from the source you pick: recently added, in progress, unwatched, random films or one of your lists. While any Home row is on, the main menu sits at the top to make room.\nWhere: Home screen, under the main menu.",
+     "help": "Adds a row of posters to Home under the main menu, from the source you pick: recently added, in progress, unwatched, random films, one of your lists, or the films or episodes you have more than once. While any Home row is on, the main menu sits at the top to make room.\nWhere: Home screen, under the main menu.",
      "enable": null,
      "kind": "tv",
      "reason": "uses the TV's row picker"

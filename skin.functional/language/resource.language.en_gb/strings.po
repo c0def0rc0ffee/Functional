@@ -3339,7 +3339,7 @@ msgid "Home Row 3:"
 msgstr ""
 
 msgctxt "#31909"
-msgid "Adds a row of posters to Home under the main menu, from the source you pick: recently added, in progress, unwatched, random films or one of your lists. While any Home row is on, the main menu sits at the top to make room.[CR]Where: Home screen, under the main menu."
+msgid "Adds a row of posters to Home under the main menu, from the source you pick: recently added, in progress, unwatched, random films, one of your lists, or the films or episodes you have more than once. While any Home row is on, the main menu sits at the top to make room.[CR]Where: Home screen, under the main menu."
 msgstr ""
 
 msgctxt "#31910"
@@ -4793,4 +4793,27 @@ msgstr ""
 
 msgctxt "#32268"
 msgid "How your own picture marks the focused round button. Picture Fill puts it in place of the disc with the icon on top, Picture Only shows it with no icon, and Big Picture draws it larger behind the icon. Greyed out until Round Buttons is Your Own Picture.[CR]Where: Home, the corner bar."
+msgstr ""
+
+# <summary>DUP-ROW, 29/12/2026: the Duplicate Films and Duplicate Episodes
+# Home rows: their names, the line under a poster, the Copies pop-up
+# and what an empty one says.</summary>
+msgctxt "#32270"
+msgid "Duplicate Films"
+msgstr ""
+
+msgctxt "#32271"
+msgid "Duplicate Episodes"
+msgstr ""
+
+msgctxt "#32272"
+msgid "%d copies"
+msgstr ""
+
+msgctxt "#32273"
+msgid "Copies of %s"
+msgstr ""
+
+msgctxt "#32274"
+msgid "No duplicates"
 msgstr ""
