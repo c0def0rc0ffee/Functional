@@ -13,6 +13,14 @@ Newest first. Releases before 0.12.0 are described in their GitHub release notes
 
 ## Unreleased
 
+- New: Weather In Centre, with the Declutter rows on the Home Screen
+  settings page, off by default. While Home is decluttered, the
+  current temperature and conditions join the clock or the caption in
+  the middle of the screen.
+- New: Year Under Title, with the Declutter rows on the Home Screen
+  settings page, off by default. While Home is decluttered and the
+  caption sits in the middle of the screen, the year shows on a line
+  of its own just below the title or its logo.
 - New: Hide Empty Rows, on the Home Screen settings page, off by
   default. A Home row with nothing to show, such as Films in Progress
   with nothing part watched, is left out and the rows below move up,

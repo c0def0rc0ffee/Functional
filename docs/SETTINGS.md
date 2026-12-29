@@ -94,6 +94,8 @@ Theme, Font, Text Size and Sub Menu apply when you leave Skin Settings. The skin
   - **Dim While Decluttered**: how dark the background goes while Home is decluttered: As Usual (the Background page's Dim, the default), none, 25%, 50%, 75% or 90%
   - **Keep** rows: Clock, Date and Weather and Stats (both kept by default); Coming Up List, Background Captions, the Add To List Button beside a caption, the Previous and Next Buttons at the screen edges, Corner Bar, and Logo and Version (all off by default)
   - **Coming Up While Decluttered**: with Keep Coming Up List on, how many of the next slots stay, each with its day heading: All (the default), 1, 2, 3 or 5
+  - **Weather In Centre** (off by default): with Centre While Decluttered on, the current temperature and conditions show in the middle of the screen, under the date when the clock is there, otherwise as the last line under the caption; needs a weather add-on set up in Kodi
+  - **Year Under Title** (off by default): with Centre While Decluttered showing the caption, the year sits on a line of its own just below the title or its logo, and the title leaves its year out
   - The menu, the Home rows, the focused title's logo, the Continue Watching tabs, the greeting and the round Favourites, Add-ons, Settings and Power buttons always go; Keep Corner Bar keeps only what is playing, the queue and the sleep countdown
 - Logo, date and time, weather widget, greeting beside the clock (off by default), footer and loading splash
 - The sleep timer and its countdown

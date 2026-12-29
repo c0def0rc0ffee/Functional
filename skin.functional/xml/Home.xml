@@ -256,7 +256,12 @@
 		</control>
 		<control type="group">
 			<include content="DeclutterFade"><param name="keep" value="!Skin.HasSetting(declutter_drop_clock)"/></include>
-			<include content="HomeWeather"/>
+			<!-- DECLUTTER-WEATHER, 29/12/2026: <summary>the corner weather line gives
+			     way while the centre shows it.</summary> -->
+			<control type="group">
+				<include content="DeclutterFade"><param name="keep" value="!$EXP[declutter_centre_weather]"/></include>
+				<include content="HomeWeather"/>
+			</control>
 			<!-- DECLUTTER-CENTRE: the corner clock gives way while the centre shows it. -->
 			<control type="group">
 				<include content="DeclutterFade"><param name="keep" value="!$EXP[declutter_centre_clock]"/></include>

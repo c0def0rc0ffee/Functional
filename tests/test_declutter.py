@@ -177,7 +177,9 @@ class HomePieces(unittest.TestCase):
         "HomeStatsColumn": "!Skin.HasSetting(declutter_drop_stats)",
         "HomeLogo": "Skin.HasSetting(declutter_keep_logo)",
         "HomeFooter": "Skin.HasSetting(declutter_keep_logo)",
-        "HomeWeather": "!Skin.HasSetting(declutter_drop_clock)",
+        # DECLUTTER-WEATHER: the weather line sits in its own group inside the
+        # clock group, giving way while the centre shows it
+        "HomeWeather": "!$EXP[declutter_centre_weather]",
         # DECLUTTER-CENTRE: the clock sits in its own group inside the clock
         # group, giving way while the centre shows it
         "HomeClock": "!$EXP[declutter_centre_clock]",
@@ -193,6 +195,13 @@ class HomePieces(unittest.TestCase):
         found = home_fades()
         for name, keep in self.EXPECTED.items():
             self.assertEqual(found.get(name), keep, name)
+
+    def test_clock_group_still_keeps_on_its_row(self):
+        """<summary>DECLUTTER-WEATHER: the group round the weather and clock groups still fades on Keep Clock, Date and Weather, straight before the weather's own group.</summary>"""
+        text = re.sub(r"\s+", " ", read(os.path.join(XML, "Home.xml")))
+        outer = text.index('<include content="DeclutterFade"><param name="keep" value="!Skin.HasSetting(declutter_drop_clock)"/></include>')
+        inner = text.index('<include content="DeclutterFade"><param name="keep" value="!$EXP[declutter_centre_weather]"/></include>')
+        self.assertLess(outer, inner)
 
     def test_background_never_fades(self):
         """<summary>The two background includes sit outside any faded group.</summary>"""

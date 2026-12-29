@@ -1577,6 +1577,35 @@
 	     both; empty for Off.</summary> -->
 	<expression name="declutter_centre_clock">[$EXP[declutter_on] + [String.IsEqual(Skin.String(declutter_centre),clock) | String.IsEqual(Skin.String(declutter_centre),both)]]</expression>
 	<expression name="declutter_centre_caption">[$EXP[declutter_on] + [String.IsEqual(Skin.String(declutter_centre),caption) | String.IsEqual(Skin.String(declutter_centre),both)]]</expression>
+	<!-- DECLUTTER-YEAR, 29/12/2026: <summary>true while the centred caption
+	     carries its year on a line of its own: Year Under Title is on, the
+	     centre shows the caption and the picture has a year.</summary>
+	     <remarks>A folder picture or an artist has no year, so the line
+	     takes no room then.</remarks> -->
+	<expression name="declutter_centre_year">$EXP[declutter_centre_caption] + Skin.HasSetting(declutter_centre_year) + !String.IsEmpty(Window(home).Property(home_bg_year))</expression>
+	<!-- DECLUTTER-YEAR: <summary>the caption text in the middle of the
+	     screen: BgCaptionText, but with Year Under Title on and a year to
+	     show it is the bare title, since the year has its own line and
+	     home_bg_label would say it twice.</summary> <remarks>The Last
+	     watched text stays on the title line under the same test as
+	     BgCaptionText. The last two values are BgCaptionText's own, so
+	     with the row off nothing changes.</remarks> -->
+	<variable name="BgCaptionCentreText">
+		<value condition="Skin.HasSetting(declutter_centre_year) + !String.IsEmpty(Window(home).Property(home_bg_year)) + !String.IsEmpty(Window(home).Property(home_bg_title)) + !String.IsEmpty(Skin.String(bg_lastplayed)) + !String.IsEmpty(Window(home).Property(home_bg_watched))">$INFO[Window(home).Property(home_bg_title)]  ·  $INFO[Window(home).Property(home_bg_watched)]</value>
+		<value condition="Skin.HasSetting(declutter_centre_year) + !String.IsEmpty(Window(home).Property(home_bg_year)) + !String.IsEmpty(Window(home).Property(home_bg_title))">$INFO[Window(home).Property(home_bg_title)]</value>
+		<value condition="!String.IsEmpty(Skin.String(bg_lastplayed)) + !String.IsEmpty(Window(home).Property(home_bg_watched))">$INFO[Window(home).Property(home_bg_label)]  ·  $INFO[Window(home).Property(home_bg_watched)]</value>
+		<value>$INFO[Window(home).Property(home_bg_label)]</value>
+	</variable>
+	<!-- DECLUTTER-WEATHER, 29/12/2026: <summary>true while the current
+	     weather shows in the middle of the screen: Weather In Centre is
+	     on, Kodi has a forecast, and the centre stack itself is up.</summary>
+	     <remarks>The last term is the DeclutterCentre grouplist's own
+	     visible test, so the corner weather line, which fades on this
+	     expression in Home.xml, does not go without the centre one being
+	     there to replace it once the helper is ready (Home.xml gates
+	     the centre on helper_ready, as it does for the clock). Does not ask for Show Weather: the row is
+	     its own switch.</remarks> -->
+	<expression name="declutter_centre_weather">Skin.HasSetting(declutter_centre_weather) + Weather.IsFetched + [$EXP[declutter_centre_clock] | [$EXP[declutter_centre_caption] + !String.IsEmpty(Window(home).Property(home_bg_label)) + !$EXP[bg_video_showing]]]</expression>
 	<!-- <summary>DECLUTTER-CENTRE: the labels of the Centre While Decluttered and Centre Text Size rows.</summary> -->
 	<variable name="DeclutterCentreLabel">
 		<value condition="String.IsEqual(Skin.String(declutter_centre),caption)">$LOCALIZE[32189]</value>

@@ -4755,3 +4755,21 @@ msgstr ""
 msgctxt "#32259"
 msgid "Home rows with nothing to show are left out, and the rows below move up, until there is something to show again. Off, an empty row stays and says Nothing here yet.[CR]Where: Home."
 msgstr ""
+
+# <summary>DECLUTTER-YEAR, 29/12/2026: the Year Under Title row and its help.</summary>
+msgctxt "#32260"
+msgid "Year Under Title"
+msgstr ""
+
+msgctxt "#32261"
+msgid "Shows the year on a line of its own just below the caption in the middle of the screen while Home is decluttered, under the title or under its logo. The title then leaves its year out, so it is not said twice. Needs Centre While Decluttered to show the caption.[CR]Where: Home, while decluttered."
+msgstr ""
+
+# <summary>DECLUTTER-WEATHER, 29/12/2026: the Weather In Centre row and its help.</summary>
+msgctxt "#32262"
+msgid "Weather In Centre"
+msgstr ""
+
+msgctxt "#32263"
+msgid "Shows the current temperature and conditions in the middle of the screen while Home is decluttered, under the date or under the caption. The corner weather line gives way. Needs a weather add-on and Centre While Decluttered.[CR]Where: Home, while decluttered."
+msgstr ""

@@ -1923,6 +1923,28 @@
      "empty_label": "Large"
     },
     {
+     "id": "7352",
+     "label": "Year Under Title",
+     "heading": "DECLUTTER",
+     "help": "Shows the year on a line of its own just below the caption in the middle of the screen while Home is decluttered, under the title or under its logo. The title then leaves its year out, so it is not said twice. Needs Centre While Decluttered to show the caption.\nWhere: Home, while decluttered.",
+     "enable": "Skin.HasSetting(declutter) + [String.IsEqual(Skin.String(declutter_centre),caption) | String.IsEqual(Skin.String(declutter_centre),both)]",
+     "kind": "toggle",
+     "key": "declutter_centre_year",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
+     "id": "7353",
+     "label": "Weather In Centre",
+     "heading": "DECLUTTER",
+     "help": "Shows the current temperature and conditions in the middle of the screen while Home is decluttered, under the date or under the caption. The corner weather line gives way. Needs a weather add-on and Centre While Decluttered.\nWhere: Home, while decluttered.",
+     "enable": "Skin.HasSetting(declutter) + !String.IsEmpty(Skin.String(declutter_centre))",
+     "kind": "toggle",
+     "key": "declutter_centre_weather",
+     "store": "bool",
+     "shown_on_when_set": true
+    },
+    {
      "id": "7192",
      "label": "Keep Clock, Date and Weather",
      "heading": "DECLUTTER",

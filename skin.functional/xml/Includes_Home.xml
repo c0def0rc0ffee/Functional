@@ -1224,8 +1224,11 @@
 	     Each size is its own control, because a font cannot come from a
 	     condition; Largest is font60 zoomed, the biggest font the sets
 	     carry. The caption is the logo when Caption Shows Logo has one
-	     (bg_caption_logo_on), otherwise the caption text. Not on the
-	     settings stage.</remarks> -->
+	     (bg_caption_logo_on), otherwise the caption text. DECLUTTER-YEAR: with Year Under Title
+	     on, the year takes a line of its own under the caption, last
+	     in the list. DECLUTTER-WEATHER: with Weather In Centre on, the
+	     weather sits under the date, or last when the clock is not
+	     centred. Not on the settings stage.</remarks> -->
 	<include name="DeclutterCentre">
 		<definition>
 			<control type="grouplist">
@@ -1297,6 +1300,34 @@
 					<label>$INFO[System.Date]</label>
 					<visible>$EXP[declutter_centre_clock] + !String.IsEmpty(Skin.String(declutter_centre_size))</visible>
 				</control>
+				<!-- DECLUTTER-WEATHER, 29/12/2026: <summary>the current weather
+				     under the date while the clock is centred, as the corner
+				     block reads: time, date, weather.</summary> <remarks>The
+				     same two sizes as the date. The clock term comes first so
+				     the per size count of clock lines stays what
+				     tests/test_bg_blur_logo.py expects.</remarks> -->
+				<control type="label">
+					<width>1600</width>
+					<height>50</height>
+					<font>font_med</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[Weather.Temperature], $INFO[Weather.Conditions]</label>
+					<visible>$EXP[declutter_centre_clock] + $EXP[declutter_centre_weather] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>64</height>
+					<font>font_big</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[Weather.Temperature], $INFO[Weather.Conditions]</label>
+					<visible>$EXP[declutter_centre_clock] + $EXP[declutter_centre_weather] + !String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
 				<!-- Gap between the two pieces, only when both show -->
 				<control type="label">
 					<width>1600</width>
@@ -1313,7 +1344,7 @@
 					<aligny>center</aligny>
 					<textcolor>white</textcolor>
 					<shadowcolor>FF000000</shadowcolor>
-					<label>$VAR[BgCaptionText]</label>
+					<label>$VAR[BgCaptionCentreText]</label>
 					<visible>$EXP[declutter_centre_caption] + !$EXP[bg_caption_logo_on] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
 				</control>
 				<control type="label">
@@ -1324,7 +1355,7 @@
 					<aligny>center</aligny>
 					<textcolor>white</textcolor>
 					<shadowcolor>FF000000</shadowcolor>
-					<label>$VAR[BgCaptionText]</label>
+					<label>$VAR[BgCaptionCentreText]</label>
 					<visible>$EXP[declutter_centre_caption] + !$EXP[bg_caption_logo_on] + String.IsEqual(Skin.String(declutter_centre_size),larger)</visible>
 				</control>
 				<control type="label">
@@ -1335,7 +1366,7 @@
 					<aligny>center</aligny>
 					<textcolor>white</textcolor>
 					<shadowcolor>FF000000</shadowcolor>
-					<label>$VAR[BgCaptionText]</label>
+					<label>$VAR[BgCaptionCentreText]</label>
 					<visible>$EXP[declutter_centre_caption] + !$EXP[bg_caption_logo_on] + String.IsEqual(Skin.String(declutter_centre_size),largest)</visible>
 				</control>
 				<!-- Caption as the logo, one box per size -->
@@ -1362,6 +1393,60 @@
 					<fadetime>200</fadetime>
 					<texture background="true">$INFO[Window(home).Property(home_bg_logo)]</texture>
 					<visible>$EXP[declutter_centre_caption] + $EXP[bg_caption_logo_on] + String.IsEqual(Skin.String(declutter_centre_size),largest)</visible>
+				</control>
+				<!-- DECLUTTER-YEAR, 29/12/2026: <summary>the year on its own
+				     line just below the caption, text or logo, while Year
+				     Under Title is on (declutter_centre_year).</summary>
+				     <remarks>Last in the list so it sits under whichever
+				     caption control shows. Two sizes, as the date under
+				     the clock has: font_med beside the Large caption,
+				     font_big beside Larger and Largest.</remarks> -->
+				<control type="label">
+					<width>1600</width>
+					<height>50</height>
+					<font>font_med</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[Window(home).Property(home_bg_year)]</label>
+					<visible>$EXP[declutter_centre_year] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>64</height>
+					<font>font_big</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[Window(home).Property(home_bg_year)]</label>
+					<visible>$EXP[declutter_centre_year] + !String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<!-- DECLUTTER-WEATHER: <summary>the current weather as the last
+				     line, under the caption and its year, while the clock is
+				     not centred.</summary> -->
+				<control type="label">
+					<width>1600</width>
+					<height>50</height>
+					<font>font_med</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[Weather.Temperature], $INFO[Weather.Conditions]</label>
+					<visible>!$EXP[declutter_centre_clock] + $EXP[declutter_centre_weather] + String.IsEmpty(Skin.String(declutter_centre_size))</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>64</height>
+					<font>font_big</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>FF000000</shadowcolor>
+					<label>$INFO[Weather.Temperature], $INFO[Weather.Conditions]</label>
+					<visible>!$EXP[declutter_centre_clock] + $EXP[declutter_centre_weather] + !String.IsEmpty(Skin.String(declutter_centre_size))</visible>
 				</control>
 			</control>
 		</definition>
